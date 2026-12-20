@@ -9,7 +9,7 @@ hi:{
 const selector=document.getElementById('language');if(!selector)return;
 const originals=new WeakMap();
 function apply(){const lang=selector.value==='or'?'or':selector.value==='hi'?'hi':'en',map=dict[lang]||{};document.documentElement.lang=lang==='or'?'or':lang;
-const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!originals.has(n))originals.set(n,n.nodeValue);const raw=originals.get(n).trim();if(map[raw])n.nodeValue=n.nodeValue.replace(raw,map[raw]);else if(lang==='en')n.nodeValue=originals.get(n)}
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!originals.has(n))originals.set(n,n.nodeValue);const raw=originals.get(n).trim();if(map[raw]&&n.nodeValue!==map[raw])n.nodeValue=n.nodeValue.replace(raw,map[raw]);else if(lang==='en'&&n.nodeValue!==originals.get(n))n.nodeValue=originals.get(n)}
 document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;el.placeholder=lang==='en'?el.dataset.originalPlaceholder:(map[el.dataset.originalPlaceholder]||el.dataset.originalPlaceholder)});
 }
 selector.addEventListener('change',apply);new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply();
