@@ -2,7 +2,6 @@
 """Lightweight checks for the static SMARTEJ TECHNOLOGIES website."""
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -18,29 +17,25 @@ BASE = "https://parameshnag3-blip.github.io/smartej-technologies/"
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.tags = []
         self.links = []
-        self.title = False
         self.h1 = 0
         self.inline_js = 0
-        self.scripts = []
         self.lang = None
+        self.meta = []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        self.tags.append((tag, attrs))
         if tag == "html":
             self.lang = attrs.get("lang")
         if tag == "h1":
             self.h1 += 1
         if tag in ("a", "link") and attrs.get("href"):
             self.links.append(attrs["href"])
-        if tag == "script":
-            self.scripts.append(attrs)
-            if not attrs.get("src") and attrs.get("type") != "application/ld+json":
-                self.inline_js += 1
-    def handle_data(self, data):
-        if data.strip() and any(tag == "title" for tag, _ in self.tags[-2:]):
-            self.title = True
+        if tag in ("script", "img") and attrs.get("src"):
+            self.links.append(attrs["src"])
+        if tag == "script" and not attrs.get("src") and attrs.get("type") != "application/ld+json":
+            self.inline_js += 1
+        if tag == "meta":
+            self.meta.append(attrs)
 
 errors = []
 for relative in PAGES:
@@ -53,20 +48,23 @@ for relative in PAGES:
     parser.feed(source)
     if not parser.lang:
         errors.append(f"{relative}: missing html lang")
-    if not re.search(r"<title>\\s*.+?\\s*</title>", source, re.I | re.S):
+    if not re.search(r"<title>\s*.+?\s*</title>", source, re.I | re.S):
         errors.append(f"{relative}: missing title")
-    if not re.search(r'<meta[^>]+name=["\\']description["\\']', source, re.I):
+    if not re.search(r"""<meta[^>]+name=["']description["']""", source, re.I):
         errors.append(f"{relative}: missing meta description")
     if relative != "404.html":
         if parser.h1 != 1:
             errors.append(f"{relative}: expected exactly one h1, found {parser.h1}")
-        if not re.search(r'rel=["\\']canonical["\\']', source, re.I):
+        if not re.search(r"""rel=["']canonical["']""", source, re.I):
             errors.append(f"{relative}: missing canonical URL")
     if parser.inline_js:
         errors.append(f"{relative}: found {parser.inline_js} inline executable script(s)")
-    csp = re.search(r'Content-Security-Policy["\\'][^>]*content=["\\']([^"\\']+)', source, re.I)
-    if csp and "unsafe-inline" in csp.group(1).split("script-src", 1)[-1].split(";", 1)[0]:
-        errors.append(f"{relative}: script-src allows unsafe-inline")
+    for meta in parser.meta:
+        if meta.get("http-equiv", "").lower() == "content-security-policy":
+            policy = meta.get("content", "")
+            script_policy = policy.split("script-src", 1)[-1].split(";", 1)[0]
+            if "unsafe-inline" in script_policy:
+                errors.append(f"{relative}: script-src allows unsafe-inline")
     for href in parser.links:
         if not href or href.startswith(("#", "https://", "http://", "mailto:", "tel:", "data:", "//")):
             continue
@@ -74,9 +72,7 @@ for relative in PAGES:
         if not target:
             continue
         resolved = (path.parent / target).resolve()
-        if target.endswith("/"):
-            resolved = resolved / "index.html"
-        elif resolved.is_dir():
+        if target.endswith("/") or resolved.is_dir():
             resolved = resolved / "index.html"
         if not resolved.exists():
             errors.append(f"{relative}: broken local link {href}")
@@ -96,6 +92,6 @@ except Exception as exc:
     errors.append(f"sitemap.xml: invalid XML ({exc})")
 
 if errors:
-    print("\\n".join("FAIL: " + error for error in errors))
+    print("\n".join("FAIL: " + error for error in errors))
     sys.exit(1)
 print(f"PASS: checked {len(PAGES)} HTML pages and sitemap.xml")
