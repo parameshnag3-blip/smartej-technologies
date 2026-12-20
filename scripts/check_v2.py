@@ -90,9 +90,9 @@ for name in PAGES:
     for href in audit.links:
         if href.startswith("#") and href[1:] not in known_ids:
             errors.append(f"{name}: fragment link points to missing id {href}")
-    if not re.search(r"@media\\s*\\(max-width\\s*:", source, re.I):
+    if not re.search(r"@media\s*\(max-width\s*:", source, re.I):
         errors.append(f"{name}: missing mobile responsive CSS breakpoint")
-    if not re.search(r"<main\\b[^>]*id=[\"']main-content[\"']", source, re.I):
+    if not re.search(r"<main\b[^>]*id=[\"']main-content[\"']", source, re.I):
         errors.append(f"{name}: main content landmark is missing or not identifiable")
     if audit.images_missing_alt:
         errors.append(f"{name}: {audit.images_missing_alt} image(s) missing alt text")
