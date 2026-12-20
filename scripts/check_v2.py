@@ -49,7 +49,7 @@ for name in PAGES:
         errors.append(f"{name}: missing mobile viewport")
     if audit.selectors != 1:
         errors.append(f"{name}: expected one language selector, found {audit.selectors}")
-    if name in ("v2/services.html", "v2/products.html") and not audit.translation_keys:
+    if name in ("v2/index.html", "v2/services.html", "v2/products.html") and not audit.translation_keys:
         errors.append(f"{name}: no translated page content markers found")
     for href in audit.links:
         if href.startswith(("#", "https://", "http://", "mailto:", "tel:", "data:", "//")):
@@ -71,7 +71,7 @@ else:
     for locale in ("en", "hi", "or", "bn", "ta", "te", "mr", "gu"):
         if locale + ":" not in source:
             errors.append(f"Translation dictionary missing locale {locale}")
-    for page_name in ("v2/services.html", "v2/products.html"):
+    for page_name in ("v2/index.html", "v2/services.html", "v2/products.html"):
         page_path = ROOT / page_name
         if page_path.is_file():
             page_audit = Audit()
