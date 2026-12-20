@@ -1,12 +1,12 @@
-# V3 Final QA Review — 20 December 2026
+# Unified V1 + V2 + V3 Integration QA Review — 20 December 2026
 
 ## Scope and result
 
-This review covers the V3 integration pull request and the current static-site implementation. It is a source and automated QA review, not a live penetration test or a physical-device certification.
+This review covers the unified V1 + V2 + V3 candidate on `v3-integration`. It is a source and automated QA review, not a live penetration test or a physical-device certification. The candidate root combines the V3 responsive visual system, V1 language selector and localized routes, and V2's detailed Services/Products pages and compatibility homepage.
 
 | Area | Result | Evidence / limitation |
 |---|---|---|
-| Repository validation | PASS | GitHub Actions PR runs #95 and #96 completed successfully. Run #96 passed on the latest reviewed commit `07fd90836536270002fb9c4c246799ccd50f3a44`. |
+| Repository validation | PREVIOUS RUNS PASS; CURRENT RUN PENDING | Earlier runs #95, #96 and #102 passed on earlier commits. A new validation run #103 was queued for the latest homepage integration commit; its result must be checked before release. |
 | HTML, local links and sitemap | PASS | Workflow validation step passed. Root sitemap contains the retained language pages and legal pages; V2 sitemap remains a separate compatibility sitemap. |
 | V2 and language support | PASS | Workflow V2/language validation step passed. |
 | JavaScript syntax | PASS | Workflow checks for V2 and general JavaScript passed. |
@@ -15,19 +15,19 @@ This review covers the V3 integration pull request and the current static-site i
 | Translation structure | STRUCTURE PASS; HUMAN REVIEW PENDING | Eight language dictionaries (English, Hindi, Odia, Bengali, Tamil, Telugu, Marathi and Gujarati) are present in the locale bundles. Automated checks cannot certify grammar, nuance or completeness; native-speaker review is still required. |
 | Responsive/accessibility source review | SOURCE PASS; DEVICE TEST PENDING | V3 preview includes viewport metadata, responsive breakpoints, skip link, main landmark, visible focus styling, reduced-motion handling, mobile menu control and language selector. Real Android/iOS browser, keyboard-only, screen-reader and contrast testing has not been performed. |
 | Contact workflow | DISCLOSED / NOT BACKEND CONNECTED | The form prepares a message for the visitor to share or copy. It does not send to a server or store submissions. No official email address has been published. |
-| Production release | NOT RELEASED | Root continues to redirect to V2. V3 preview is for review only. PR #4 remains a draft and has not been merged. |
+| Integration branch / production | CANDIDATE ONLY / NOT RELEASED | `v3-integration` root is now the candidate unified homepage. It links to `/v2/services.html` and `/v2/products.html`, keeps `/v2/` available, and retains all seven localized V1 routes. Production `main` remains unchanged. PR #4 remains a draft and has not been merged. |
 
 ## Security and release decisions
 
 - Preserve V1 and V2 routes; do not delete or rename existing pages during this release.
-- Do not publish the V3 preview as the main homepage until the manual checks below pass.
+- Do not publish the candidate integration homepage as the main production homepage until the manual checks below pass.
 - Do not claim a production AI service, secure account system, payment system, contact backend or customer database; these are not part of this static-site release.
 - Keep credentials, API keys and private data out of client-side files.
 - The current successful CI run is evidence of automated repository checks only; it does not prove public deployment or Google indexing.
 
 ## Remaining hands-on release checks
 
-1. Open the V2 homepage, V3 preview and all seven localized landing pages on a real Android phone at narrow and wide viewport widths.
+1. Open the candidate root, V2 homepage, V2 Services and Products pages, and all seven localized landing pages on a real Android phone at narrow and wide viewport widths.
 2. Test the mobile menu, language selector, footer links, legal links, 404 route and back-to-home navigation.
 3. Test keyboard-only focus order, skip link, visible focus, form labels and screen-reader announcements.
 4. Ask fluent readers to proofread Hindi, Odia, Bengali, Tamil, Telugu, Marathi and Gujarati copy.
@@ -35,4 +35,4 @@ This review covers the V3 integration pull request and the current static-site i
 
 ## Release gate
 
-Automated checks are green. Manual device, accessibility and native-language review remain open. Therefore PR #4 must remain unmerged and V3 must not be described as live until those checks are completed.
+Earlier automated checks passed, but the current commit's workflow run #103 must be confirmed. Manual device, accessibility and native-language review remain open. Therefore PR #4 must remain unmerged and the unified candidate must not be described as live until those checks are completed.
