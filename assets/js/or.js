@@ -198,6 +198,12 @@ document.addEventListener("keydown",e=>{
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }
 });
+document.querySelectorAll("[data-service-enquiry]").forEach(link=>link.addEventListener("click",()=>{
+ const service=link.dataset.serviceEnquiry;
+ const form=document.getElementById("contactForm");
+ form.elements.namedItem("subject").value=service+" ସେବା ବିଷୟରେ ଜାଣିବାକୁ ଚାହୁଁଛି";
+ form.elements.namedItem("message").value="ନମସ୍କାର SMARTEJ TECHNOLOGIES,\\nମୁଁ "+service+" ସେବା ବିଷୟରେ ଅଧିକ ସୂଚନା ଓ ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ ଜାଣିବାକୁ ଚାହୁଁଛି।";
+}));
 document.getElementById("contactForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const form=e.currentTarget;
