@@ -6,7 +6,7 @@ This review covers the unified V1 + V2 + V3 candidate on `v3-integration`. It is
 
 | Area | Result | Evidence / limitation |
 |---|---|---|
-| Repository validation | PREVIOUS RUNS PASS; CURRENT RUN PENDING | Earlier runs #95, #96 and #102 passed on earlier commits. A new validation run #103 was queued for the latest homepage integration commit; its result must be checked before release. |
+| Repository validation | PASS FOR HOMEPAGE INTEGRATION COMMIT | GitHub Actions PR run #103 completed successfully on homepage integration commit `fe4e901e23b35cb34b46ed3db43f7fe62e83480d`. All steps passed: HTML/local links/sitemap, V2 pages and language support, both JavaScript syntax checks, and isolated preview packaging. Subsequent commits only updated planning/QA documentation. |
 | HTML, local links and sitemap | PASS | Workflow validation step passed. Root sitemap contains the retained language pages and legal pages; V2 sitemap remains a separate compatibility sitemap. |
 | V2 and language support | PASS | Workflow V2/language validation step passed. |
 | JavaScript syntax | PASS | Workflow checks for V2 and general JavaScript passed. |
@@ -35,4 +35,4 @@ This review covers the unified V1 + V2 + V3 candidate on `v3-integration`. It is
 
 ## Release gate
 
-Earlier automated checks passed, but the current commit's workflow run #103 must be confirmed. Manual device, accessibility and native-language review remain open. Therefore PR #4 must remain unmerged and the unified candidate must not be described as live until those checks are completed.
+Automated checks passed for the latest code-changing homepage integration commit (run #103). Subsequent changes only updated documentation. Manual device, accessibility and native-language review remain open. Therefore PR #4 must remain unmerged and the unified candidate must not be described as live until those checks are completed.
