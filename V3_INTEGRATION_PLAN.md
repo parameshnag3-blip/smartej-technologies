@@ -95,3 +95,9 @@ Complete Phase 0 inventory and record the V3 plan. Then implement Phase 1 on a d
 - Responsive and accessibility features were checked in source. Real Android/iOS, keyboard-only and screen-reader testing remain outstanding.
 - The contact form is a local message-preparation workflow only; it does not submit to a server or store enquiries.
 - Keep PR #4 in draft and do not merge or call V3 live until the hands-on checks in the QA report are completed.
+
+
+## Latest CI confirmation — 20 December 2026
+- GitHub Actions PR run #96 completed successfully for commit `07fd90836536270002fb9c4c246799ccd50f3a44`.
+- This confirms the automated static-site checks also pass on the latest reviewed branch head. It does not replace real-device, accessibility or native-speaker checks.
+- PR #4 remains a draft; production V3 release is still blocked on the manual checks listed in `V3_FINAL_QA_REVIEW.md`.
