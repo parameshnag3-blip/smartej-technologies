@@ -208,4 +208,4 @@ if "https://parameshnag3-blip.github.io/smartej-technologies/v2/sitemap.xml" not
 if errors:
     print("\n".join("FAIL: " + item for item in errors))
     sys.exit(1)
-print(f"PASS: checked {{len(PAGES) + len(LEGAL_PAGES)} V2 pages, duplicate IDs, image alt text, safe external links, local references and {len(LOCALES)} locale keys")
+print(f"PASS: checked {len(PAGES) + len(LEGAL_PAGES)} V2 pages, duplicate IDs, image alt text, safe external links, local references and {len(LOCALES)} locale keys")
