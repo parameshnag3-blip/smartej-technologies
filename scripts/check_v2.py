@@ -115,9 +115,13 @@ if not js.is_file():
     errors.append("Missing V2 translation script")
 else:
     source = js.read_text(encoding="utf-8")
-    for required in ("localStorage.getItem", "localStorage.setItem", "addEventListener('change'", "aria-expanded", "classList.toggle('open')"):
+    for required in ("localStorage.getItem", "localStorage.setItem", "aria-expanded"):
         if required not in source:
             errors.append(f"V2 interaction script missing expected behavior: {required}")
+    if not re.search(r"addEventListener\\([\\\"']change[\\\"']", source):
+        errors.append("V2 interaction script missing language change listener")
+    if not re.search(r"classList\\.toggle\\([\\\"']open[\\\"']", source):
+        errors.append("V2 interaction script missing mobile menu toggle")
     for locale in LOCALES:
         if locale + ":" not in source:
             errors.append(f"Translation dictionary missing locale {locale}")
