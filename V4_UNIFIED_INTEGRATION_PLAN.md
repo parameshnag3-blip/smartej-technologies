@@ -50,7 +50,7 @@ Combine the useful work from V1, V2 and V3 into one coherent website. Do not cre
 
 ### C. URL and SEO compatibility
 - Root sitemap lists only canonical final URLs and retained localized pages.
-- Old V2 URLs remain valid or receive tested redirects to equivalent V4 pages.
+- Old V2 URLs remain valid or receive tested redirects to equivalent unified-final pages.
 - Set canonical and reciprocal hreflang metadata correctly; no preview URL should be indexed as a duplicate.
 - Validate every sitemap URL, internal link, robots rule and verification tag.
 
@@ -69,9 +69,9 @@ Do not merge or call the unified final production-ready until the full diff is r
 ## Current status
 
 - PR #4 remains a draft integration branch.
-- The root still redirects to V2.
-- V3 remains a review preview.
+- The integration branch root now uses the V3 visual system as the unified homepage; it links to V2's detailed Services and Products pages and retains the V2 homepage as a compatibility route.
+- `v3-preview.html` remains a review-only preview; the integration branch root is the candidate unified homepage, not production.
 - The latest integration commit must be checked for its own workflow result; older green runs do not certify newer commits.
-- The current root draft uses V3's visual design, but full V2 section parity and complete end-to-end route QA are not yet certified.
+- The root now combines V3 responsive design, V1 eight-language selector and links to the retained V1 localized landing pages, plus V2's full Services and Products detail routes and V2 homepage compatibility link. Full route-by-route and device QA are not yet certified.
 - V1 localized pages and V2 service/product/legal routes remain preserved as separate compatibility pages.
 - Real-device, accessibility and native-language manual review remain outstanding.
