@@ -1,11 +1,11 @@
-# SMARTEJ TECHNOLOGIES — V4 Unified Website Integration Plan
+# SMARTEJ TECHNOLOGIES — V1 + V2 + V3 Unified Final Integration Plan
 
 **Date:** 20 December 2026  
 **Status:** Integration specification on `v3-integration`; not a production release.
 
 ## Product decision
 
-Combine the useful work from V1, V2 and V3 into one coherent website. Prepare V4 only where needed to make the integration clean, tested and maintainable. V4 is not a fourth disconnected website.
+Combine the useful work from V1, V2 and V3 into one coherent website. Do not create or label a V4 unless a substantial new product generation is genuinely required. This task is one unified final release, not a fourth disconnected website.
 
 ## What each version contributes
 
@@ -13,14 +13,14 @@ Combine the useful work from V1, V2 and V3 into one coherent website. Prepare V4
 - **V2:** retain the proven company-site information architecture and working Home, Services, Products, Privacy and Terms content.
 - **V3:** use its stronger visual system, responsive layout, accessible interaction patterns, security headers/policies and improved metadata where these are compatible with V1/V2 content.
 
-## Target V4 architecture
+## Target unified final architecture
 
 1. Root `/` becomes the single canonical English homepage after release approval.
 2. Root navigation links to Services, Products, About/Company information, Contact, Privacy and Terms.
 3. Language selector provides English, Hindi, Odia, Bengali, Tamil, Telugu, Marathi and Gujarati.
 4. Existing V1 language URLs (`/hi/`, `/or/`, `/bn/`, `/ta/`, `/te/`, `/mr/`, `/gu/`) remain available and are linked from the shared navigation/footer.
-5. Existing V2 URLs (`/v2/`, `/v2/services.html`, `/v2/products.html`, `/v2/privacy.html`, `/v2/terms.html`) remain valid during transition; do not delete or break them. They may redirect only after equivalent V4 destinations exist and redirect behaviour is tested.
-6. V3 preview is the design source, not a second live homepage. Once V4 is accepted, remove its `noindex` preview-only treatment from the integrated root; retain or redirect the old preview URL deliberately.
+5. Existing V2 URLs (`/v2/`, `/v2/services.html`, `/v2/products.html`, `/v2/privacy.html`, `/v2/terms.html`) remain valid during transition; do not delete or break them. They may redirect only after equivalent unified destinations exist and redirect behaviour is tested.
+6. V3 preview is the design source, not a second live homepage. Once the unified final is accepted, remove its `noindex` preview-only treatment from the integrated root; retain or redirect the old preview URL deliberately.
 7. Keep the Business AI experience labelled as a browser-only prototype unless a real backend is built and verified.
 8. Product/service status must be explicit: Available, Pilot/Prototype, or Planned.
 
@@ -41,7 +41,7 @@ Combine the useful work from V1, V2 and V3 into one coherent website. Prepare V4
 - Review the complete V3/V2 diffs and all route-specific metadata.
 - Confirm the current CI result against the latest branch head before further edits.
 
-### B. Build the integrated V4 root
+### B. Build the integrated final root
 - Adapt V3 visual components into the root homepage.
 - Port V2's complete content and functional sections; do not lose existing useful content.
 - Integrate language navigation and preserve localized V1 pages.
@@ -49,7 +49,7 @@ Combine the useful work from V1, V2 and V3 into one coherent website. Prepare V4
 - Align header, footer, navigation, legal links and product status across all pages.
 
 ### C. URL and SEO compatibility
-- Root sitemap lists only canonical V4 URLs and retained localized pages.
+- Root sitemap lists only canonical final URLs and retained localized pages.
 - Old V2 URLs remain valid or receive tested redirects to equivalent V4 pages.
 - Set canonical and reciprocal hreflang metadata correctly; no preview URL should be indexed as a duplicate.
 - Validate every sitemap URL, internal link, robots rule and verification tag.
@@ -64,12 +64,14 @@ Combine the useful work from V1, V2 and V3 into one coherent website. Prepare V4
 
 ## Release rule
 
-Do not merge or call V4 production-ready until the full diff is reviewed, latest CI is green, and all required manual checks are completed or explicitly recorded as outstanding with the site kept in a safe release state. A green CI run alone is not proof of production readiness.
+Do not merge or call the unified final production-ready until the full diff is reviewed, latest CI is green, and all required manual checks are completed or explicitly recorded as outstanding with the site kept in a safe release state. A green CI run alone is not proof of production readiness.
 
 ## Current status
 
 - PR #4 remains a draft integration branch.
 - The root still redirects to V2.
 - V3 remains a review preview.
-- Latest known static-site PR workflow run #99 passed for the integration commit checked on 20 December 2026.
+- The latest integration commit must be checked for its own workflow result; older green runs do not certify newer commits.
+- The current root draft uses V3's visual design, but full V2 section parity and complete end-to-end route QA are not yet certified.
+- V1 localized pages and V2 service/product/legal routes remain preserved as separate compatibility pages.
 - Real-device, accessibility and native-language manual review remain outstanding.
