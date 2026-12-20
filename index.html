@@ -317,11 +317,12 @@ function applyLanguage(code){
   if(dict[key]) el.textContent=dict[key];
   else if(translations.en[key]) el.textContent=translations.en[key];
  });
- localStorage.setItem("smartej-language",code);
+ try{localStorage.setItem("smartej-language",code);}catch(error){}
  document.getElementById("language").value=code;
 }
 document.getElementById("language").addEventListener("change",e=>applyLanguage(e.target.value));
-const saved=localStorage.getItem("smartej-language")||"en";
+let saved="en";
+try{saved=localStorage.getItem("smartej-language")||"en";}catch(error){}
 applyLanguage(saved);
 document.getElementById("year").textContent=new Date().getFullYear();
 const nav=document.getElementById("mainNav");
