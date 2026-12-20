@@ -6,7 +6,7 @@ This review covers the V3 integration pull request and the current static-site i
 
 | Area | Result | Evidence / limitation |
 |---|---|---|
-| Repository validation | PASS | GitHub Actions PR run #95 completed successfully. |
+| Repository validation | PASS | GitHub Actions PR runs #95 and #96 completed successfully. Run #96 passed on the latest reviewed commit `07fd90836536270002fb9c4c246799ccd50f3a44`. |
 | HTML, local links and sitemap | PASS | Workflow validation step passed. Root sitemap contains the retained language pages and legal pages; V2 sitemap remains a separate compatibility sitemap. |
 | V2 and language support | PASS | Workflow V2/language validation step passed. |
 | JavaScript syntax | PASS | Workflow checks for V2 and general JavaScript passed. |
