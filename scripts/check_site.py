@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
-    "index.html", "hi/index.html", "or/index.html", "bn/index.html",
+    "index.html", "v3-preview.html", "hi/index.html", "or/index.html", "bn/index.html",
     "ta/index.html", "te/index.html", "mr/index.html", "gu/index.html",
     "privacy.html", "terms.html", "404.html",
 ]
