@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
-    "index.html", "hi/index.html", "or/index.html", "bn/index.html",
+    "index.html", "v3-preview.html", "hi/index.html", "or/index.html", "bn/index.html",
     "ta/index.html", "te/index.html", "mr/index.html", "gu/index.html",
     "privacy.html", "terms.html", "404.html",
 ]
@@ -52,7 +52,16 @@ for relative in PAGES:
         errors.append(f"{relative}: missing title")
     if not re.search(r"""<meta[^>]+name=["']description["']""", source, re.I):
         errors.append(f"{relative}: missing meta description")
-    if relative != "404.html":
+    is_root_redirect = relative == "index.html" and 'http-equiv="refresh"' in source and "url=./v2/" in source
+    if relative == "v3-preview.html":
+        robots = re.search(r"""<meta[^>]+name=["']robots["'][^>]+content=["']([^"']+)["']""", source, re.I)
+        if not robots or "noindex" not in robots.group(1).lower():
+            errors.append("v3-preview.html: isolated preview must be noindex")
+        if re.search(r"""<link[^>]+rel=["']canonical["']""", source, re.I):
+            errors.append("v3-preview.html: isolated preview must not claim a production canonical URL")
+        if re.search(r"""<link[^>]+rel=["']alternate"[^>]+hreflang=""", source, re.I):
+            errors.append("v3-preview.html: isolated preview must not publish production hreflang alternates")
+    if relative != "404.html" and not is_root_redirect and relative != "v3-preview.html":
         if parser.h1 != 1:
             errors.append(f"{relative}: expected exactly one h1, found {parser.h1}")
         canonical = re.search(r"""<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']""", source, re.I)
@@ -60,7 +69,7 @@ for relative in PAGES:
             errors.append(f"{relative}: missing canonical URL")
         elif not canonical.group(1).startswith(BASE):
             errors.append(f"{relative}: canonical URL is outside the expected website")
-        if relative in ("index.html", "hi/index.html", "or/index.html", "bn/index.html",
+        if relative in ("hi/index.html", "or/index.html", "bn/index.html",
                         "ta/index.html", "te/index.html", "mr/index.html", "gu/index.html"):
             locale = re.search(r"""property=["']og:locale["']\s+content=["']([^"']+)["']""", source, re.I)
             expected_locale = f"{parser.lang}_IN"

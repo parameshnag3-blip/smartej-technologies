@@ -64,3 +64,40 @@ Create one coherent public website by combining V2's modern company-site structu
 
 ## Immediate next task
 Complete Phase 0 inventory and record the V3 plan. Then implement Phase 1 on a dedicated branch, review it, and only then merge.
+
+
+## V3 architecture resolution — 20 December 2026
+- The `v3-integration` branch root is the unified V1 + V2 + V3 candidate homepage; it uses the V3 responsive visual system, retains the V1 language selector and localized routes, and links to V2 detailed Services and Products pages.
+- The V2 homepage remains available at `/v2/` for compatibility. The separate `/v3-preview.html` remains an isolated review preview and is not the candidate root.
+- Production `main` remains unchanged and continues to serve the existing V2 experience until manual QA is complete and the release is approved.
+
+
+## V3 validation update — 20 December 2026
+
+- GitHub Actions static-site validation passed on run #91 for commit `ea77a802c554e742fb4b61d2ac533cbcfaee0811`.
+- All validation steps completed successfully: HTML/local links/sitemap, V2 pages and language support, V2 JavaScript syntax, JavaScript syntax, and isolated V2 preview packaging.
+- V3 preview source review: viewport metadata, skip link, main landmark, eight language options, responsive single-column layouts, mobile navigation open state, and mobile card layout are present.
+- Contact form copy now accurately explains that submissions remain on the device and must be shared/copied by the visitor; there is no server-side submission.
+- Limitation: responsive behavior was reviewed in source only. No real Android browser, screen-reader, or cross-device visual test has been performed.
+- Pull Request #4 remains open and draft. Do not merge or claim V3 is live until final review and deployment verification are completed.
+
+
+## Preview SEO isolation — 20 December 2026
+- The V3 preview is a review-only page, not the production homepage. It is marked `noindex,follow`, has no canonical claim against the production root, and no production hreflang alternates.
+- Its Open Graph URL points to the preview path. The root production route continues to redirect to V2.
+- The static validation script now enforces these preview-specific SEO rules.
+
+
+## Final QA review — 20 December 2026
+- Added `V3_FINAL_QA_REVIEW.md` with the automated results, security-source-review scope, translation-structure findings and release gates.
+- GitHub Actions PR run #95 passed the HTML/local-link/sitemap, V2/language, and JavaScript syntax/package checks.
+- Source review found the expected eight language dictionaries. Human proofreading by fluent readers is still required; dictionary presence is not proof of translation quality.
+- Responsive and accessibility features were checked in source. Real Android/iOS, keyboard-only and screen-reader testing remain outstanding.
+- The contact form is a local message-preparation workflow only; it does not submit to a server or store enquiries.
+- Keep PR #4 in draft and do not merge or call V3 live until the hands-on checks in the QA report are completed.
+
+
+## Latest CI confirmation — 20 December 2026
+- GitHub Actions PR run #96 completed successfully for commit `07fd90836536270002fb9c4c246799ccd50f3a44`.
+- This confirms the automated static-site checks also pass on the latest reviewed branch head. It does not replace real-device, accessibility or native-speaker checks.
+- PR #4 remains a draft; production V3 release is still blocked on the manual checks listed in `V3_FINAL_QA_REVIEW.md`.
