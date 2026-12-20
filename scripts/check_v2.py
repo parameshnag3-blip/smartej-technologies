@@ -6,7 +6,8 @@ import sys
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["v2/index.html", "v2/services.html", "v2/products.html", "v2/privacy.html", "v2/terms.html"]
+PAGES = ["v2/index.html", "v2/services.html", "v2/products.html"]
+LEGAL_PAGES = ["v2/privacy.html", "v2/terms.html"]
 LOCALES = ("en", "hi", "or", "bn", "ta", "te", "mr", "gu")
 
 class Audit(HTMLParser):
@@ -150,6 +151,35 @@ for name in ("v2/services.html", "v2/products.html"):
     source = path.read_text(encoding="utf-8") if path.is_file() else ""
     if "assets/i18n.js" not in source:
         errors.append(f"{name}: shared translation script is not loaded")
+
+
+# Legal pages have their own simpler audit; they are not part of the translated app UI.
+for name in LEGAL_PAGES:
+    path = ROOT / name
+    if not path.is_file():
+        errors.append(f"Missing V2 legal page: {name}")
+        continue
+    source = path.read_text(encoding="utf-8")
+    audit = Audit()
+    audit.feed(source)
+    if not audit.lang or audit.h1 != 1:
+        errors.append(f"{name}: missing language declaration or exactly one h1")
+    if not re.search(r"<title>\\s*.+?\\s*</title>", source, re.I | re.S):
+        errors.append(f"{name}: missing title")
+    if 'name="description"' not in source.lower():
+        errors.append(f"{name}: missing meta description")
+    if 'rel="canonical"' not in source.lower():
+        errors.append(f"{name}: missing canonical URL")
+    for href in audit.links:
+        if href.startswith(("#", "https://", "http://", "mailto:", "tel:", "data:", "//")):
+            continue
+        target = href.split("#", 1)[0].split("?", 1)[0]
+        if target:
+            resolved = (path.parent / target).resolve()
+            if target.endswith("/") or resolved.is_dir():
+                resolved = resolved / "index.html"
+            if not resolved.exists():
+                errors.append(f"{name}: broken local reference {href}")
 
 # Validate the V2 sitemap against the actual preview pages and robots directives.
 try:
