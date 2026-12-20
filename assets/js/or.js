@@ -203,10 +203,14 @@ document.querySelectorAll("[data-service-enquiry]").forEach(link=>link.addEventL
  const form=document.getElementById("contactForm");
  form.elements.namedItem("subject").value=service+" ସେବା ବିଷୟରେ ଜାଣିବାକୁ ଚାହୁଁଛି";
  form.elements.namedItem("message").value="ନମସ୍କାର SMARTEJ TECHNOLOGIES,\\nମୁଁ "+service+" ସେବା ବିଷୟରେ ଅଧିକ ସୂଚନା ଓ ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ ଜାଣିବାକୁ ଚାହୁଁଛି।";
+ const status=document.getElementById("formStatus");
+ if(status)status.textContent="ସେବା ବାଛି ଦିଆଗଲା। ନାମ ଓ ଇମେଲ୍ ଭରି ତଳେ Share enquiry ଦବାନ୍ତୁ।";
 }));
 document.getElementById("contactForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const form=e.currentTarget;
+ const status=document.getElementById("formStatus");
+ const say=message=>{if(status)status.textContent=message;};
  const value=name=>form.elements.namedItem(name).value.trim();
  const requiredFields=["name","email","subject","message"];
  const emptyField=requiredFields.find(name=>!value(name));
@@ -220,34 +224,31 @@ document.getElementById("contactForm").addEventListener("submit",async e=>{
  }
  const email=form.elements.namedItem("email");
  email.setCustomValidity("");
- if(!email.checkValidity()){
-  email.reportValidity();
-  email.focus();
-  return;
- }
+ if(!email.checkValidity()){email.reportValidity();email.focus();return;}
  const subject=value("subject");
- const body="SMARTEJ TECHNOLOGIES enquiry\n\nName: "+value("name")+"\nEmail: "+value("email")+"\nSubject: "+subject+"\n\n"+value("message");
- const copyMessage=async()=>{
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-   try{
-    await navigator.clipboard.writeText(body);
-    alert("Enquiry copied. Paste it into your email or messaging app.");
-    form.reset();
-   }catch(error){
-    alert("Your message could not be copied. It is still in the form; please try again.");
-   }
-  }else{
-   alert(body);
-  }
+ const body="SMARTEJ TECHNOLOGIES enquiry\\n\\nName: "+value("name")+"\\nEmail: "+value("email")+"\\nSubject: "+subject+"\\n\\n"+value("message");
+ const fallbackCopy=()=>{
+  const box=document.createElement("textarea");
+  box.value=body;box.setAttribute("readonly","");
+  box.style.position="fixed";box.style.opacity="0";document.body.appendChild(box);
+  box.select();box.setSelectionRange(0,box.value.length);
+  let copied=false;
+  try{copied=document.execCommand("copy");}catch(error){}
+  box.remove();
+  if(copied){say("Enquiry copied. Email or messaging app re paste kari pathantu.");form.reset();}
+  else say("Copy hela nahi. Message form re achhi—text ku select kari copy karantu.");
  };
  if(navigator.share){
   try{
    await navigator.share({title:subject,text:body});
+   say("Share menu kholila. App bachhi message pathantu.");
    form.reset();
   }catch(error){
-   if(error.name!=="AbortError")await copyMessage();
+   if(error.name==="AbortError"){say("Share cancel hela. Message form re surakshita achhi.");return;}
+   fallbackCopy();
   }
- }else{
-  await copyMessage();
- }
+ }else if(navigator.clipboard&&window.isSecureContext){
+  try{await navigator.clipboard.writeText(body);say("Enquiry copy hela. Email ba WhatsApp re paste kari pathantu.");form.reset();}
+  catch(error){fallbackCopy();}
+ }else{fallbackCopy();}
 });
