@@ -55,8 +55,21 @@ for relative in PAGES:
     if relative != "404.html":
         if parser.h1 != 1:
             errors.append(f"{relative}: expected exactly one h1, found {parser.h1}")
-        if not re.search(r"""rel=["']canonical["']""", source, re.I):
+        canonical = re.search(r"""<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']""", source, re.I)
+        if not canonical:
             errors.append(f"{relative}: missing canonical URL")
+        elif not canonical.group(1).startswith(BASE):
+            errors.append(f"{relative}: canonical URL is outside the expected website")
+        if relative in ("index.html", "hi/index.html", "or/index.html", "bn/index.html",
+                        "ta/index.html", "te/index.html", "mr/index.html", "gu/index.html"):
+            locale = re.search(r"""property=["']og:locale["']\\s+content=["']([^"']+)["']""", source, re.I)
+            expected_locale = f"{parser.lang}_IN"
+            if not locale or locale.group(1) != expected_locale:
+                errors.append(f"{relative}: expected Open Graph locale {expected_locale}")
+            if source.lower().count('property="og:locale:alternate"') != 7:
+                errors.append(f"{relative}: expected seven alternate Open Graph locales")
+            if source.lower().count('rel="alternate" hreflang=') != 9:
+                errors.append(f"{relative}: expected eight language alternates and x-default")
     if parser.inline_js:
         errors.append(f"{relative}: found {parser.inline_js} inline executable script(s)")
     for meta in parser.meta:
@@ -85,9 +98,18 @@ try:
         errors.append(f"sitemap.xml: expected 10 URLs, found {len(locations)}")
     if len(locations) != len(set(locations)):
         errors.append("sitemap.xml: duplicate URLs")
+    expected_urls = {
+        BASE, *(BASE + code + "/" for code in ("hi", "or", "bn", "ta", "te", "mr", "gu")),
+        BASE + "privacy.html", BASE + "terms.html",
+    }
+    if set(locations) != expected_urls:
+        errors.append("sitemap.xml: expected the eight language homepages plus privacy and terms pages")
     for url in locations:
         if not url or not url.startswith(BASE):
             errors.append(f"sitemap.xml: unexpected URL {url}")
+    robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+    if f"Sitemap: {BASE}sitemap.xml" not in robots:
+        errors.append("robots.txt: sitemap declaration is missing or incorrect")
 except Exception as exc:
     errors.append(f"sitemap.xml: invalid XML ({exc})")
 
