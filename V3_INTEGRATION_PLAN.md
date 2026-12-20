@@ -80,3 +80,9 @@ Complete Phase 0 inventory and record the V3 plan. Then implement Phase 1 on a d
 - Contact form copy now accurately explains that submissions remain on the device and must be shared/copied by the visitor; there is no server-side submission.
 - Limitation: responsive behavior was reviewed in source only. No real Android browser, screen-reader, or cross-device visual test has been performed.
 - Pull Request #4 remains open and draft. Do not merge or claim V3 is live until final review and deployment verification are completed.
+
+
+## Preview SEO isolation — 20 December 2026
+- The V3 preview is a review-only page, not the production homepage. It is marked `noindex,follow`, has no canonical claim against the production root, and no production hreflang alternates.
+- Its Open Graph URL points to the preview path. The root production route continues to redirect to V2.
+- The static validation script now enforces these preview-specific SEO rules.
