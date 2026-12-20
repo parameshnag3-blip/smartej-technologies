@@ -14,6 +14,12 @@ https://parameshnag3-blip.github.io/smartej-technologies/
 - `terms.html` — website terms
 - `404.html` — not-found page
 
+## Business AI prototype
+
+- `SMARTEJ_BUSINESS_AI_v1-1.html` is a standalone front-end demonstration for customer, order, sales, inventory, invoice, report and workflow concepts.
+- [Open the Business AI prototype](https://parameshnag3-blip.github.io/smartej-technologies/SMARTEJ_BUSINESS_AI_v1-1.html).
+- It stores records in this browser only and uses sample data. It has no secure login, cloud database, real AI model, payment gateway, GST integration or automatic messaging. Only navigation labels are translated; most content remains English. Do not use it for real customer data or transactions.
+
 ## Assets and maintenance
 
 - `assets/js/` — external JavaScript files used by the homepages

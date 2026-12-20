@@ -113,6 +113,28 @@ try:
 except Exception as exc:
     errors.append(f"sitemap.xml: invalid XML ({exc})")
 
+
+# Check the separately hosted Business AI front-end prototype and its limitations.
+APP = ROOT / 'SMARTEJ_BUSINESS_AI_v1-1.html'
+if not APP.is_file():
+    errors.append('Missing Business AI prototype: SMARTEJ_BUSINESS_AI_v1-1.html')
+else:
+    app_source = APP.read_text(encoding='utf-8')
+    required = {
+        'title': r'<title>\s*SMARTEJ BUSINESS AI',
+        'mobile viewport': r'name=[\"\']viewport[\"\']',
+        'responsive mobile CSS': r'@media\s*\(max-width:',
+        'browser-local storage': r'localStorage',
+        'AI limitation disclosure': r'not connected to an AI model',
+        'login limitation disclosure': r'secure login',
+        'payment limitation disclosure': r'payment gateway',
+    }
+    for label, pattern in required.items():
+        if not re.search(pattern, app_source, re.I):
+            errors.append(f'Business AI prototype: missing {label} or disclosure')
+    if re.search(r'>\s*Live data\s*<', app_source, re.I):
+        errors.append('Business AI prototype: browser-local sample data must not be labelled live data')
+
 if errors:
     print("\n".join("FAIL: " + error for error in errors))
     sys.exit(1)

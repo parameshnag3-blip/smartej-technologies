@@ -15,9 +15,9 @@
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
   <div class="brand"><div class="brand-mark">S</div><div><strong>SMARTEJ</strong><small>BUSINESS AI</small></div></div>
-  <div><div class="nav-label">Workspace</div><nav class="nav" id="nav">
+  <div><div class="nav-label">Workspace</div><nav class="nav" id="nav" aria-label="Workspace pages">
     <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
     <button data-page="assistant"><span class="ico">✧</span>AI Assistant</button>
     <button data-page="customers"><span class="ico">♙</span>Customers</button>
@@ -29,21 +29,21 @@
     <button data-page="automation"><span class="ico">⚙</span>Automation</button>
   </nav></div>
   <div><div class="nav-label">Workspace</div><nav class="nav"><button data-page="settings"><span class="ico">☷</span>Settings</button></nav></div>
-  <div class="side-bottom"><b>SMARTEJ Workspace</b>One simple place to manage your business.<br><span style="color:#7285a5">Prototype • Version 1.0</span></div>
+  <div class="side-bottom"><b>SMARTEJ Workspace</b>One simple place to manage your business.<br><span style="color:#7285a5">Prototype • Version 1.1</span></div>
 </aside>
 <main class="main">
-<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="pill mobile-menu" id="menuBtn">☰</button><div class="crumb">Workspace / <b id="crumb">Dashboard</b></div></div><div class="top-actions"><select class="pill" id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="or">ଓଡ଼ିଆ</option><option value="ta">தமிழ்</option></select><button class="pill" id="helpBtn">Help</button><div class="avatar">S</div></div></header>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button type="button" class="pill mobile-menu" id="menuBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button><div class="crumb">Workspace / <b id="crumb">Dashboard</b></div></div><div class="top-actions"><select class="pill" id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="or">ଓଡ଼ିଆ</option><option value="ta">தமிழ்</option></select><button class="pill" id="helpBtn">Help</button><div class="avatar">S</div></div></header>
 <section class="content" id="content"></section>
 </main>
 </div>
-<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h3 id="modalTitle" style="margin:0;font-size:17px">Add record</h3><button class="close" id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
+<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"><div class="modal-head"><h3 id="modalTitle" style="margin:0;font-size:17px">Add record</h3><button type="button" class="close" id="modalClose" aria-label="Close dialog">✕</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const seed={customers:[{id:1,name:'Aarav Traders',phone:'9876543210',email:'aarav@example.com',type:'Retail',created:today()},{id:2,name:'Maya Stores',phone:'9123456780',email:'maya@example.com',type:'Wholesale',created:today()},{id:3,name:'Nila Services',phone:'9988776655',email:'nila@example.com',type:'Service',created:today()}],orders:[{id:1001,customer:'Aarav Traders',item:'Monthly supplies',amount:12500,status:'Completed',date:today()},{id:1002,customer:'Maya Stores',item:'Store order',amount:8400,status:'Pending',date:today()},{id:1003,customer:'Nila Services',item:'Service package',amount:5600,status:'Pending',date:today()}],inventory:[{id:1,name:'Product A',sku:'SKU-001',qty:42,price:250},{id:2,name:'Product B',sku:'SKU-002',qty:8,price:480},{id:3,name:'Product C',sku:'SKU-003',qty:0,price:150}],invoices:[{id:'INV-1001',customer:'Aarav Traders',amount:12500,status:'Paid',date:today()},{id:'INV-1002',customer:'Maya Stores',amount:8400,status:'Unpaid',date:today()}]};
-let db=JSON.parse(localStorage.getItem('smartej_business_db')||'null')||seed;
+let db;try{const stored=JSON.parse(localStorage.getItem('smartej_business_db')||'null');db=stored&&['customers','orders','inventory','invoices'].every(k=>Array.isArray(stored[k]))?stored:JSON.parse(JSON.stringify(seed));}catch(_){db=JSON.parse(JSON.stringify(seed));}
 let page='dashboard',lang='en';
 function save(){localStorage.setItem('smartej_business_db',JSON.stringify(db))}
 function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
@@ -57,7 +57,7 @@ function dashboard(){let rev=db.orders.filter(o=>o.status==='Completed').reduce(
 <div class="card"><div class="stat-top">Completed sales <span class="stat-icon">↗</span></div><div class="stat-value">${money(rev)}</div><div class="stat-note"><span class="positive">Recorded revenue</span></div></div>
 <div class="card"><div class="stat-top">Pending payments <span class="stat-icon">◷</span></div><div class="stat-value">${money(pending)}</div><div class="stat-note">Orders not completed</div></div>
 <div class="card"><div class="stat-top">Inventory items <span class="stat-icon">▣</span></div><div class="stat-value">${db.inventory.length}</div><div class="stat-note">${db.inventory.filter(i=>i.qty<=10).length} low-stock alerts</div></div></div>
-<div class="grid two"><div class="card"><div class="card-head"><div><h3 class="section-title">Sales snapshot</h3><div class="section-sub">Illustrative view of recorded completed orders</div></div><span class="status">Live data</span></div><div class="chart">${[35,52,43,68,48,78,60].map((v,i)=>`<div class="bar-wrap"><div class="bar" style="height:${v}%"></div><span class="bar-label">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</span></div>`).join('')}</div></div>
+<div class="grid two"><div class="card"><div class="card-head"><div><h3 class="section-title">Sales snapshot</h3><div class="section-sub">Illustrative view of recorded completed orders</div></div><span class="status pending">Local demo</span></div><div class="chart">${[35,52,43,68,48,78,60].map((v,i)=>`<div class="bar-wrap"><div class="bar" style="height:${v}%"></div><span class="bar-label">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</span></div>`).join('')}</div></div>
 <div class="card"><div class="card-head"><div><h3 class="section-title">Business alerts</h3><div class="section-sub">Items that may need your attention</div></div></div><div class="activity">${db.inventory.filter(i=>i.qty<=10).map(i=>`<div class="activity-row"><span class="dot" style="background:var(--amber);box-shadow:0 0 0 4px #fff5e5"></span><div><b>${esc(i.name)} — low stock</b><small>Only ${i.qty} units remaining</small></div></div>`).join('')||'<div class="empty">No low-stock alerts.</div>'}<div class="activity-row"><span class="dot"></span><div><b>Workspace is ready</b><small>Your business records are stored on this device.</small></div></div></div></div></div>
 <div class="card" style="margin-top:16px"><div class="card-head"><div><h3 class="section-title">Recent orders</h3><div class="section-sub">Your latest business activity</div></div><button class="btn secondary" onclick="setPage('orders')">View all orders →</button></div>${table(['Order','Customer','Description','Amount','Status'],rows)}</div>`}
 function customers(){let rows=db.customers.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.email||'—')}</td><td>${esc(c.type)}</td><td>${esc(c.created||'')}</td><td><button class="btn ghost" onclick="removeItem('customers',${c.id})">Delete</button></td></tr>`).join('');return header('RELATIONSHIPS','Customers','Keep customer details organised in one place.','<button class="btn" onclick="openAdd(\'customer\')">＋ Add customer</button>')+`<div class="card"><div class="toolbar"><input class="field search" placeholder="Search customers..." oninput="filterTable(this,0)"><span class="pill">${db.customers.length} customers</span></div>${table(['Customer','Phone','Email','Type','Added','Action'],rows)}</div>`}
@@ -90,8 +90,8 @@ function sendChat(){let input=$('#chatInput'),q=input.value.trim();if(!q)return;
 const translations={hi:{Dashboard:'डैशबोर्ड','AI Assistant':'AI सहायक',Customers:'ग्राहक',Orders:'ऑर्डर','Sales & Payments':'बिक्री और भुगतान',Inventory:'स्टॉक',Invoices:'चालान',Reports:'रिपोर्ट',Automation:'ऑटोमेशन',Settings:'सेटिंग्स'},or:{Dashboard:'ଡ୍ୟାସବୋର୍ଡ','AI Assistant':'AI ସହାୟକ',Customers:'ଗ୍ରାହକ',Orders:'ଅର୍ଡର','Sales & Payments':'ବିକ୍ରୟ ଓ ପେମେଣ୍ଟ',Inventory:'ଷ୍ଟକ୍',Invoices:'ଇନଭଏସ୍',Reports:'ରିପୋର୍ଟ',Automation:'ଅଟୋମେସନ୍',Settings:'ସେଟିଂସ୍'},ta:{Dashboard:'டாஷ்போர்டு','AI Assistant':'AI உதவியாளர்',Customers:'வாடிக்கையாளர்கள்',Orders:'ஆர்டர்கள்','Sales & Payments':'விற்பனை மற்றும் பணம்',Inventory:'சரக்கு',Invoices:'விலைப்பட்டியல்',Reports:'அறிக்கைகள்',Automation:'தானியக்கம்',Settings:'அமைப்புகள்'}};
 function setLanguage(v){lang=v;let t=translations[v]||{};$$('#nav button').forEach(b=>{let key=({dashboard:'Dashboard',assistant:'AI Assistant',customers:'Customers',orders:'Orders',sales:'Sales & Payments',inventory:'Inventory',invoices:'Invoices',reports:'Reports',automation:'Automation',settings:'Settings'})[b.dataset.page];b.lastChild.textContent=' '+(t[key]||key)});$('#crumb').textContent=t[({dashboard:'Dashboard',assistant:'AI Assistant',customers:'Customers',orders:'Orders',sales:'Sales & Payments',inventory:'Inventory',invoices:'Invoices',reports:'Reports',automation:'Automation',settings:'Settings'})[page]]||({dashboard:'Dashboard',assistant:'AI Assistant',customers:'Customers',orders:'Orders',sales:'Sales & Payments',inventory:'Inventory',invoices:'Invoices',reports:'Reports',automation:'Automation',settings:'Settings'})[page];}
 $$('#nav button').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
-$('#modalClose').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});
-$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');$('#language').onchange=e=>setLanguage(e.target.value);
+$('#modalClose').onclick=closeModal;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});
+$('#menuBtn').onclick=()=>{const opened=$('#sidebar').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(opened));$('#menuBtn').setAttribute('aria-label',opened?'Close navigation':'Open navigation')};$('#language').onchange=e=>setLanguage(e.target.value);
 $('#helpBtn').onclick=()=>openModal('About this prototype',`<p style="font-size:13px;color:#536078">SMARTEJ BUSINESS AI is a single-file front-end prototype. Customer, order, inventory and invoice demo records are saved in this browser only.</p><div class="notice">Not yet connected: real AI, cloud database, secure login, payment gateway, email/WhatsApp, GST billing or multi-user access. These require backend services and security testing.</div>`);
 render();
 </script>
