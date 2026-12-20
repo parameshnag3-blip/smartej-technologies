@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="SMARTEJ TECHNOLOGIES builds thoughtful digital products, software and AI-powered solutions.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#10233f">
+<meta property="og:title" content="SMARTEJ TECHNOLOGIES">
+<meta property="og:description" content="AI, software and practical digital innovation.">
+<meta property="og:type" content="website">
 <title>SMARTEJ TECHNOLOGIES | Technology for a Smarter Future</title>
 <style>
 :root{--navy:#10233f;--blue:#1769e0;--cyan:#20a8d8;--ink:#172338;--muted:#607087;--line:#e5ebf3;--soft:#f5f8fc;--white:#fff;--shadow:0 12px 34px rgba(16,35,63,.09)}
@@ -205,12 +208,12 @@ footer h4{color:#fff;margin-bottom:12px}
 <section class="section-soft" id="contact">
  <div class="container"><div class="section-head"><span class="kicker" data-i="contactKicker">Contact us</span><h2 data-i="contactTitle">Let's start a conversation</h2><p data-i="contactIntro">Send an enquiry or share your thoughts with our team.</p></div>
   <div class="contact-grid">
-   <div class="contact-info"><h3 data-i="contactCardTitle">SMARTEJ TECHNOLOGIES</h3><p data-i="contactCardText">For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.</p><div class="contact-item">✉️ &nbsp; contact@smartej.com <small data-i="emailNote">(Replace with your verified business email before launch.)</small></div><div class="contact-item">🌐 &nbsp; India • Building for the world</div></div>
+   <div class="contact-info"><h3 data-i="contactCardTitle">SMARTEJ TECHNOLOGIES</h3><p data-i="contactCardText">For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.</p><div class="contact-item">✉️ &nbsp; <span data-i="emailPending">Official business email will be published after verification.</span></div><div class="contact-item">🌐 &nbsp; India • Building for the world</div></div>
    <form id="contactForm">
     <div class="form-row"><div><label for="name" data-i="nameLabel">Your name</label><input id="name" name="name" required autocomplete="name" placeholder="Enter your name"></div><div><label for="email" data-i="emailLabel">Email address</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div></div>
     <label for="subject" data-i="subjectLabel">Subject</label><input id="subject" name="subject" required placeholder="How can we help?">
     <label for="message" data-i="messageLabel">Message</label><textarea id="message" name="message" required placeholder="Write your message..."></textarea>
-    <button class="btn" type="submit" data-i="sendBtn">Prepare email →</button><p class="form-note" data-i="formNote">This form prepares an email on your device. It does not store or send data to a server.</p>
+    <button class="btn" type="submit" data-i="sendBtn">Prepare email →</button><p class="form-note" data-i="formNote">This form prepares a message on your device. It does not store or send data to a server.</p>
    </form>
   </div>
  </div>
@@ -243,7 +246,7 @@ service1Title:"AI & Intelligent Solutions",service1Text:"AI-enabled experiences,
 productsKicker:"What we are building",productsTitle:"Products & initiatives",productsIntro:"Explore our product directions. Items marked “In development” are concepts or work in progress, not launched services.",statusDev:"In development",statusResearch:"Research stage",product1Text:"A planned collection of accessible AI-powered tools and helpful digital experiences.",product2Text:"A software initiative focused on practical web platforms and business tools.",product3Text:"Digital solutions and workflow ideas intended to help small businesses work smarter.",product4Text:"A space for exploring new technology concepts and validating future opportunities.",detailsBtn:"View details →",
 approachKicker:"How we work",approachTitle:"A thoughtful path from idea to product",approachIntro:"We aim to make progress through clear, measurable steps.",step1Title:"Understand",step1Text:"Research user needs and define the real problem.",step2Title:"Design & Build",step2Text:"Create a focused first version and test the experience.",step3Title:"Improve",step3Text:"Learn from feedback, strengthen quality and grow responsibly.",
 ctaTitle:"Have an idea to build together?",ctaText:"We welcome genuine enquiries, collaboration ideas and feedback.",ctaBtn:"Get in touch →",
-contactKicker:"Contact us",contactTitle:"Let's start a conversation",contactIntro:"Send an enquiry or share your thoughts with our team.",contactCardTitle:"SMARTEJ TECHNOLOGIES",contactCardText:"For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.",emailNote:"(Replace with your verified business email before launch.)",nameLabel:"Your name",emailLabel:"Email address",subjectLabel:"Subject",messageLabel:"Message",sendBtn:"Prepare email →",formNote:"This form prepares an email on your device. It does not store or send data to a server.",
+contactKicker:"Contact us",contactTitle:"Let's start a conversation",contactIntro:"Send an enquiry or share your thoughts with our team.",contactCardTitle:"SMARTEJ TECHNOLOGIES",contactCardText:"For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.",emailNote:"(A verified business email will be added before launch.)",emailPending:"लॉन्च से पहले सत्यापित व्यावसायिक ईमेल जोड़ा जाएगा।",nameLabel:"Your name",emailLabel:"Email address",subjectLabel:"Subject",messageLabel:"Message",sendBtn:"Share enquiry →",formNote:"Your message stays on your device. Use Share or Copy to send it yourself; this website does not store submissions.",emailPending:"Official business email will be published after verification.",
 footerText:"Innovating with purpose. Building useful technology for tomorrow.",quickLinks:"Quick links",explore:"Explore",rights:"All rights reserved.",
 modal1:"A planned set of AI-powered tools and digital experiences. This initiative is in development; no public product launch is being claimed.",modal2:"A software initiative for practical websites, web applications and business tools. Product scope is being explored.",modal3:"Research into digital workflows and tools that may help small businesses manage everyday work.",modal4:"An initiative to explore emerging technology ideas, validate user needs and assess future product opportunities."
 },
@@ -318,10 +321,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 document.getElementById("contactForm").addEventListener("submit",e=>{
  e.preventDefault();
  const f=e.currentTarget;
- const to="contact@smartej.com";
- const subject=encodeURIComponent(f.subject.value);
- const body=encodeURIComponent("Name: "+f.name.value+"\nEmail: "+f.email.value+"\n\n"+f.message.value);
- window.location.href="mailto:"+to+"?subject="+subject+"&body="+body;
+ const subject=f.subject.value.trim();
+ const body="SMARTEJ TECHNOLOGIES enquiry\n\nName: "+f.name.value+"\nEmail: "+f.email.value+"\nSubject: "+subject+"\n\n"+f.message.value;
+ if(navigator.share){navigator.share({title:subject||"SMARTEJ enquiry",text:body}).catch(()=>{});}
+ else if(navigator.clipboard && navigator.clipboard.writeText){navigator.clipboard.writeText(body).then(()=>alert("Enquiry copied. Paste it into your email or messaging app."),()=>alert(body));}
+ else{alert(body);}
+ f.reset();
 });
 </script>
 </body>
