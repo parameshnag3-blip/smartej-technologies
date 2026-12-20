@@ -131,7 +131,7 @@ footer h4{color:#fff;margin-bottom:12px}
    <select id="language" aria-label="Choose language">
     <option value="en">🌐 English</option><option value="hi">🇮🇳 हिन्दी</option><option value="or">ଓଡ଼ିଆ</option><option value="bn">বাংলা (English)</option><option value="ta">தமிழ் (English)</option><option value="te">తెలుగు (English)</option><option value="mr">मराठी (English)</option><option value="gu">ગુજરાતી (English)</option>
    </select>
-   <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+   <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="mainNav" aria-expanded="false">☰</button>
   </div>
  </div>
 </header>
@@ -304,8 +304,11 @@ const saved=localStorage.getItem("smartej-language")||"en";
 applyLanguage(saved);
 document.getElementById("year").textContent=new Date().getFullYear();
 const nav=document.getElementById("mainNav");
-document.getElementById("menuBtn").addEventListener("click",()=>nav.classList.toggle("open"));
-nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
+const menuBtn=document.getElementById("menuBtn");
+function setMenuOpen(open){nav.classList.toggle("open",open);menuBtn.setAttribute("aria-expanded",String(open));}
+menuBtn.addEventListener("click",()=>setMenuOpen(!nav.classList.contains("open")));
+nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
+window.addEventListener("resize",()=>{if(window.innerWidth>700)setMenuOpen(false);});
 const modal=document.getElementById("productModal");
 document.querySelectorAll("[data-product]").forEach(btn=>btn.addEventListener("click",()=>{
  const n=btn.dataset.product, d=translations[document.getElementById("language").value]||translations.en;
