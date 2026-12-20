@@ -61,8 +61,20 @@ for name in PAGES:
         errors.append(f"{name}: missing title")
     if 'name="viewport"' not in source.lower():
         errors.append(f"{name}: missing mobile viewport")
+    if 'rel="canonical"' not in source.lower():
+        errors.append(f"{name}: missing canonical URL")
+    if 'property="og:title"' not in source.lower():
+        errors.append(f"{name}: missing Open Graph title")
+    if 'name="twitter:card"' not in source.lower():
+        errors.append(f"{name}: missing Twitter card metadata")
     if audit.selectors != 1:
         errors.append(f"{name}: expected one language selector, found {audit.selectors}")
+    selector_match = re.search(r'<select\\b[^>]*id="language"[^>]*>(.*?)</select>', source, re.I | re.S)
+    if selector_match:
+        option_values = set(re.findall(r'<option\\b[^>]*value="([^"]+)"', selector_match.group(1), re.I))
+        missing_locales = sorted(set(LOCALES) - option_values)
+        if missing_locales:
+            errors.append(f"{name}: language selector missing locale(s): {', '.join(missing_locales)}")
     if 'class="skip-link"' not in source or 'id="main-content"' not in source:
         errors.append(f"{name}: missing keyboard skip link or main-content target")
     if 'href="mailto:"' in source:
@@ -113,6 +125,28 @@ for name in ("v2/services.html", "v2/products.html"):
     source = path.read_text(encoding="utf-8") if path.is_file() else ""
     if "assets/i18n.js" not in source:
         errors.append(f"{name}: shared translation script is not loaded")
+
+# Validate the V2 sitemap against the actual preview pages and robots directives.
+try:
+    import xml.etree.ElementTree as ET
+    sitemap_path = ROOT / "v2/sitemap.xml"
+    sitemap_root = ET.parse(sitemap_path).getroot()
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    sitemap_urls = {node.text.strip() for node in sitemap_root.findall("sm:url/sm:loc", ns) if node.text}
+    expected_urls = {
+        "https://parameshnag3-blip.github.io/smartej-technologies/v2/",
+        "https://parameshnag3-blip.github.io/smartej-technologies/v2/services.html",
+        "https://parameshnag3-blip.github.io/smartej-technologies/v2/products.html",
+    }
+    if sitemap_urls != expected_urls:
+        errors.append("v2/sitemap.xml: URLs do not exactly match the three V2 pages")
+except (OSError, ET.ParseError) as exc:
+    errors.append(f"v2/sitemap.xml: invalid or unreadable XML ({exc})")
+
+robots_path = ROOT / "robots.txt"
+robots = robots_path.read_text(encoding="utf-8") if robots_path.is_file() else ""
+if "https://parameshnag3-blip.github.io/smartej-technologies/v2/sitemap.xml" not in robots:
+    errors.append("robots.txt: missing V2 sitemap directive")
 
 if errors:
     print("\n".join("FAIL: " + item for item in errors))
