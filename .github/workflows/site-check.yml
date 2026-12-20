@@ -25,7 +25,21 @@ jobs:
       - name: Validate V2 pages and language support
         run: python scripts/check_v2.py
       - name: Check V2 JavaScript syntax
-        run: node --check v2/assets/i18n.js
+        run: |
+          node --check v2/assets/i18n.js
+          python - <<'PY'
+          import re, pathlib, subprocess, tempfile
+          html = pathlib.Path("v2/products.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          if not scripts:
+              raise SystemExit("No inline Business Suite scripts found")
+          for index, script in enumerate(scripts):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
+                  handle.write(script)
+                  handle.flush()
+                  subprocess.run(["node", "--check", handle.name], check=True)
+          print(f"Validated {len(scripts)} inline Business Suite script(s)")
+          PY
       - name: Check JavaScript syntax
         run: |
           for file in assets/js/*.js; do
