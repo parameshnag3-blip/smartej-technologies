@@ -164,7 +164,7 @@ for name in LEGAL_PAGES:
     audit.feed(source)
     if not audit.lang or audit.h1 != 1:
         errors.append(f"{name}: missing language declaration or exactly one h1")
-    if not re.search(r"<title>\\s*.+?\\s*</title>", source, re.I | re.S):
+    if not re.search(r"<title>\s*.+?\s*</title>", source, re.I | re.S):
         errors.append(f"{name}: missing title")
     if 'name="description"' not in source.lower():
         errors.append(f"{name}: missing meta description")
@@ -208,4 +208,4 @@ if "https://parameshnag3-blip.github.io/smartej-technologies/v2/sitemap.xml" not
 if errors:
     print("\n".join("FAIL: " + item for item in errors))
     sys.exit(1)
-print(f"PASS: checked {len(PAGES)} V2 pages, duplicate IDs, image alt text, safe external links, local references and {len(LOCALES)} locale keys")
+print(f"PASS: checked {{len(PAGES) + len(LEGAL_PAGES)} V2 pages, duplicate IDs, image alt text, safe external links, local references and {len(LOCALES)} locale keys")
