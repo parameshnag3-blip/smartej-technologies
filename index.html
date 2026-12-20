@@ -419,7 +419,7 @@ function applyLanguage(code){
  document.getElementById("language").value=code;
 }
 document.getElementById("language").addEventListener("change",e=>{const code=e.target.value;const target=code==="en"?"https://parameshnag3-blip.github.io/smartej-technologies/":"https://parameshnag3-blip.github.io/smartej-technologies/"+code+"/";window.location.href=target;});
-const routeCode=location.pathname.match(/\\/(hi|or|bn|ta|te|mr|gu)\\/?$/)?.[1]||"en";
+const routeCode=location.pathname.match(/\/(hi|or|bn|ta|te|mr|gu)\/?$/)?.[1]||"en";
 applyLanguage(routeCode);
 document.getElementById("year").textContent=new Date().getFullYear();
 const nav=document.getElementById("mainNav");
