@@ -6,7 +6,7 @@ This review covers the unified V1 + V2 + V3 candidate on `v3-integration`. It is
 
 | Area | Result | Evidence / limitation |
 |---|---|---|
-| Repository validation | PASS FOR HOMEPAGE INTEGRATION COMMIT | GitHub Actions PR run #103 completed successfully on homepage integration commit `fe4e901e23b35cb34b46ed3db43f7fe62e83480d`. All steps passed: HTML/local links/sitemap, V2 pages and language support, both JavaScript syntax checks, and isolated preview packaging. Subsequent commits only updated planning/QA documentation. |
+| Repository validation | PASS FOR HOMEPAGE INTEGRATION COMMIT | GitHub Actions PR run #107 completed successfully for current PR head `97eaefb26e7bf42843ad9a0ad5c58dfd76e168cf`. All steps passed: HTML/local links/sitemap, V2 pages and language support, both JavaScript syntax checks, and isolated preview packaging. |
 | HTML, local links and sitemap | PASS | Workflow validation step passed. Root sitemap contains the retained language pages and legal pages; V2 sitemap remains a separate compatibility sitemap. |
 | V2 and language support | PASS | Workflow V2/language validation step passed. |
 | JavaScript syntax | PASS | Workflow checks for V2 and general JavaScript passed. |
@@ -36,3 +36,9 @@ This review covers the unified V1 + V2 + V3 candidate on `v3-integration`. It is
 ## Release gate
 
 Automated checks passed for the latest code-changing homepage integration commit (run #103). Subsequent changes only updated documentation. Manual device, accessibility and native-language review remain open. Therefore PR #4 must remain unmerged and the unified candidate must not be described as live until those checks are completed.
+
+
+## Latest branch-head CI confirmation — 20 December 2026
+- GitHub Actions PR run #107 passed for current candidate head `97eaefb26e7bf42843ad9a0ad5c58dfd76e168cf`.
+- The successful job completed all eight workflow steps, including HTML/local-link/sitemap validation, V2 and language validation, both JavaScript syntax checks, and isolated preview packaging.
+- Manual device, accessibility and native-language checks remain outstanding. The PR stays draft and production remains unchanged.
