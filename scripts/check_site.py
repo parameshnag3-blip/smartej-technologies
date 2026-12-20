@@ -62,7 +62,7 @@ for relative in PAGES:
             errors.append(f"{relative}: canonical URL is outside the expected website")
         if relative in ("index.html", "hi/index.html", "or/index.html", "bn/index.html",
                         "ta/index.html", "te/index.html", "mr/index.html", "gu/index.html"):
-            locale = re.search(r"""property=["']og:locale["']\\s+content=["']([^"']+)["']""", source, re.I)
+            locale = re.search(r"""property=["']og:locale["']\s+content=["']([^"']+)["']""", source, re.I)
             expected_locale = f"{parser.lang}_IN"
             if not locale or locale.group(1) != expected_locale:
                 errors.append(f"{relative}: expected Open Graph locale {expected_locale}")
