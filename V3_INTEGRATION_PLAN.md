@@ -70,3 +70,13 @@ Complete Phase 0 inventory and record the V3 plan. Then implement Phase 1 on a d
 - The repository root remains the redirect to `/v2/`, matching the approved V3 product decision and preserving the established canonical main experience.
 - The separately designed full V3 homepage is preserved at `/v3-preview.html` for review; it does not replace the production landing route.
 - V1 localized pages and V2 URLs remain in place. Do not merge until the complete automated checks pass and public deployment is verified.
+
+
+## V3 validation update — 20 December 2026
+
+- GitHub Actions static-site validation passed on run #91 for commit `ea77a802c554e742fb4b61d2ac533cbcfaee0811`.
+- All validation steps completed successfully: HTML/local links/sitemap, V2 pages and language support, V2 JavaScript syntax, JavaScript syntax, and isolated V2 preview packaging.
+- V3 preview source review: viewport metadata, skip link, main landmark, eight language options, responsive single-column layouts, mobile navigation open state, and mobile card layout are present.
+- Contact form copy now accurately explains that submissions remain on the device and must be shared/copied by the visitor; there is no server-side submission.
+- Limitation: responsive behavior was reviewed in source only. No real Android browser, screen-reader, or cross-device visual test has been performed.
+- Pull Request #4 remains open and draft. Do not merge or claim V3 is live until final review and deployment verification are completed.
