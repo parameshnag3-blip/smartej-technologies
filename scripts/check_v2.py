@@ -69,9 +69,11 @@ for name in PAGES:
         errors.append(f"{name}: missing Twitter card metadata")
     if audit.selectors != 1:
         errors.append(f"{name}: expected one language selector, found {audit.selectors}")
-    selector_match = re.search(r'<select\\b[^>]*id="language"[^>]*>(.*?)</select>', source, re.I | re.S)
-    if selector_match:
-        option_values = set(re.findall(r'<option\\b[^>]*value="([^"]+)"', selector_match.group(1), re.I))
+    selector_match = re.search(r'<select\b[^>]*id="language"[^>]*>(.*?)</select>', source, re.I | re.S)
+    if not selector_match:
+        errors.append(f"{name}: could not parse language selector options")
+    else:
+        option_values = set(re.findall(r'<option\b[^>]*value="([^"]+)"', selector_match.group(1), re.I))
         missing_locales = sorted(set(LOCALES) - option_values)
         if missing_locales:
             errors.append(f"{name}: language selector missing locale(s): {', '.join(missing_locales)}")
