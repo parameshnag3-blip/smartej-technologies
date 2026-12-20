@@ -86,6 +86,14 @@ for name in PAGES:
     duplicates = sorted({item for item in audit.ids if audit.ids.count(item) > 1})
     if duplicates:
         errors.append(f"{name}: duplicate HTML id(s): {', '.join(duplicates)}")
+    known_ids = set(audit.ids)
+    for href in audit.links:
+        if href.startswith("#") and href[1:] not in known_ids:
+            errors.append(f"{name}: fragment link points to missing id {href}")
+    if not re.search(r"@media\\s*\\(max-width\\s*:", source, re.I):
+        errors.append(f"{name}: missing mobile responsive CSS breakpoint")
+    if not re.search(r"<main\\b[^>]*id=[\"']main-content[\"']", source, re.I):
+        errors.append(f"{name}: main content landmark is missing or not identifiable")
     if audit.images_missing_alt:
         errors.append(f"{name}: {audit.images_missing_alt} image(s) missing alt text")
     if audit.external_blank_missing_rel:
@@ -107,6 +115,9 @@ if not js.is_file():
     errors.append("Missing V2 translation script")
 else:
     source = js.read_text(encoding="utf-8")
+    for required in ("localStorage.getItem", "localStorage.setItem", "addEventListener('change'", "aria-expanded", "classList.toggle('open')"):
+        if required not in source:
+            errors.append(f"V2 interaction script missing expected behavior: {required}")
     for locale in LOCALES:
         if locale + ":" not in source:
             errors.append(f"Translation dictionary missing locale {locale}")
