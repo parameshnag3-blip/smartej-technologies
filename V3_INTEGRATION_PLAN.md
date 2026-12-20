@@ -64,3 +64,9 @@ Create one coherent public website by combining V2's modern company-site structu
 
 ## Immediate next task
 Complete Phase 0 inventory and record the V3 plan. Then implement Phase 1 on a dedicated branch, review it, and only then merge.
+
+
+## V3 architecture resolution — 20 December 2026
+- The repository root remains the redirect to `/v2/`, matching the approved V3 product decision and preserving the established canonical main experience.
+- The separately designed full V3 homepage is preserved at `/v3-preview.html` for review; it does not replace the production landing route.
+- V1 localized pages and V2 URLs remain in place. Do not merge until the complete automated checks pass and public deployment is verified.
