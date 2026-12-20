@@ -305,7 +305,12 @@ applyLanguage(saved);
 document.getElementById("year").textContent=new Date().getFullYear();
 const nav=document.getElementById("mainNav");
 const menuBtn=document.getElementById("menuBtn");
-function setMenuOpen(open){nav.classList.toggle("open",open);menuBtn.setAttribute("aria-expanded",String(open));}
+function setMenuOpen(open,restoreFocus=false){
+ nav.classList.toggle("open",open);
+ menuBtn.setAttribute("aria-expanded",String(open));
+ menuBtn.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
+ if(!open&&restoreFocus)menuBtn.focus();
+}
 menuBtn.addEventListener("click",()=>setMenuOpen(!nav.classList.contains("open")));
 nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenuOpen(false)));
 window.addEventListener("resize",()=>{if(window.innerWidth>700)setMenuOpen(false);});
@@ -320,7 +325,12 @@ document.querySelectorAll("[data-product]").forEach(btn=>btn.addEventListener("c
 function closeModal(){modal.classList.remove("show")}
 document.getElementById("closeModal").addEventListener("click",closeModal);
 modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  if(nav.classList.contains("open"))setMenuOpen(false,true);
+  closeModal();
+ }
+});
 document.getElementById("contactForm").addEventListener("submit",e=>{
  e.preventDefault();
  const f=e.currentTarget;
