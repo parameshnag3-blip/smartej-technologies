@@ -6,7 +6,7 @@ import sys
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["v2/index.html", "v2/services.html", "v2/products.html"]
+PAGES = ["v2/index.html", "v2/services.html", "v2/products.html", "v2/privacy.html", "v2/terms.html"]
 LOCALES = ("en", "hi", "or", "bn", "ta", "te", "mr", "gu")
 
 class Audit(HTMLParser):
@@ -162,6 +162,8 @@ try:
         "https://parameshnag3-blip.github.io/smartej-technologies/v2/",
         "https://parameshnag3-blip.github.io/smartej-technologies/v2/services.html",
         "https://parameshnag3-blip.github.io/smartej-technologies/v2/products.html",
+        "https://parameshnag3-blip.github.io/smartej-technologies/v2/privacy.html",
+        "https://parameshnag3-blip.github.io/smartej-technologies/v2/terms.html",
     }
     if sitemap_urls != expected_urls:
         errors.append("v2/sitemap.xml: URLs do not exactly match the three V2 pages")
