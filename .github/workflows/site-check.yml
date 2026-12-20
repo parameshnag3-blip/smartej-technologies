@@ -2,7 +2,7 @@ name: Static site checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2-development]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
           python-version: "3.x"
       - name: Validate HTML pages, local links, and sitemap
         run: python scripts/check_site.py
-      - name: Check JavaScript syntax
+      - name: Validate V2 pages and language support\n        run: python scripts/check_v2.py\n      - name: Check V2 JavaScript syntax\n        run: node --check v2/assets/i18n.js\n      - name: Check JavaScript syntax
         run: |
           for file in assets/js/*.js; do
             node --check "$file"
