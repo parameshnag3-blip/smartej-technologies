@@ -118,9 +118,9 @@ else:
     for required in ("localStorage.getItem", "localStorage.setItem", "aria-expanded"):
         if required not in source:
             errors.append(f"V2 interaction script missing expected behavior: {required}")
-    if not re.search(r"addEventListener\\([\\\"']change[\\\"']", source):
+    if "addEventListener('change'" not in source and 'addEventListener("change"' not in source:
         errors.append("V2 interaction script missing language change listener")
-    if not re.search(r"classList\\.toggle\\([\\\"']open[\\\"']", source):
+    if "classList.toggle('open'" not in source and 'classList.toggle("open"' not in source:
         errors.append("V2 interaction script missing mobile menu toggle")
     for locale in LOCALES:
         if locale + ":" not in source:
