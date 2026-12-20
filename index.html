@@ -252,8 +252,8 @@ footer h4{color:#fff;margin-bottom:12px}
   <div class="contact-grid">
    <div class="contact-info"><h3 data-i="contactCardTitle">SMARTEJ TECHNOLOGIES</h3><p data-i="contactCardText">For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.</p><div class="contact-item">✉️ &nbsp; <span data-i="emailPending">Official business email will be published after verification.</span></div><div class="contact-item">🌐 &nbsp; India • Building for the world</div></div>
    <form id="contactForm">
-    <div class="form-row"><div><label for="name" data-i="nameLabel">Your name</label><input id="name" name="name" required autocomplete="name" placeholder="Enter your name"></div><div><label for="email" data-i="emailLabel">Email address</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div></div>
-    <label for="subject" data-i="subjectLabel">Subject</label><input id="subject" name="subject" required placeholder="How can we help?">
+    <div class="form-row"><div><label for="name" data-i="nameLabel">Your name</label><input id="name" name="name" required maxlength="100" autocomplete="name" placeholder="Enter your name"></div><div><label for="email" data-i="emailLabel">Email address</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></div></div>
+    <label for="subject" data-i="subjectLabel">Subject</label><input id="subject" name="subject" required maxlength="150" placeholder="How can we help?">
     <label for="message" data-i="messageLabel">Message</label><textarea id="message" name="message" required placeholder="Write your message..."></textarea>
     <button class="btn" type="submit" data-i="sendBtn">Prepare email →</button><p class="form-note" data-i="formNote">This form prepares a message on your device. It does not store or send data to a server.</p>
    </form>
