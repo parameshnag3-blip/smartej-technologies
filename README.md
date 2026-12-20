@@ -50,3 +50,8 @@ The website is published through GitHub Pages from the repository's configured p
 ## Search indexing
 
 The repository includes a sitemap and robots file. These help search engines discover pages, but do not guarantee that any page will be indexed or shown in search results.
+
+## V3 integration
+
+- `V3_INTEGRATION_PLAN.md` records the V1 + V2 integration scope, safeguards, phases and release checks.
+- V3 work will preserve existing URLs and localized pages; no V1/V2 content is removed as part of planning.
