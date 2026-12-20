@@ -316,7 +316,7 @@ modal1:"AI ଆଧାରିତ ଟୁଲ୍ ଓ ଡିଜିଟାଲ୍ ଅନ�
 const languageNames={bn:"বাংলা",ta:"தமிழ்",te:"తెలుగు",mr:"मराठी",gu:"ગુજરાતી"};
 function applyLanguage(code){
  const dict=translations[code]||translations.en;
- document.documentElement.lang=code;
+ document.documentElement.lang=["en","hi","or"].includes(code)?code:"en";
  document.querySelectorAll("[data-i]").forEach(el=>{
   const key=el.dataset.i;
   if(dict[key]) el.textContent=dict[key];
