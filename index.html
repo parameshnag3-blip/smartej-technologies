@@ -370,29 +370,52 @@ document.addEventListener("keydown",e=>{
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }
 });
-document.getElementById("contactForm").addEventListener("submit",e=>{
+document.getElementById("contactForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const f=e.currentTarget;
- const value=name=>f.elements.namedItem(name).value.trim();
- const requiredFields=["name","subject","message"];
+ const form=e.currentTarget;
+ const value=name=>form.elements.namedItem(name).value.trim();
+ const requiredFields=["name","email","subject","message"];
  const emptyField=requiredFields.find(name=>!value(name));
  if(emptyField){
-  const field=f.elements.namedItem(emptyField);
+  const field=form.elements.namedItem(emptyField);
   field.setCustomValidity("Please enter "+emptyField+".");
   field.reportValidity();
   field.addEventListener("input",()=>field.setCustomValidity(""),{once:true});
   field.focus();
   return;
  }
+ const email=form.elements.namedItem("email");
+ email.setCustomValidity("");
+ if(!email.checkValidity()){
+  email.reportValidity();
+  email.focus();
+  return;
+ }
  const subject=value("subject");
- const body="SMARTEJ TECHNOLOGIES enquiry\n\nName: "+value("name")+"\nEmail: "+value("email")+"\nSubject: "+subject+"\n\n"+value("message");
+ const body="SMARTEJ TECHNOLOGIES enquiry\\n\\nName: "+value("name")+"\\nEmail: "+value("email")+"\\nSubject: "+subject+"\\n\\n"+value("message");
+ const copyMessage=async()=>{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   try{
+    await navigator.clipboard.writeText(body);
+    alert("Enquiry copied. Paste it into your email or messaging app.");
+    form.reset();
+   }catch(error){
+    alert("Your message could not be copied. It is still in the form; please try again.");
+   }
+  }else{
+   alert(body);
+  }
+ };
  if(navigator.share){
-  navigator.share({title:subject||"SMARTEJ enquiry",text:body}).then(()=>f.reset()).catch(error=>{
-   if(error.name!=="AbortError") alert("Sharing could not be opened. Your message is still in the form; please try again.");
-  });
- } else if(navigator.clipboard && navigator.clipboard.writeText){
-  navigator.clipboard.writeText(body).then(()=>{alert("Enquiry copied. Paste it into your email or messaging app.");f.reset();},()=>alert(body));
- } else {alert(body);}
+  try{
+   await navigator.share({title:subject,text:body});
+   form.reset();
+  }catch(error){
+   if(error.name!=="AbortError")await copyMessage();
+  }
+ }else{
+  await copyMessage();
+ }
 });
 </script>
 </body>
