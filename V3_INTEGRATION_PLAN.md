@@ -86,3 +86,12 @@ Complete Phase 0 inventory and record the V3 plan. Then implement Phase 1 on a d
 - The V3 preview is a review-only page, not the production homepage. It is marked `noindex,follow`, has no canonical claim against the production root, and no production hreflang alternates.
 - Its Open Graph URL points to the preview path. The root production route continues to redirect to V2.
 - The static validation script now enforces these preview-specific SEO rules.
+
+
+## Final QA review — 20 December 2026
+- Added `V3_FINAL_QA_REVIEW.md` with the automated results, security-source-review scope, translation-structure findings and release gates.
+- GitHub Actions PR run #95 passed the HTML/local-link/sitemap, V2/language, and JavaScript syntax/package checks.
+- Source review found the expected eight language dictionaries. Human proofreading by fluent readers is still required; dictionary presence is not proof of translation quality.
+- Responsive and accessibility features were checked in source. Real Android/iOS, keyboard-only and screen-reader testing remain outstanding.
+- The contact form is a local message-preparation workflow only; it does not submit to a server or store enquiries.
+- Keep PR #4 in draft and do not merge or call V3 live until the hands-on checks in the QA report are completed.
