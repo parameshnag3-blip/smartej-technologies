@@ -14,6 +14,7 @@ class Audit(HTMLParser):
         self.lang = False
         self.links = []
         self.selectors = 0
+        self.translation_keys = []
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "html":
@@ -26,6 +27,8 @@ class Audit(HTMLParser):
             self.links.append(a["src"])
         if tag == "select" and a.get("id") == "language":
             self.selectors += 1
+        if a.get("data-i18n"):
+            self.translation_keys.append(a["data-i18n"])
 
 errors = []
 for name in PAGES:
@@ -46,6 +49,8 @@ for name in PAGES:
         errors.append(f"{name}: missing mobile viewport")
     if audit.selectors != 1:
         errors.append(f"{name}: expected one language selector, found {audit.selectors}")
+    if name in ("v2/services.html", "v2/products.html") and not audit.translation_keys:
+        errors.append(f"{name}: no translated page content markers found")
     for href in audit.links:
         if href.startswith(("#", "https://", "http://", "mailto:", "tel:", "data:", "//")):
             continue
@@ -66,6 +71,14 @@ else:
     for locale in ("en", "hi", "or", "bn", "ta", "te", "mr", "gu"):
         if locale + ":" not in source:
             errors.append(f"Translation dictionary missing locale {locale}")
+    for page_name in ("v2/services.html", "v2/products.html"):
+        page_path = ROOT / page_name
+        if page_path.is_file():
+            page_audit = Audit()
+            page_audit.feed(page_path.read_text(encoding="utf-8"))
+            for key in page_audit.translation_keys:
+                if source.count('"' + key + '"') < 8:
+                    errors.append(f"{page_name}: translation key {key} is not present for all 8 languages")
 
 for name in ("v2/services.html", "v2/products.html"):
     source = (ROOT / name).read_text(encoding="utf-8") if (ROOT / name).is_file() else ""
