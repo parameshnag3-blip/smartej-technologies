@@ -30,7 +30,7 @@ jobs:
           python - <<'PY'
           import re, pathlib, subprocess, tempfile
           html = pathlib.Path("v2/products.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", html, re.I)
           if not scripts:
               raise SystemExit("No inline Business Suite scripts found")
           for index, script in enumerate(scripts):
