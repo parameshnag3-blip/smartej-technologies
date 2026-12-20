@@ -348,12 +348,14 @@ document.querySelectorAll("[data-product]").forEach(btn=>btn.addEventListener("c
  document.getElementById("modalTitle").textContent=["","SMARTEJ AI","SMARTEJ SOFTWARE","SMARTEJ BUSINESS","SMARTEJ INNOVATION"][n];
  document.getElementById("modalText").textContent=d["modal"+n]||translations.en["modal"+n];
  document.getElementById("modalStatus").textContent=n<3?(d.statusDev||translations.en.statusDev):(d.statusResearch||translations.en.statusResearch);
+ document.querySelectorAll("body > header, body > main, body > footer").forEach(el=>{el.inert=true;});
  modal.classList.add("show");
  document.getElementById("closeModal").focus();
 }));
 function closeModal(){
  if(!modal.classList.contains("show"))return;
  modal.classList.remove("show");
+ document.querySelectorAll("body > header, body > main, body > footer").forEach(el=>{el.inert=false;});
  if(lastProductTrigger)lastProductTrigger.focus();
 }
 document.getElementById("closeModal").addEventListener("click",closeModal);
