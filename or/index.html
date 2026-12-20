@@ -111,7 +111,7 @@ h2{font-size:clamp(29px,4vw,42px);line-height:1.2;color:var(--navy);margin:10px 
 .value p{color:var(--muted);font-size:14px}
 .check{flex:0 0 27px;width:27px;height:27px;border-radius:50%;background:#eaf3ff;color:var(--blue);display:grid;place-items:center;font-weight:900}
 .product-card{display:flex;flex-direction:column;min-height:255px}
-.product-card .product-status{display:inline-block;font-size:11px;font-weight:850;color:#087c59;background:#e9f8f1;border-radius:30px;padding:5px 9px;margin-bottom:13px;width:max-content}
+.product-card .service-card{cursor:pointer;transition:transform .2s,box-shadow .2s}.service-card:hover,.service-card:focus-visible{transform:translateY(-4px);box-shadow:0 12px 30px #132b4b1c;outline:2px solid var(--blue);outline-offset:2px}.service-card .service-enquiry{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;margin-top:10px;border-radius:10px;background:#edf5ff;color:var(--navy);font-weight:700}\n .product-status{display:inline-block;font-size:11px;font-weight:850;color:#087c59;background:#e9f8f1;border-radius:30px;padding:5px 9px;margin-bottom:13px;width:max-content}
 .product-card .text-link{margin-top:auto;align-self:flex-start}
 .product-card p{margin-bottom:20px}
 .process{counter-reset:step}
@@ -212,17 +212,17 @@ footer h4{color:#fff;margin-bottom:12px}
 <section class="section-soft" id="services">
  <div class="container"><div class="section-head"><span class="kicker" data-i="servicesKicker">What we do</span><h2 data-i="servicesTitle">Technology services</h2><p data-i="servicesIntro">A growing range of digital capabilities to support modern needs.</p></div>
   <div class="grid">
-   <article class="card"><div class="card-icon">🤖</div><h3 data-i="service1Title">AI & Intelligent Solutions</h3><p data-i="service1Text">AI-enabled experiences, workflow assistance and intelligent product concepts.</p>
+   <article class="card service-card" data-service-card="AI ଓ ବୁଦ୍ଧିମାନ ସମାଧାନ" tabindex="0" role="link" aria-label="AI ଓ ବୁଦ୍ଧିମାନ ସମାଧାନ ପାଇଁ ଯୋଗାଯୋଗ"><div class="card-icon">🤖</div><h3 data-i="service1Title">AI & Intelligent Solutions</h3><p data-i="service1Text">AI-enabled experiences, workflow assistance and intelligent product concepts.</p>
    <a class="text-link service-enquiry" href="#contact" data-service-enquiry="AI ଓ ବୁଦ୍ଧିମାନ ସମାଧାନ">ଏହି ସେବା ପାଇଁ ଯୋଗାଯୋଗ କରନ୍ତୁ →</a></article>
-   <article class="card"><div class="card-icon">💻</div><h3 data-i="service2Title">Web & Software Development</h3><p data-i="service2Text">Responsive websites, web applications and software product development.</p>
+   <article class="card service-card" data-service-card="ୱେବ୍ ଓ ସଫ୍ଟୱେର୍ ବିକାଶ" tabindex="0" role="link" aria-label="ୱେବ୍ ଓ ସଫ୍ଟୱେର୍ ବିକାଶ ପାଇଁ ଯୋଗାଯୋଗ"><div class="card-icon">💻</div><h3 data-i="service2Title">Web & Software Development</h3><p data-i="service2Text">Responsive websites, web applications and software product development.</p>
    <a class="text-link service-enquiry" href="#contact" data-service-enquiry="ୱେବ୍ ଓ ସଫ୍ଟୱେର୍ ବିକାଶ">ଏହି ସେବା ପାଇଁ ଯୋଗାଯୋଗ କରନ୍ତୁ →</a></article>
-   <article class="card"><div class="card-icon">📱</div><h3 data-i="service3Title">Mobile Experiences</h3><p data-i="service3Text">Mobile-first product design and application experiences for everyday use.</p>
+   <article class="card service-card" data-service-card="ମୋବାଇଲ୍ ଅନୁଭୂତି" tabindex="0" role="link" aria-label="ମୋବାଇଲ୍ ଅନୁଭୂତି ପାଇଁ ଯୋଗାଯୋଗ"><div class="card-icon">📱</div><h3 data-i="service3Title">Mobile Experiences</h3><p data-i="service3Text">Mobile-first product design and application experiences for everyday use.</p>
    <a class="text-link service-enquiry" href="#contact" data-service-enquiry="ମୋବାଇଲ୍ ଅନୁଭୂତି">ଏହି ସେବା ପାଇଁ ଯୋଗାଯୋଗ କରନ୍ତୁ →</a></article>
-   <article class="card"><div class="card-icon">⚙️</div><h3 data-i="service4Title">Business Automation</h3><p data-i="service4Text">Practical digital workflows that reduce repetitive work and improve processes.</p>
+   <article class="card service-card" data-service-card="ବ୍ୟବସାୟ ସ୍ୱୟଂଚାଳନ" tabindex="0" role="link" aria-label="ବ୍ୟବସାୟ ସ୍ୱୟଂଚାଳନ ପାଇଁ ଯୋଗାଯୋଗ"><div class="card-icon">⚙️</div><h3 data-i="service4Title">Business Automation</h3><p data-i="service4Text">Practical digital workflows that reduce repetitive work and improve processes.</p>
    <a class="text-link service-enquiry" href="#contact" data-service-enquiry="ବ୍ୟବସାୟ ସ୍ୱୟଂଚାଳନ">ଏହି ସେବା ପାଇଁ ଯୋଗାଯୋଗ କରନ୍ତୁ →</a></article>
-   <article class="card"><div class="card-icon">☁️</div><h3 data-i="service5Title">Cloud & Digital Systems</h3><p data-i="service5Text">Planning and integration of modern, scalable digital systems.</p>
+   <article class="card service-card" data-service-card="କ୍ଲାଉଡ୍ ଓ ଡିଜିଟାଲ୍ ସିଷ୍ଟମ୍" tabindex="0" role="link" aria-label="କ୍ଲାଉଡ୍ ଓ ଡିଜିଟାଲ୍ ସିଷ୍ଟମ୍ ପାଇଁ ଯୋଗାଯୋଗ"><div class="card-icon">☁️</div><h3 data-i="service5Title">Cloud & Digital Systems</h3><p data-i="service5Text">Planning and integration of modern, scalable digital systems.</p>
    <a class="text-link service-enquiry" href="#contact" data-service-enquiry="କ୍ଲାଉଡ୍ ଓ ଡିଜିଟାଲ୍ ସିଷ୍ଟମ୍">ଏହି ସେବା ପାଇଁ ଯୋଗାଯୋଗ କରନ୍ତୁ →</a></article>
-   <article class="card"><div class="card-icon">🔎</div><h3 data-i="service6Title">Research & Innovation</h3><p data-i="service6Text">Exploring new ideas, validating problems and shaping future products.</p>
+   <article class="card service-card" data-service-card="ଗବେଷଣା ଓ ନବସୃଜନ" tabindex="0" role="link" aria-label="ଗବେଷଣା ଓ ନବସୃଜନ ପାଇଁ ଯୋଗାଯୋଗ"><div class="card-icon">🔎</div><h3 data-i="service6Title">Research & Innovation</h3><p data-i="service6Text">Exploring new ideas, validating problems and shaping future products.</p>
    <a class="text-link service-enquiry" href="#contact" data-service-enquiry="ଗବେଷଣା ଓ ନବସୃଜନ">ଏହି ସେବା ପାଇଁ ଯୋଗାଯୋଗ କରନ୍ତୁ →</a></article>
   </div>
  </div>
