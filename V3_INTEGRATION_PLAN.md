@@ -67,9 +67,9 @@ Complete Phase 0 inventory and record the V3 plan. Then implement Phase 1 on a d
 
 
 ## V3 architecture resolution — 20 December 2026
-- The repository root remains the redirect to `/v2/`, matching the approved V3 product decision and preserving the established canonical main experience.
-- The separately designed full V3 homepage is preserved at `/v3-preview.html` for review; it does not replace the production landing route.
-- V1 localized pages and V2 URLs remain in place. Do not merge until the complete automated checks pass and public deployment is verified.
+- The `v3-integration` branch root is the unified V1 + V2 + V3 candidate homepage; it uses the V3 responsive visual system, retains the V1 language selector and localized routes, and links to V2 detailed Services and Products pages.
+- The V2 homepage remains available at `/v2/` for compatibility. The separate `/v3-preview.html` remains an isolated review preview and is not the candidate root.
+- Production `main` remains unchanged and continues to serve the existing V2 experience until manual QA is complete and the release is approved.
 
 
 ## V3 validation update — 20 December 2026
