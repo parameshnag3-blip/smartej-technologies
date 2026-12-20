@@ -321,12 +321,16 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 document.getElementById("contactForm").addEventListener("submit",e=>{
  e.preventDefault();
  const f=e.currentTarget;
- const subject=f.subject.value.trim();
- const body="SMARTEJ TECHNOLOGIES enquiry\n\nName: "+f.name.value+"\nEmail: "+f.email.value+"\nSubject: "+subject+"\n\n"+f.message.value;
- if(navigator.share){navigator.share({title:subject||"SMARTEJ enquiry",text:body}).catch(()=>{});}
- else if(navigator.clipboard && navigator.clipboard.writeText){navigator.clipboard.writeText(body).then(()=>alert("Enquiry copied. Paste it into your email or messaging app."),()=>alert(body));}
- else{alert(body);}
- f.reset();
+ const value=name=>f.elements.namedItem(name).value.trim();
+ const subject=value("subject");
+ const body="SMARTEJ TECHNOLOGIES enquiry\n\nName: "+value("name")+"\nEmail: "+value("email")+"\nSubject: "+subject+"\n\n"+value("message");
+ if(navigator.share){
+  navigator.share({title:subject||"SMARTEJ enquiry",text:body}).then(()=>f.reset()).catch(error=>{
+   if(error.name!=="AbortError") alert("Sharing could not be opened. Your message is still in the form; please try again.");
+  });
+ } else if(navigator.clipboard && navigator.clipboard.writeText){
+  navigator.clipboard.writeText(body).then(()=>{alert("Enquiry copied. Paste it into your email or messaging app.");f.reset();},()=>alert(body));
+ } else {alert(body);}
 });
 </script>
 </body>
