@@ -3,216 +3,326 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="SMARTEJ TECHNOLOGIES - AI, Software, Automation and Future Technology Solutions.">
-<title>SMARTEJ TECHNOLOGIES | Innovating Intelligence</title>
-
+<meta name="description" content="SMARTEJ TECHNOLOGIES builds thoughtful digital products, software and AI-powered solutions.">
+<meta name="theme-color" content="#ffffff">
+<title>SMARTEJ TECHNOLOGIES | Technology for a Smarter Future</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:Arial,sans-serif;background:#080d1b;color:#fff;line-height:1.6}
-header{background:#101a30;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;position:sticky;top:0;z-index:10}
-.logo{font-size:23px;font-weight:bold;color:#39d5ff}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px}
-nav a:hover{color:#39d5ff}
-button,.btn{background:#087cff;color:white;padding:12px 20px;border:0;border-radius:7px;text-decoration:none;cursor:pointer}
-select{padding:9px;border-radius:6px;background:#172641;color:white}
-.hero{text-align:center;padding:100px 20px;background:linear-gradient(130deg,#101b3d,#092b4d,#080d1b)}
-.badge{color:#39d5ff;letter-spacing:2px;font-size:12px}
-h1{font-size:clamp(35px,7vw,65px);line-height:1.15;margin:20px 0}
-.gradient{color:#39d5ff}
-.hero p{max-width:700px;margin:20px auto;color:#c2cee0}
-.buttons{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-top:25px}
-section{padding:75px 7%}
-.title{text-align:center;font-size:34px;margin-bottom:15px}
-.subtitle{text-align:center;color:#a9b7cb;margin-bottom:40px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.card{background:#111d34;border:1px solid #253956;padding:27px;border-radius:13px;transition:.3s}
-.card:hover{transform:translateY(-5px);border-color:#39d5ff}
-.card h3{color:#39d5ff;margin-bottom:12px}
-.card p{color:#b7c5d8;font-size:14px}
-.about{background:#0d1629}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;text-align:center;margin-top:35px}
-.stat{padding:25px;background:#142440;border-radius:10px}
-.stat h2{color:#39d5ff}
-.contact{text-align:center;background:#101b30}
-.contact p{color:#c1ccdc;margin:12px}
-footer{text-align:center;padding:30px;background:#050914;color:#9eabc0}
-footer a{color:#39d5ff;text-decoration:none}
-@media(max-width:600px){
-header{justify-content:center}
-nav{justify-content:center}
-.hero{padding:75px 15px}
-section{padding:55px 5%}
+:root{--navy:#10233f;--blue:#1769e0;--cyan:#20a8d8;--ink:#172338;--muted:#607087;--line:#e5ebf3;--soft:#f5f8fc;--white:#fff;--shadow:0 12px 34px rgba(16,35,63,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#fff;color:var(--ink);line-height:1.65}
+a{color:inherit;text-decoration:none}
+button,select,input,textarea{font:inherit}
+.container{width:min(1160px,92%);margin:auto}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.2px;color:var(--navy);font-size:17px}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#19b3d2);display:grid;place-items:center;color:#fff;font-size:20px;font-weight:900;box-shadow:0 6px 16px #1769e033}
+nav{display:flex;align-items:center;gap:24px}
+nav a{font-size:14px;font-weight:650;color:#43536a;transition:.2s}
+nav a:hover,nav a.active{color:var(--blue)}
+.header-actions{display:flex;align-items:center;gap:10px}
+#language{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 10px;color:var(--navy);max-width:145px}
+.menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:var(--navy);font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;padding:12px 19px;font-weight:750;background:var(--blue);color:#fff;cursor:pointer;transition:.2s}
+.btn:hover{background:#0e55bd;transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--blue);border:1px solid #cbdcf6}
+.btn-outline:hover{background:#eef5ff;color:#0e55bd}
+.hero{padding:92px 0 82px;background:radial-gradient(ellipse at 80% 10%,#e5f3ff 0,transparent 38%),linear-gradient(180deg,#fbfdff,#fff)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:55px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:30px;background:#edf5ff;color:var(--blue);font-size:12px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:clamp(38px,5.5vw,66px);line-height:1.08;letter-spacing:-2px;color:var(--navy);margin:22px 0}
+.gradient{background:linear-gradient(90deg,var(--blue),#16a8c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy{font-size:18px;color:var(--muted);max-width:640px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:29px}
+.hero-art{min-height:350px;border-radius:28px;background:linear-gradient(145deg,#102b50,#1769e0);padding:30px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:0 25px 60px #1769e02b}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #ffffff35;border-radius:50%;width:290px;height:290px}
+.hero-art:after{width:390px;height:390px}
+.orbit-card{position:relative;z-index:1;background:#ffffffed;color:var(--navy);border-radius:20px;padding:27px;width:min(300px,90%);box-shadow:0 18px 50px #061a383d;text-align:center}
+.orbit-icon{font-size:46px;margin-bottom:8px}
+.orbit-card strong{display:block;font-size:21px}
+.orbit-card p{color:var(--muted);font-size:13px;margin-top:5px}
+.floating{position:absolute;z-index:2;background:#fff;color:var(--navy);padding:10px 14px;border-radius:12px;font-size:13px;font-weight:800;box-shadow:var(--shadow)}
+.float-one{top:40px;left:22px}.float-two{bottom:38px;right:18px}
+section{padding:78px 0}
+.section-soft{background:var(--soft)}
+.section-head{text-align:center;max-width:730px;margin:0 auto 42px}
+.kicker{color:var(--blue);font-size:12px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}
+h2{font-size:clamp(29px,4vw,42px);line-height:1.2;color:var(--navy);margin:10px 0 13px;letter-spacing:-.8px}
+.section-head p,.lead{color:var(--muted);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px;box-shadow:0 5px 18px rgba(16,35,63,.035);transition:.22s}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#c9dcfa}
+.card-icon{width:48px;height:48px;border-radius:13px;background:#edf5ff;display:grid;place-items:center;font-size:23px;margin-bottom:17px}
+.card h3{font-size:19px;color:var(--navy);margin-bottom:8px}
+.card p{font-size:14px;color:var(--muted);margin-bottom:16px}
+.text-link{color:var(--blue);font-size:14px;font-weight:800;cursor:pointer;background:none;border:0}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+.about-panel{background:linear-gradient(145deg,#102b50,#1769e0);color:#fff;padding:34px;border-radius:22px;min-height:300px;display:flex;flex-direction:column;justify-content:center}
+.about-panel h3{font-size:28px;line-height:1.2;margin-bottom:14px}
+.about-panel p{color:#e1edff}
+.values{display:grid;gap:17px;margin-top:20px}
+.value{display:flex;gap:13px;align-items:flex-start}
+.value b{color:var(--navy);display:block;margin-bottom:3px}
+.value p{color:var(--muted);font-size:14px}
+.check{flex:0 0 27px;width:27px;height:27px;border-radius:50%;background:#eaf3ff;color:var(--blue);display:grid;place-items:center;font-weight:900}
+.product-card{display:flex;flex-direction:column;min-height:255px}
+.product-card .product-status{display:inline-block;font-size:11px;font-weight:850;color:#087c59;background:#e9f8f1;border-radius:30px;padding:5px 9px;margin-bottom:13px;width:max-content}
+.product-card .text-link{margin-top:auto;align-self:flex-start}
+.product-card p{margin-bottom:20px}
+.process{counter-reset:step}
+.process .card{position:relative;padding-top:65px}
+.process .card:before{counter-increment:step;content:"0" counter(step);position:absolute;top:22px;left:25px;color:var(--blue);font-weight:900;font-size:19px}
+.cta{background:linear-gradient(120deg,#102b50,#1769e0);border-radius:24px;padding:48px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.cta h2{color:#fff;margin-top:0}.cta p{color:#e1edff;max-width:650px}
+.cta .btn{background:#fff;color:var(--blue);white-space:nowrap}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:35px}
+.contact-info{background:#102b50;border-radius:18px;padding:30px;color:#fff}
+.contact-info h3{font-size:24px;margin-bottom:12px}
+.contact-info p{color:#d7e6fa;margin-bottom:22px}
+.contact-item{padding:13px 0;border-top:1px solid #ffffff25;color:#fff;font-size:14px}
+form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:750;color:var(--navy);margin-bottom:6px}
+input,textarea{width:100%;border:1px solid #dce4ef;border-radius:9px;padding:12px;color:var(--ink);background:#fff;margin-bottom:15px;outline:none}
+input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769e018}
+textarea{min-height:125px;resize:vertical}
+.form-note{font-size:12px;color:var(--muted);margin-top:10px}
+footer{background:#0c1c33;color:#d9e5f5;padding:42px 0 20px}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding-bottom:30px}
+footer .brand{color:#fff;margin-bottom:13px}
+footer p,footer a{font-size:13px;color:#b9c9dd}
+footer h4{color:#fff;margin-bottom:12px}
+.footer-links{display:grid;gap:8px}
+.copyright{border-top:1px solid #ffffff20;padding-top:18px;text-align:center;font-size:12px;color:#9eb0c8}
+.modal{position:fixed;inset:0;background:#06152dcc;z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{background:#fff;color:var(--ink);width:min(560px,100%);border-radius:18px;padding:30px;position:relative;box-shadow:0 25px 80px #0004}
+.modal-box h3{color:var(--navy);font-size:25px;margin-bottom:12px}
+.modal-box p{color:var(--muted);margin-bottom:18px}
+.close-modal{position:absolute;right:15px;top:12px;border:0;background:#eff3f8;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
+@media(max-width:900px){nav{gap:13px}.hero-grid{gap:25px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+ .header-inner{min-height:68px;flex-wrap:wrap;padding:10px 0}
+ .brand{font-size:14px}.logo-mark{width:37px;height:37px}
+ .menu-btn{display:block}
+ nav{display:none;order:3;width:100%;flex-direction:column;align-items:stretch;gap:0;padding:5px 0 10px}
+ nav.open{display:flex}nav a{padding:11px 5px;border-top:1px solid var(--line)}
+ .header-actions{margin-left:auto}#language{max-width:125px;font-size:12px}
+ .hero{padding:60px 0}.hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr}
+ .hero-art{min-height:285px}.grid{grid-template-columns:1fr}
+ section{padding:60px 0}.cta{padding:30px;align-items:flex-start;flex-direction:column}
+ .footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}
+ .form-row{grid-template-columns:1fr;gap:0}
 }
 </style>
 </head>
-
 <body>
-
 <header>
-<div class="logo">SMARTEJ TECHNOLOGIES</div>
-
-<nav>
-<a href="#home">Home</a>
-<a href="#about">About</a>
-<a href="#services">Services</a>
-<a href="#products">Products</a>
-<a href="#contact">Contact</a>
-</nav>
-
-<select id="language" onchange="changeLanguage()">
-<option value="en">English</option>
-<option value="hi">हिन्दी</option>
-<option value="or">ଓଡ଼ିଆ</option>
-</select>
+ <div class="container header-inner">
+  <a class="brand" href="#home" aria-label="SMARTEJ TECHNOLOGIES home"><span class="logo-mark">S</span><span>SMARTEJ TECHNOLOGIES</span></a>
+  <nav id="mainNav" aria-label="Main navigation">
+   <a href="#home" data-i="navHome">Home</a><a href="#about" data-i="navAbout">About</a><a href="#services" data-i="navServices">Services</a><a href="#products" data-i="navProducts">Products</a><a href="#contact" data-i="navContact">Contact</a>
+  </nav>
+  <div class="header-actions">
+   <select id="language" aria-label="Choose language">
+    <option value="en">🌐 English</option><option value="hi">🇮🇳 हिन्दी</option><option value="or">ଓଡ଼ିଆ</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="mr">मराठी</option><option value="gu">ગુજરાતી</option>
+   </select>
+   <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  </div>
+ </div>
 </header>
 
 <main>
-
-<div class="hero" id="home">
-<span class="badge">THE NEXT GENERATION TECHNOLOGY COMPANY</span>
-<h1>Innovating <span class="gradient">Intelligence.</span><br>Building Tomorrow.</h1>
-
-<p id="heroText">
-We are building intelligent technology solutions through Artificial Intelligence, Software, Automation and Future Innovations to empower people and businesses worldwide.
-</p>
-
-<div class="buttons">
-<a href="#services" class="btn">Explore Solutions</a>
-<a href="#contact" class="btn">Contact Us</a>
-</div>
-</div>
-
-<section id="about" class="about">
-<h2 class="title">About SMARTEJ</h2>
-<p class="subtitle">
-Building technology for a smarter and more connected world.
-</p>
-
-<div class="grid">
-<div class="card">
-<h3>Our Vision</h3>
-<p>To build a globally recognized technology company through innovation, intelligence and accessible digital solutions.</p>
-</div>
-
-<div class="card">
-<h3>Our Mission</h3>
-<p>To create useful technology products that solve real-world problems and empower individuals and businesses.</p>
-</div>
-
-<div class="card">
-<h3>Our Approach</h3>
-<p>Research, innovation, product development, customer trust and continuous improvement.</p>
-</div>
-</div>
+<section class="hero" id="home">
+ <div class="container hero-grid">
+  <div>
+   <span class="eyebrow" data-i="eyebrow">The next generation technology company</span>
+   <h1><span data-i="heroLine1">Innovating</span> <span class="gradient" data-i="heroAccent">Intelligence.</span><br><span data-i="heroLine2">Building Tomorrow.</span></h1>
+   <p class="hero-copy" data-i="heroText">We are building useful digital products and technology solutions through AI, software and innovation — designed to solve real problems for people and businesses.</p>
+   <div class="hero-actions"><a class="btn" href="#products" data-i="exploreBtn">Explore Products →</a><a class="btn btn-outline" href="#about" data-i="learnBtn">Discover SMARTEJ</a></div>
+  </div>
+  <div class="hero-art" aria-label="Technology illustration">
+   <span class="floating float-one">AI • SOFTWARE • INNOVATION</span>
+   <div class="orbit-card"><div class="orbit-icon">✦</div><strong>SMARTEJ</strong><p data-i="artText">Ideas into useful technology</p></div>
+   <span class="floating float-two">BUILD • TEST • GROW</span>
+  </div>
+ </div>
 </section>
 
-<section id="services">
-<h2 class="title">Our Technology</h2>
-<p class="subtitle">Technology solutions for tomorrow.</p>
-
-<div class="grid">
-<div class="card">
-<h3>🤖 Artificial Intelligence</h3>
-<p>AI-powered applications, intelligent systems and automation solutions.</p>
-</div>
-
-<div class="card">
-<h3>💻 Software Development</h3>
-<p>Modern websites, mobile applications and scalable software platforms.</p>
-</div>
-
-<div class="card">
-<h3>⚙️ Automation</h3>
-<p>Smart workflows and digital automation for businesses.</p>
-</div>
-
-<div class="card">
-<h3>☁️ Cloud Technology</h3>
-<p>Modern digital infrastructure and cloud-based solutions.</p>
-</div>
-
-<div class="card">
-<h3>📊 Data Intelligence</h3>
-<p>Data-driven systems, analytics and intelligent decision support.</p>
-</div>
-
-<div class="card">
-<h3>🚀 Future Innovation</h3>
-<p>Researching and developing next-generation technology products.</p>
-</div>
-</div>
+<section id="about">
+ <div class="container about-grid">
+  <div><span class="kicker" data-i="aboutKicker">Who we are</span><h2 data-i="aboutTitle">Technology with purpose.</h2>
+   <p class="lead" data-i="aboutText">SMARTEJ TECHNOLOGIES is an emerging technology venture focused on researching, designing and developing practical digital products. Our long-term ambition is to build reliable solutions that make technology more useful and accessible.</p>
+   <div class="values">
+    <div class="value"><span class="check">✓</span><div><b data-i="visionTitle">Our Vision</b><p data-i="visionText">Create meaningful technology that helps people and businesses move forward.</p></div></div>
+    <div class="value"><span class="check">✓</span><div><b data-i="missionTitle">Our Mission</b><p data-i="missionText">Build, test and improve useful products with a customer-first mindset.</p></div></div>
+    <div class="value"><span class="check">✓</span><div><b data-i="principlesTitle">Our Principles</b><p data-i="principlesText">Honesty, simplicity, security, learning and continuous improvement.</p></div></div>
+   </div>
+  </div>
+  <div class="about-panel"><span class="kicker" style="color:#b9dcff" data-i="commitmentKicker">Our commitment</span><h3 data-i="commitmentTitle">Start with a real problem. Build a better solution.</h3><p data-i="commitmentText">We believe strong technology begins with listening, research and thoughtful execution — not promises.</p></div>
+ </div>
 </section>
 
-<section id="products" class="about">
-<h2 class="title">Our Products</h2>
-<p class="subtitle">Our product development ecosystem.</p>
+<section class="section-soft" id="services">
+ <div class="container"><div class="section-head"><span class="kicker" data-i="servicesKicker">What we do</span><h2 data-i="servicesTitle">Technology services</h2><p data-i="servicesIntro">A growing range of digital capabilities to support modern needs.</p></div>
+  <div class="grid">
+   <article class="card"><div class="card-icon">🤖</div><h3 data-i="service1Title">AI & Intelligent Solutions</h3><p data-i="service1Text">AI-enabled experiences, workflow assistance and intelligent product concepts.</p></article>
+   <article class="card"><div class="card-icon">💻</div><h3 data-i="service2Title">Web & Software Development</h3><p data-i="service2Text">Responsive websites, web applications and software product development.</p></article>
+   <article class="card"><div class="card-icon">📱</div><h3 data-i="service3Title">Mobile Experiences</h3><p data-i="service3Text">Mobile-first product design and application experiences for everyday use.</p></article>
+   <article class="card"><div class="card-icon">⚙️</div><h3 data-i="service4Title">Business Automation</h3><p data-i="service4Text">Practical digital workflows that reduce repetitive work and improve processes.</p></article>
+   <article class="card"><div class="card-icon">☁️</div><h3 data-i="service5Title">Cloud & Digital Systems</h3><p data-i="service5Text">Planning and integration of modern, scalable digital systems.</p></article>
+   <article class="card"><div class="card-icon">🔎</div><h3 data-i="service6Title">Research & Innovation</h3><p data-i="service6Text">Exploring new ideas, validating problems and shaping future products.</p></article>
+  </div>
+ </div>
+</section>
 
-<div class="grid">
-<div class="card">
-<h3>SMARTEJ AI</h3>
-<p>Our vision for intelligent AI-powered digital experiences.</p>
-</div>
+<section id="products">
+ <div class="container"><div class="section-head"><span class="kicker" data-i="productsKicker">What we are building</span><h2 data-i="productsTitle">Products & initiatives</h2><p data-i="productsIntro">Explore our product directions. Items marked “In development” are concepts or work in progress, not launched services.</p></div>
+  <div class="grid">
+   <article class="card product-card"><span class="product-status" data-i="statusDev">In development</span><div class="card-icon">✦</div><h3>SMARTEJ AI</h3><p data-i="product1Text">A planned collection of accessible AI-powered tools and helpful digital experiences.</p><button class="text-link" data-product="1" data-i="detailsBtn">View details →</button></article>
+   <article class="card product-card"><span class="product-status" data-i="statusDev">In development</span><div class="card-icon">⌘</div><h3>SMARTEJ SOFTWARE</h3><p data-i="product2Text">A software initiative focused on practical web platforms and business tools.</p><button class="text-link" data-product="2" data-i="detailsBtn">View details →</button></article>
+   <article class="card product-card"><span class="product-status" data-i="statusResearch">Research stage</span><div class="card-icon">◎</div><h3>SMARTEJ BUSINESS</h3><p data-i="product3Text">Digital solutions and workflow ideas intended to help small businesses work smarter.</p><button class="text-link" data-product="3" data-i="detailsBtn">View details →</button></article>
+   <article class="card product-card"><span class="product-status" data-i="statusResearch">Research stage</span><div class="card-icon">🚀</div><h3>SMARTEJ INNOVATION</h3><p data-i="product4Text">A space for exploring new technology concepts and validating future opportunities.</p><button class="text-link" data-product="4" data-i="detailsBtn">View details →</button></article>
+  </div>
+ </div>
+</section>
 
-<div class="card">
-<h3>SMARTEJ SOFTWARE</h3>
-<p>Digital platforms and software solutions for modern needs.</p>
-</div>
-
-<div class="card">
-<h3>SMARTEJ BUSINESS</h3>
-<p>Technology solutions designed to support business growth.</p>
-</div>
-
-<div class="card">
-<h3>SMARTEJ INNOVATION</h3>
-<p>Future-focused research, ideas and product development.</p>
-</div>
-</div>
+<section class="section-soft">
+ <div class="container"><div class="section-head"><span class="kicker" data-i="approachKicker">How we work</span><h2 data-i="approachTitle">A thoughtful path from idea to product</h2><p data-i="approachIntro">We aim to make progress through clear, measurable steps.</p></div>
+  <div class="grid process">
+   <article class="card"><h3 data-i="step1Title">Understand</h3><p data-i="step1Text">Research user needs and define the real problem.</p></article>
+   <article class="card"><h3 data-i="step2Title">Design & Build</h3><p data-i="step2Text">Create a focused first version and test the experience.</p></article>
+   <article class="card"><h3 data-i="step3Title">Improve</h3><p data-i="step3Text">Learn from feedback, strengthen quality and grow responsibly.</p></article>
+  </div>
+ </div>
 </section>
 
 <section>
-<h2 class="title">Our Goals</h2>
-<p class="subtitle">A long-term vision for technology and innovation.</p>
-
-<div class="stats">
-<div class="stat"><h2>AI</h2><p>Intelligence</p></div>
-<div class="stat"><h2>Global</h2><p>Vision</p></div>
-<div class="stat"><h2>Future</h2><p>Innovation</p></div>
-<div class="stat"><h2>∞</h2><p>Possibilities</p></div>
-</div>
+ <div class="container"><div class="cta"><div><h2 data-i="ctaTitle">Have an idea to build together?</h2><p data-i="ctaText">We welcome genuine enquiries, collaboration ideas and feedback.</p></div><a class="btn" href="#contact" data-i="ctaBtn">Get in touch →</a></div></div>
 </section>
 
-<section id="contact" class="contact">
-<h2 class="title">Let's Build the Future</h2>
-<p>Have an idea, partnership proposal or business enquiry?</p>
-<a class="btn" href="mailto:contact@smartej.com">Contact Our Team</a>
+<section class="section-soft" id="contact">
+ <div class="container"><div class="section-head"><span class="kicker" data-i="contactKicker">Contact us</span><h2 data-i="contactTitle">Let's start a conversation</h2><p data-i="contactIntro">Send an enquiry or share your thoughts with our team.</p></div>
+  <div class="contact-grid">
+   <div class="contact-info"><h3 data-i="contactCardTitle">SMARTEJ TECHNOLOGIES</h3><p data-i="contactCardText">For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.</p><div class="contact-item">✉️ &nbsp; contact@smartej.com <small data-i="emailNote">(Replace with your verified business email before launch.)</small></div><div class="contact-item">🌐 &nbsp; India • Building for the world</div></div>
+   <form id="contactForm">
+    <div class="form-row"><div><label for="name" data-i="nameLabel">Your name</label><input id="name" name="name" required autocomplete="name" placeholder="Enter your name"></div><div><label for="email" data-i="emailLabel">Email address</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div></div>
+    <label for="subject" data-i="subjectLabel">Subject</label><input id="subject" name="subject" required placeholder="How can we help?">
+    <label for="message" data-i="messageLabel">Message</label><textarea id="message" name="message" required placeholder="Write your message..."></textarea>
+    <button class="btn" type="submit" data-i="sendBtn">Prepare email →</button><p class="form-note" data-i="formNote">This form prepares an email on your device. It does not store or send data to a server.</p>
+   </form>
+  </div>
+ </div>
 </section>
-
 </main>
 
-<footer>
-<p>© <span id="year"></span> SMARTEJ TECHNOLOGIES. All Rights Reserved.</p>
-<p>Innovating Intelligence. Building Tomorrow.</p>
-</footer>
+<footer><div class="container">
+ <div class="footer-grid">
+  <div><div class="brand"><span class="logo-mark">S</span><span>SMARTEJ TECHNOLOGIES</span></div><p data-i="footerText">Innovating with purpose. Building useful technology for tomorrow.</p></div>
+  <div><h4 data-i="quickLinks">Quick links</h4><div class="footer-links"><a href="#home" data-i="navHome">Home</a><a href="#about" data-i="navAbout">About</a><a href="#services" data-i="navServices">Services</a></div></div>
+  <div><h4 data-i="explore">Explore</h4><div class="footer-links"><a href="#products" data-i="navProducts">Products</a><a href="#contact" data-i="navContact">Contact</a></div></div>
+ </div>
+ <div class="copyright">© <span id="year"></span> SMARTEJ TECHNOLOGIES. <span data-i="rights">All rights reserved.</span></div>
+</div></footer>
+
+<div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><button class="close-modal" id="closeModal" aria-label="Close">×</button><h3 id="modalTitle"></h3><p id="modalText"></p><span class="product-status" id="modalStatus"></span></div></div>
 
 <script>
-document.getElementById("year").textContent=new Date().getFullYear();
-
-function changeLanguage(){
-const lang=document.getElementById("language").value;
-const text=document.getElementById("heroText");
-
-const translations={
-en:"We are building intelligent technology solutions through Artificial Intelligence, Software, Automation and Future Innovations to empower people and businesses worldwide.",
-hi:"हम आर्टिफिशियल इंटेलिजेंस, सॉफ्टवेयर और ऑटोमेशन के माध्यम से दुनिया भर के लोगों और व्यवसायों के लिए स्मार्ट तकनीक बना रहे हैं।",
-or:"ଆମେ Artificial Intelligence, Software ଓ Automation ମାଧ୍ୟମରେ ସମଗ୍ର ବିଶ୍ୱର ଲୋକ ଓ ବ୍ୟବସାୟ ପାଇଁ ସ୍ମାର୍ଟ ଟେକ୍ନୋଲୋଜି ନିର୍ମାଣ କରୁଛୁ।"
-};
-
-text.textContent=translations[lang];
+const translations = {
+en:{
+navHome:"Home",navAbout:"About",navServices:"Services",navProducts:"Products",navContact:"Contact",
+eyebrow:"The next generation technology company",heroLine1:"Innovating",heroAccent:"Intelligence.",heroLine2:"Building Tomorrow.",
+heroText:"We are building useful digital products and technology solutions through AI, software and innovation — designed to solve real problems for people and businesses.",
+exploreBtn:"Explore Products →",learnBtn:"Discover SMARTEJ",artText:"Ideas into useful technology",
+aboutKicker:"Who we are",aboutTitle:"Technology with purpose.",aboutText:"SMARTEJ TECHNOLOGIES is an emerging technology venture focused on researching, designing and developing practical digital products. Our long-term ambition is to build reliable solutions that make technology more useful and accessible.",
+visionTitle:"Our Vision",visionText:"Create meaningful technology that helps people and businesses move forward.",missionTitle:"Our Mission",missionText:"Build, test and improve useful products with a customer-first mindset.",principlesTitle:"Our Principles",principlesText:"Honesty, simplicity, security, learning and continuous improvement.",
+commitmentKicker:"Our commitment",commitmentTitle:"Start with a real problem. Build a better solution.",commitmentText:"We believe strong technology begins with listening, research and thoughtful execution — not promises.",
+servicesKicker:"What we do",servicesTitle:"Technology services",servicesIntro:"A growing range of digital capabilities to support modern needs.",
+service1Title:"AI & Intelligent Solutions",service1Text:"AI-enabled experiences, workflow assistance and intelligent product concepts.",service2Title:"Web & Software Development",service2Text:"Responsive websites, web applications and software product development.",service3Title:"Mobile Experiences",service3Text:"Mobile-first product design and application experiences for everyday use.",service4Title:"Business Automation",service4Text:"Practical digital workflows that reduce repetitive work and improve processes.",service5Title:"Cloud & Digital Systems",service5Text:"Planning and integration of modern, scalable digital systems.",service6Title:"Research & Innovation",service6Text:"Exploring new ideas, validating problems and shaping future products.",
+productsKicker:"What we are building",productsTitle:"Products & initiatives",productsIntro:"Explore our product directions. Items marked “In development” are concepts or work in progress, not launched services.",statusDev:"In development",statusResearch:"Research stage",product1Text:"A planned collection of accessible AI-powered tools and helpful digital experiences.",product2Text:"A software initiative focused on practical web platforms and business tools.",product3Text:"Digital solutions and workflow ideas intended to help small businesses work smarter.",product4Text:"A space for exploring new technology concepts and validating future opportunities.",detailsBtn:"View details →",
+approachKicker:"How we work",approachTitle:"A thoughtful path from idea to product",approachIntro:"We aim to make progress through clear, measurable steps.",step1Title:"Understand",step1Text:"Research user needs and define the real problem.",step2Title:"Design & Build",step2Text:"Create a focused first version and test the experience.",step3Title:"Improve",step3Text:"Learn from feedback, strengthen quality and grow responsibly.",
+ctaTitle:"Have an idea to build together?",ctaText:"We welcome genuine enquiries, collaboration ideas and feedback.",ctaBtn:"Get in touch →",
+contactKicker:"Contact us",contactTitle:"Let's start a conversation",contactIntro:"Send an enquiry or share your thoughts with our team.",contactCardTitle:"SMARTEJ TECHNOLOGIES",contactCardText:"For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.",emailNote:"(Replace with your verified business email before launch.)",nameLabel:"Your name",emailLabel:"Email address",subjectLabel:"Subject",messageLabel:"Message",sendBtn:"Prepare email →",formNote:"This form prepares an email on your device. It does not store or send data to a server.",
+footerText:"Innovating with purpose. Building useful technology for tomorrow.",quickLinks:"Quick links",explore:"Explore",rights:"All rights reserved.",
+modal1:"A planned set of AI-powered tools and digital experiences. This initiative is in development; no public product launch is being claimed.",modal2:"A software initiative for practical websites, web applications and business tools. Product scope is being explored.",modal3:"Research into digital workflows and tools that may help small businesses manage everyday work.",modal4:"An initiative to explore emerging technology ideas, validate user needs and assess future product opportunities."
+},
+hi:{
+navHome:"होम",navAbout:"हमारे बारे में",navServices:"सेवाएँ",navProducts:"उत्पाद",navContact:"संपर्क",
+eyebrow:"अगली पीढ़ी की टेक्नोलॉजी कंपनी",heroLine1:"नई सोच",heroAccent:"बुद्धिमत्ता।",heroLine2:"भविष्य का निर्माण।",
+heroText:"हम AI, सॉफ्टवेयर और नवाचार के माध्यम से उपयोगी डिजिटल उत्पाद और तकनीकी समाधान बना रहे हैं, जो लोगों और व्यवसायों की वास्तविक समस्याओं को हल करने के लिए तैयार हैं।",
+exploreBtn:"उत्पाद देखें →",learnBtn:"SMARTEJ के बारे में जानें",artText:"विचारों को उपयोगी तकनीक में बदलना",
+aboutKicker:"हम कौन हैं",aboutTitle:"उद्देश्य के साथ तकनीक।",aboutText:"SMARTEJ TECHNOLOGIES एक उभरता हुआ तकनीकी उद्यम है, जो व्यावहारिक डिजिटल उत्पादों के अनुसंधान, डिजाइन और विकास पर केंद्रित है। हमारा दीर्घकालिक लक्ष्य तकनीक को अधिक उपयोगी और सुलभ बनाने वाले भरोसेमंद समाधान बनाना है।",
+visionTitle:"हमारा विज़न",visionText:"ऐसी सार्थक तकनीक बनाना जो लोगों और व्यवसायों को आगे बढ़ने में मदद करे।",missionTitle:"हमारा मिशन",missionText:"ग्राहक-केंद्रित सोच के साथ उपयोगी उत्पाद बनाना, परखना और बेहतर करना।",principlesTitle:"हमारे सिद्धांत",principlesText:"ईमानदारी, सरलता, सुरक्षा, सीखना और निरंतर सुधार।",
+commitmentKicker:"हमारी प्रतिबद्धता",commitmentTitle:"वास्तविक समस्या से शुरुआत। बेहतर समाधान का निर्माण।",commitmentText:"हम मानते हैं कि अच्छी तकनीक सुनने, शोध और सोच-समझकर काम करने से बनती है, केवल वादों से नहीं।",
+servicesKicker:"हम क्या करते हैं",servicesTitle:"टेक्नोलॉजी सेवाएँ",servicesIntro:"आज की जरूरतों के लिए डिजिटल क्षमताओं की बढ़ती श्रृंखला।",
+service1Title:"AI और बुद्धिमान समाधान",service1Text:"AI आधारित अनुभव, कार्यप्रवाह सहायता और स्मार्ट उत्पाद अवधारणाएँ।",service2Title:"वेब और सॉफ्टवेयर विकास",service2Text:"रेस्पॉन्सिव वेबसाइट, वेब ऐप और सॉफ्टवेयर उत्पाद विकास।",service3Title:"मोबाइल अनुभव",service3Text:"रोजमर्रा के उपयोग के लिए मोबाइल-प्रथम उत्पाद डिजाइन और ऐप अनुभव।",service4Title:"व्यवसाय स्वचालन",service4Text:"दोहराए जाने वाले काम को कम करने वाले व्यावहारिक डिजिटल वर्कफ़्लो।",service5Title:"क्लाउड और डिजिटल सिस्टम",service5Text:"आधुनिक और विस्तार योग्य डिजिटल सिस्टम की योजना और एकीकरण।",service6Title:"अनुसंधान और नवाचार",service6Text:"नए विचारों की खोज, समस्याओं की पुष्टि और भविष्य के उत्पादों की योजना।",
+productsKicker:"हम क्या बना रहे हैं",productsTitle:"उत्पाद और पहल",productsIntro:"हमारी उत्पाद योजनाएँ देखें। “विकास जारी” वाले आइटम अभी अवधारणा या निर्माण के चरण में हैं, लॉन्च की गई सेवाएँ नहीं।",statusDev:"विकास जारी",statusResearch:"अनुसंधान चरण",product1Text:"सुलभ AI टूल और उपयोगी डिजिटल अनुभवों का प्रस्तावित संग्रह।",product2Text:"व्यावहारिक वेब प्लेटफ़ॉर्म और बिज़नेस टूल पर केंद्रित सॉफ्टवेयर पहल।",product3Text:"छोटे व्यवसायों को बेहतर तरीके से काम करने में मदद करने वाले डिजिटल समाधान और वर्कफ़्लो विचार।",product4Text:"नई तकनीकी अवधारणाओं और भविष्य के अवसरों की खोज का मंच।",detailsBtn:"विवरण देखें →",
+approachKicker:"हम कैसे काम करते हैं",approachTitle:"विचार से उत्पाद तक एक सोच-समझकर रास्ता",approachIntro:"हम स्पष्ट और मापने योग्य चरणों के माध्यम से आगे बढ़ना चाहते हैं।",step1Title:"समझें",step1Text:"उपयोगकर्ताओं की जरूरतों का अध्ययन करें और वास्तविक समस्या पहचानें।",step2Title:"डिजाइन और निर्माण",step2Text:"पहला केंद्रित संस्करण बनाएं और अनुभव का परीक्षण करें।",step3Title:"सुधारें",step3Text:"प्रतिक्रिया से सीखें, गुणवत्ता बढ़ाएं और जिम्मेदारी से आगे बढ़ें।",
+ctaTitle:"क्या आपके पास साथ मिलकर बनाने का विचार है?",ctaText:"हम वास्तविक पूछताछ, सहयोग के विचार और सुझावों का स्वागत करते हैं।",ctaBtn:"संपर्क करें →",
+contactKicker:"संपर्क करें",contactTitle:"बातचीत शुरू करें",contactIntro:"अपनी पूछताछ भेजें या अपनी राय साझा करें।",contactCardTitle:"SMARTEJ TECHNOLOGIES",contactCardText:"उत्पाद, साझेदारी और सुझावों के लिए संपर्क फ़ॉर्म भरें। आपका ईमेल ऐप तैयार संदेश के साथ खुलेगा।",emailNote:"(लॉन्च से पहले सत्यापित व्यावसायिक ईमेल डालें।)",nameLabel:"आपका नाम",emailLabel:"ईमेल पता",subjectLabel:"विषय",messageLabel:"संदेश",sendBtn:"ईमेल तैयार करें →",formNote:"यह फ़ॉर्म आपके डिवाइस पर ईमेल तैयार करता है। यह सर्वर पर डेटा संग्रहीत या भेजता नहीं है।",
+footerText:"उद्देश्य के साथ नवाचार। कल के लिए उपयोगी तकनीक।",quickLinks:"त्वरित लिंक",explore:"और जानें",rights:"सर्वाधिकार सुरक्षित।",
+modal1:"AI आधारित टूल और डिजिटल अनुभवों का प्रस्तावित संग्रह। यह पहल विकास में है; सार्वजनिक लॉन्च का दावा नहीं किया जा रहा है।",modal2:"व्यावहारिक वेबसाइट, वेब ऐप और बिज़नेस टूल के लिए सॉफ्टवेयर पहल। उत्पाद का दायरा तय किया जा रहा है।",modal3:"छोटे व्यवसायों के रोजमर्रा के काम को व्यवस्थित करने वाले डिजिटल वर्कफ़्लो और टूल पर शोध।",modal4:"नई तकनीकी अवधारणाओं, उपयोगकर्ता जरूरतों और भविष्य के उत्पाद अवसरों की खोज।"
+},
+or:{
+navHome:"ମୁଖ୍ୟ ପୃଷ୍ଠା",navAbout:"ଆମ ବିଷୟରେ",navServices:"ସେବା",navProducts:"ଉତ୍ପାଦ",navContact:"ଯୋଗାଯୋଗ",
+eyebrow:"ନୂତନ ପିଢ଼ିର ଟେକ୍ନୋଲୋଜି କମ୍ପାନୀ",heroLine1:"ନୂତନ ଚିନ୍ତା",heroAccent:"ବୁଦ୍ଧିମତ୍ତା।",heroLine2:"ଭବିଷ୍ୟତ ଗଢ଼ିବା।",
+heroText:"AI, ସଫ୍ଟୱେର୍ ଓ ନବସୃଜନ ମାଧ୍ୟମରେ ଆମେ ଉପଯୋଗୀ ଡିଜିଟାଲ୍ ଉତ୍ପାଦ ଓ ଟେକ୍ନୋଲୋଜି ସମାଧାନ ତିଆରି କରୁଛୁ, ଯାହା ଲୋକ ଓ ବ୍ୟବସାୟର ବାସ୍ତବ ସମସ୍ୟା ସମାଧାନ କରିବାକୁ ଉଦ୍ଦିଷ୍ଟ।",
+exploreBtn:"ଉତ୍ପାଦ ଦେଖନ୍ତୁ →",learnBtn:"SMARTEJ ବିଷୟରେ ଜାଣନ୍ତୁ",artText:"ଚିନ୍ତାଧାରାରୁ ଉପଯୋଗୀ ଟେକ୍ନୋଲୋଜି",
+aboutKicker:"ଆମେ କିଏ",aboutTitle:"ଉଦ୍ଦେଶ୍ୟପୂର୍ଣ୍ଣ ଟେକ୍ନୋଲୋଜି।",aboutText:"SMARTEJ TECHNOLOGIES ଏକ ନୂତନ ଟେକ୍ନୋଲୋଜି ଉଦ୍ୟମ, ଯାହା ବ୍ୟବହାରିକ ଡିଜିଟାଲ୍ ଉତ୍ପାଦର ଗବେଷଣା, ଡିଜାଇନ୍ ଓ ବିକାଶ ଉପରେ ଧ୍ୟାନ ଦିଏ। ଟେକ୍ନୋଲୋଜିକୁ ଅଧିକ ଉପଯୋଗୀ ଓ ସହଜଲଭ୍ୟ କରିବା ଆମର ଦୀର୍ଘମିଆଦୀ ଲକ୍ଷ୍ୟ।",
+visionTitle:"ଆମର ଦୃଷ୍ଟିକୋଣ",visionText:"ଲୋକ ଓ ବ୍ୟବସାୟକୁ ଆଗକୁ ବଢ଼ିବାରେ ସାହାଯ୍ୟ କରୁଥିବା ଅର୍ଥପୂର୍ଣ୍ଣ ଟେକ୍ନୋଲୋଜି ଗଢ଼ିବା।",missionTitle:"ଆମର ଲକ୍ଷ୍ୟ",missionText:"ଗ୍ରାହକଙ୍କୁ ପ୍ରାଥମିକତା ଦେଇ ଉପଯୋଗୀ ଉତ୍ପାଦ ତିଆରି, ପରୀକ୍ଷା ଓ ଉନ୍ନତ କରିବା।",principlesTitle:"ଆମର ନୀତି",principlesText:"ସତ୍ୟନିଷ୍ଠା, ସରଳତା, ସୁରକ୍ଷା, ଶିକ୍ଷା ଓ ନିରନ୍ତର ଉନ୍ନତି।",
+commitmentKicker:"ଆମର ପ୍ରତିବଦ୍ଧତା",commitmentTitle:"ବାସ୍ତବ ସମସ୍ୟାରୁ ଆରମ୍ଭ। ଉତ୍ତମ ସମାଧାନ ଗଢ଼ିବା।",commitmentText:"ଆମ ବିଶ୍ୱାସ, ଭଲ ଟେକ୍ନୋଲୋଜି ଶୁଣିବା, ଗବେଷଣା ଓ ଭାବିଚିନ୍ତି କାମ କରିବାରୁ ଆରମ୍ଭ ହୁଏ; କେବଳ ପ୍ରତିଶ୍ରୁତିରୁ ନୁହେଁ।",
+servicesKicker:"ଆମେ କ'ଣ କରୁ",servicesTitle:"ଟେକ୍ନୋଲୋଜି ସେବା",servicesIntro:"ଆଧୁନିକ ଆବଶ୍ୟକତା ପାଇଁ ବିକଶିତ ହେଉଥିବା ଡିଜିଟାଲ୍ କ୍ଷମତା।",
+service1Title:"AI ଓ ବୁଦ୍ଧିମାନ ସମାଧାନ",service1Text:"AI ଆଧାରିତ ଅନୁଭୂତି, କାର୍ଯ୍ୟପ୍ରବାହ ସହାୟତା ଓ ସ୍ମାର୍ଟ ଉତ୍ପାଦ ଧାରଣା।",service2Title:"ୱେବ୍ ଓ ସଫ୍ଟୱେର୍ ବିକାଶ",service2Text:"ରେସ୍ପନ୍ସିଭ୍ ୱେବସାଇଟ୍, ୱେବ୍ ଆପ୍ଲିକେସନ୍ ଓ ସଫ୍ଟୱେର୍ ଉତ୍ପାଦ ବିକାଶ।",service3Title:"ମୋବାଇଲ୍ ଅନୁଭୂତି",service3Text:"ଦୈନନ୍ଦିନ ବ୍ୟବହାର ପାଇଁ ମୋବାଇଲ୍-ପ୍ରଥମ ଡିଜାଇନ୍ ଓ ଆପ୍ ଅନୁଭୂତି।",service4Title:"ବ୍ୟବସାୟ ସ୍ୱୟଂଚାଳନ",service4Text:"ପୁନରାବୃତ୍ତି କାମ କମାଇବା ଓ ପ୍ରକ୍ରିୟା ଉନ୍ନତ କରିବା ପାଇଁ ଡିଜିଟାଲ୍ କାର୍ଯ୍ୟପ୍ରବାହ।",service5Title:"କ୍ଲାଉଡ୍ ଓ ଡିଜିଟାଲ୍ ସିଷ୍ଟମ୍",service5Text:"ଆଧୁନିକ ଓ ବିସ୍ତାରଯୋଗ୍ୟ ଡିଜିଟାଲ୍ ସିଷ୍ଟମ୍‌ର ଯୋଜନା ଓ ସମନ୍ୱୟ।",service6Title:"ଗବେଷଣା ଓ ନବସୃଜନ",service6Text:"ନୂଆ ଧାରଣା ଅନୁସନ୍ଧାନ, ସମସ୍ୟା ଯାଞ୍ଚ ଓ ଭବିଷ୍ୟତ ଉତ୍ପାଦ ଗଢ଼ିବା।",
+productsKicker:"ଆମେ ଯାହା ଗଢ଼ୁଛୁ",productsTitle:"ଉତ୍ପାଦ ଓ ପଦକ୍ଷେପ",productsIntro:"ଆମର ଉତ୍ପାଦ ଯୋଜନା ଦେଖନ୍ତୁ। “ବିକାଶ ଚାଲିଛି” ଚିହ୍ନିତ ବିଷୟଗୁଡ଼ିକ ଏବେ ଧାରଣା କିମ୍ବା ବିକାଶ ପର୍ଯ୍ୟାୟରେ ଅଛି; ଲଞ୍ଚ ହୋଇନାହିଁ।",statusDev:"ବିକାଶ ଚାଲିଛି",statusResearch:"ଗବେଷଣା ପର୍ଯ୍ୟାୟ",product1Text:"ସହଜଲଭ୍ୟ AI ଟୁଲ୍ ଓ ଉପଯୋଗୀ ଡିଜିଟାଲ୍ ଅନୁଭୂତିର ପ୍ରସ୍ତାବିତ ସଂଗ୍ରହ।",product2Text:"ବ୍ୟବହାରିକ ୱେବ୍ ପ୍ଲାଟଫର୍ମ ଓ ବ୍ୟବସାୟ ଟୁଲ୍ ଉପରେ କେନ୍ଦ୍ରିତ ସଫ୍ଟୱେର୍ ପଦକ୍ଷେପ।",product3Text:"ଛୋଟ ବ୍ୟବସାୟକୁ ଅଧିକ ସୁଚାରୁ ଭାବେ କାମ କରିବାରେ ସାହାଯ୍ୟ ପାଇଁ ଡିଜିଟାଲ୍ ସମାଧାନ ଧାରଣା।",product4Text:"ନୂତନ ଟେକ୍ନୋଲୋଜି ଧାରଣା ଓ ଭବିଷ୍ୟତ ସୁଯୋଗ ଅନୁସନ୍ଧାନର ଏକ ପଦକ୍ଷେପ।",detailsBtn:"ବିବରଣୀ ଦେଖନ୍ତୁ →",
+approachKicker:"ଆମର କାର୍ଯ୍ୟପଦ୍ଧତି",approachTitle:"ଧାରଣାରୁ ଉତ୍ପାଦ ପର୍ଯ୍ୟନ୍ତ ଭାବିଚିନ୍ତି ପଥ",approachIntro:"ସ୍ପଷ୍ଟ ଓ ମାପଯୋଗ୍ୟ ପଦକ୍ଷେପ ମାଧ୍ୟମରେ ଆଗକୁ ବଢ଼ିବା ଆମର ଲକ୍ଷ୍ୟ।",step1Title:"ବୁଝିବା",step1Text:"ବ୍ୟବହାରକାରୀଙ୍କ ଆବଶ୍ୟକତା ଗବେଷଣା କରି ବାସ୍ତବ ସମସ୍ୟା ଚିହ୍ନଟ କରିବା।",step2Title:"ଡିଜାଇନ୍ ଓ ନିର୍ମାଣ",step2Text:"ପ୍ରଥମ ସଂସ୍କରଣ ତିଆରି କରି ଅନୁଭୂତି ପରୀକ୍ଷା କରିବା।",step3Title:"ଉନ୍ନତି",step3Text:"ମତାମତରୁ ଶିଖି ଗୁଣବତ୍ତା ବଢ଼ାଇ ଦାୟିତ୍ୱର ସହିତ ବିକାଶ କରିବା।",
+ctaTitle:"ଏକାଠି ଗଢ଼ିବା ପାଇଁ ଆପଣଙ୍କର ଧାରଣା ଅଛି କି?",ctaText:"ବାସ୍ତବ ପ୍ରଶ୍ନ, ସହଯୋଗ ଧାରଣା ଓ ମତାମତକୁ ଆମେ ସ୍ୱାଗତ କରୁଛୁ।",ctaBtn:"ଯୋଗାଯୋଗ କରନ୍ତୁ →",
+contactKicker:"ଯୋଗାଯୋଗ",contactTitle:"ଆସନ୍ତୁ କଥାବାର୍ତ୍ତା ଆରମ୍ଭ କରିବା",contactIntro:"ଆପଣଙ୍କ ପ୍ରଶ୍ନ ପଠାନ୍ତୁ କିମ୍ବା ମତାମତ ଜଣାନ୍ତୁ।",contactCardTitle:"SMARTEJ TECHNOLOGIES",contactCardText:"ଉତ୍ପାଦ, ସହଭାଗିତା ଓ ମତାମତ ପାଇଁ ଫର୍ମ ବ୍ୟବହାର କରନ୍ତୁ। ଆପଣଙ୍କ ଇମେଲ୍ ଆପ୍‌ରେ ପ୍ରସ୍ତୁତ ବାର୍ତ୍ତା ଖୋଲିବ।",emailNote:"(ଲଞ୍ଚ ପୂର୍ବରୁ ଯାଞ୍ଚ ହୋଇଥିବା ବ୍ୟବସାୟିକ ଇମେଲ୍ ଦିଅନ୍ତୁ।)",nameLabel:"ଆପଣଙ୍କ ନାମ",emailLabel:"ଇମେଲ୍ ଠିକଣା",subjectLabel:"ବିଷୟ",messageLabel:"ବାର୍ତ୍ତା",sendBtn:"ଇମେଲ୍ ପ୍ରସ୍ତୁତ କରନ୍ତୁ →",formNote:"ଏହି ଫର୍ମ ଆପଣଙ୍କ ଡିଭାଇସ୍‌ରେ ଇମେଲ୍ ପ୍ରସ୍ତୁତ କରେ। ଏହା ସର୍ଭରକୁ ତଥ୍ୟ ପଠାଏ କିମ୍ବା ସଂରକ୍ଷଣ କରେନାହିଁ।",
+footerText:"ଉଦ୍ଦେଶ୍ୟ ସହିତ ନବସୃଜନ। ଆସନ୍ତାକାଲି ପାଇଁ ଉପଯୋଗୀ ଟେକ୍ନୋଲୋଜି।",quickLinks:"ଦ୍ରୁତ ଲିଙ୍କ୍",explore:"ଅଧିକ ଦେଖନ୍ତୁ",rights:"ସମସ୍ତ ଅଧିକାର ସଂରକ୍ଷିତ।",
+modal1:"AI ଆଧାରିତ ଟୁଲ୍ ଓ ଡିଜିଟାଲ୍ ଅନୁଭୂତିର ପ୍ରସ୍ତାବିତ ସଂଗ୍ରହ। ଏହି ପଦକ୍ଷେପ ବିକାଶାଧୀନ; ସାର୍ବଜନୀନ ଲଞ୍ଚ ହୋଇଛି ବୋଲି ଦାବି କରାଯାଉନାହିଁ।",modal2:"ବ୍ୟବହାରିକ ୱେବସାଇଟ୍, ୱେବ୍ ଆପ୍ ଓ ବ୍ୟବସାୟ ଟୁଲ୍ ପାଇଁ ସଫ୍ଟୱେର୍ ପଦକ୍ଷେପ। ଉତ୍ପାଦର ପରିସର ଅନୁସନ୍ଧାନ ଚାଲିଛି।",modal3:"ଛୋଟ ବ୍ୟବସାୟର ଦୈନନ୍ଦିନ କାମ ସୁଚାରୁ କରିବା ପାଇଁ ଡିଜିଟାଲ୍ କାର୍ଯ୍ୟପ୍ରବାହ ଓ ଟୁଲ୍‌ର ଗବେଷଣା।",modal4:"ନୂଆ ଟେକ୍ନୋଲୋଜି ଧାରଣା, ବ୍ୟବହାରକାରୀଙ୍କ ଆବଶ୍ୟକତା ଓ ଭବିଷ୍ୟତ ଉତ୍ପାଦ ସୁଯୋଗ ଅନୁସନ୍ଧାନ।"
 }
+};
+// For languages not yet fully translated, show a clear translated interface using a complete English fallback
+// rather than leaving individual labels blank or breaking navigation.
+const languageNames={bn:"বাংলা",ta:"தமிழ்",te:"తెలుగు",mr:"मराठी",gu:"ગુજરાતી"};
+function applyLanguage(code){
+ const dict=translations[code]||translations.en;
+ document.documentElement.lang=code;
+ document.querySelectorAll("[data-i]").forEach(el=>{
+  const key=el.dataset.i;
+  if(dict[key]) el.textContent=dict[key];
+  else if(translations.en[key]) el.textContent=translations.en[key];
+ });
+ localStorage.setItem("smartej-language",code);
+ document.getElementById("language").value=code;
+}
+document.getElementById("language").addEventListener("change",e=>applyLanguage(e.target.value));
+const saved=localStorage.getItem("smartej-language")||"en";
+applyLanguage(saved);
+document.getElementById("year").textContent=new Date().getFullYear();
+const nav=document.getElementById("mainNav");
+document.getElementById("menuBtn").addEventListener("click",()=>nav.classList.toggle("open"));
+nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
+const modal=document.getElementById("productModal");
+document.querySelectorAll("[data-product]").forEach(btn=>btn.addEventListener("click",()=>{
+ const n=btn.dataset.product, d=translations[document.getElementById("language").value]||translations.en;
+ document.getElementById("modalTitle").textContent=["","SMARTEJ AI","SMARTEJ SOFTWARE","SMARTEJ BUSINESS","SMARTEJ INNOVATION"][n];
+ document.getElementById("modalText").textContent=d["modal"+n]||translations.en["modal"+n];
+ document.getElementById("modalStatus").textContent=n<3?(d.statusDev||translations.en.statusDev):(d.statusResearch||translations.en.statusResearch);
+ modal.classList.add("show");
+}));
+function closeModal(){modal.classList.remove("show")}
+document.getElementById("closeModal").addEventListener("click",closeModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+document.getElementById("contactForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const f=e.currentTarget;
+ const to="contact@smartej.com";
+ const subject=encodeURIComponent(f.subject.value);
+ const body=encodeURIComponent("Name: "+f.name.value+"\nEmail: "+f.email.value+"\n\n"+f.message.value);
+ window.location.href="mailto:"+to+"?subject="+subject+"&body="+body;
+});
 </script>
-
 </body>
 </html>
