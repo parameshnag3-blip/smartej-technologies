@@ -246,7 +246,7 @@ service1Title:"AI & Intelligent Solutions",service1Text:"AI-enabled experiences,
 productsKicker:"What we are building",productsTitle:"Products & initiatives",productsIntro:"Explore our product directions. Items marked “In development” are concepts or work in progress, not launched services.",statusDev:"In development",statusResearch:"Research stage",product1Text:"A planned collection of accessible AI-powered tools and helpful digital experiences.",product2Text:"A software initiative focused on practical web platforms and business tools.",product3Text:"Digital solutions and workflow ideas intended to help small businesses work smarter.",product4Text:"A space for exploring new technology concepts and validating future opportunities.",detailsBtn:"View details →",
 approachKicker:"How we work",approachTitle:"A thoughtful path from idea to product",approachIntro:"We aim to make progress through clear, measurable steps.",step1Title:"Understand",step1Text:"Research user needs and define the real problem.",step2Title:"Design & Build",step2Text:"Create a focused first version and test the experience.",step3Title:"Improve",step3Text:"Learn from feedback, strengthen quality and grow responsibly.",
 ctaTitle:"Have an idea to build together?",ctaText:"We welcome genuine enquiries, collaboration ideas and feedback.",ctaBtn:"Get in touch →",
-contactKicker:"Contact us",contactTitle:"Let's start a conversation",contactIntro:"Send an enquiry or share your thoughts with our team.",contactCardTitle:"SMARTEJ TECHNOLOGIES",contactCardText:"For product enquiries, partnerships and feedback, use the contact form. Your email app will open with your message prepared.",emailNote:"(A verified business email will be added before launch.)",emailPending:"लॉन्च से पहले सत्यापित व्यावसायिक ईमेल जोड़ा जाएगा।",nameLabel:"Your name",emailLabel:"Email address",subjectLabel:"Subject",messageLabel:"Message",sendBtn:"Share enquiry →",formNote:"Your message stays on your device. Use Share or Copy to send it yourself; this website does not store submissions.",emailPending:"Official business email will be published after verification.",
+contactKicker:"Contact us",contactTitle:"Let's start a conversation",contactIntro:"Send an enquiry or share your thoughts with our team.",contactCardTitle:"SMARTEJ TECHNOLOGIES",contactCardText:"For product enquiries, partnerships and feedback, use the contact form. Your device will offer sharing or copying options for your prepared message.",emailNote:"(A verified business email will be added before launch.)",emailPending:"लॉन्च से पहले सत्यापित व्यावसायिक ईमेल जोड़ा जाएगा।",nameLabel:"Your name",emailLabel:"Email address",subjectLabel:"Subject",messageLabel:"Message",sendBtn:"Share enquiry →",formNote:"Your message stays on your device. Use Share or Copy to send it yourself; this website does not store submissions.",emailPending:"Official business email will be published after verification.",
 footerText:"Innovating with purpose. Building useful technology for tomorrow.",quickLinks:"Quick links",explore:"Explore",rights:"All rights reserved.",
 modal1:"A planned set of AI-powered tools and digital experiences. This initiative is in development; no public product launch is being claimed.",modal2:"A software initiative for practical websites, web applications and business tools. Product scope is being explored.",modal3:"Research into digital workflows and tools that may help small businesses manage everyday work.",modal4:"An initiative to explore emerging technology ideas, validate user needs and assess future product opportunities."
 },
@@ -335,6 +335,16 @@ document.getElementById("contactForm").addEventListener("submit",e=>{
  e.preventDefault();
  const f=e.currentTarget;
  const value=name=>f.elements.namedItem(name).value.trim();
+ const requiredFields=["name","subject","message"];
+ const emptyField=requiredFields.find(name=>!value(name));
+ if(emptyField){
+  const field=f.elements.namedItem(emptyField);
+  field.setCustomValidity("Please enter "+emptyField+".");
+  field.reportValidity();
+  field.addEventListener("input",()=>field.setCustomValidity(""),{once:true});
+  field.focus();
+  return;
+ }
  const subject=value("subject");
  const body="SMARTEJ TECHNOLOGIES enquiry\n\nName: "+value("name")+"\nEmail: "+value("email")+"\nSubject: "+subject+"\n\n"+value("message");
  if(navigator.share){
