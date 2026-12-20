@@ -198,14 +198,20 @@ document.addEventListener("keydown",e=>{
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }
 });
-document.querySelectorAll("[data-service-enquiry]").forEach(link=>link.addEventListener("click",()=>{
- const service=link.dataset.serviceEnquiry;
+function openServiceEnquiry(service){
  const form=document.getElementById("contactForm");
  form.elements.namedItem("subject").value=service+" ସେବା ବିଷୟରେ ଜାଣିବାକୁ ଚାହୁଁଛି";
  form.elements.namedItem("message").value="ନମସ୍କାର SMARTEJ TECHNOLOGIES,\\nମୁଁ "+service+" ସେବା ବିଷୟରେ ଅଧିକ ସୂଚନା ଓ ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ ଜାଣିବାକୁ ଚାହୁଁଛି।";
  const status=document.getElementById("formStatus");
- if(status)status.textContent="ସେବା ବାଛି ଦିଆଗଲା। ନାମ ଓ ଇମେଲ୍ ଭରି ତଳେ Share enquiry ଦବାନ୍ତୁ।";
-}));
+ if(status)status.textContent="ସେବା ବାଛି ଦିଆଗଲା। ନାମ ଓ ଇମେଲ୍ ଭରି Share enquiry ଦବାନ୍ତୁ।";
+ document.getElementById("contact").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelectorAll("[data-service-enquiry]").forEach(link=>link.addEventListener("click",()=>openServiceEnquiry(link.dataset.serviceEnquiry)));
+document.querySelectorAll("[data-service-card]").forEach(card=>{
+ const activate=()=>openServiceEnquiry(card.dataset.serviceCard);
+ card.addEventListener("click",e=>{if(e.target.closest("a"))return;activate();});
+ card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});
+});
 document.getElementById("contactForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const form=e.currentTarget;
