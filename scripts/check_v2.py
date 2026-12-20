@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ["v2/index.html", "v2/services.html", "v2/products.html"]
@@ -49,6 +50,10 @@ for name in PAGES:
         errors.append(f"{name}: missing mobile viewport")
     if audit.selectors != 1:
         errors.append(f"{name}: expected one language selector, found {audit.selectors}")
+    if 'class="skip-link"' not in source or 'id="main-content"' not in source:
+        errors.append(f"{name}: missing keyboard skip link or main-content target")
+    if 'href="mailto:"' in source:
+        errors.append(f"{name}: empty mailto link must not be clickable")
     if name in ("v2/index.html", "v2/services.html", "v2/products.html") and not audit.translation_keys:
         errors.append(f"{name}: no translated page content markers found")
     for href in audit.links:
@@ -77,8 +82,10 @@ else:
             page_audit = Audit()
             page_audit.feed(page_path.read_text(encoding="utf-8"))
             for key in page_audit.translation_keys:
-                if source.count('"' + key + '"') < 8:
-                    errors.append(f"{page_name}: translation key {key} is not present for all 8 languages")
+                # Keys may use quoted or unquoted JavaScript object syntax.
+                key_pattern = r'(?<![A-Za-z0-9_$])(?:"' + re.escape(key) + r'"|' + re.escape(key) + r')\s*:'
+                if len(re.findall(key_pattern, source)) < 8:
+                    errors.append(f"{page_name}: translation key {key} is not defined for all 8 languages")
 
 for name in ("v2/services.html", "v2/products.html"):
     source = (ROOT / name).read_text(encoding="utf-8") if (ROOT / name).is_file() else ""
