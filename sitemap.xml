@@ -3,5 +3,16 @@
   <url>
     <loc>https://parameshnag3-blip.github.io/smartej-technologies/</loc>
     <lastmod>2026-12-20</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://parameshnag3-blip.github.io/smartej-technologies/privacy.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://parameshnag3-blip.github.io/smartej-technologies/terms.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.5</priority>
   </url>
 </urlset>
