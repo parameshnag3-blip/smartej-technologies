@@ -2,7 +2,7 @@ name: Static site checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2-development]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,8 +22,20 @@ jobs:
           python-version: "3.x"
       - name: Validate HTML pages, local links, and sitemap
         run: python scripts/check_site.py
+      - name: Validate V2 pages and language support
+        run: python scripts/check_v2.py
+      - name: Check V2 JavaScript syntax
+        run: node --check v2/assets/i18n.js
       - name: Check JavaScript syntax
         run: |
           for file in assets/js/*.js; do
             node --check "$file"
           done
+
+      - name: Package isolated V2 preview (no deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartej-v2-preview
+          path: v2/
+          if-no-files-found: error
+          retention-days: 7
