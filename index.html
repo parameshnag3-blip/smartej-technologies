@@ -8,6 +8,15 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; form-action 'self'; upgrade-insecure-requests">
 <link rel="canonical" href="https://parameshnag3-blip.github.io/smartej-technologies/">
+<link rel="alternate" hreflang="en" href="https://parameshnag3-blip.github.io/smartej-technologies/">
+<link rel="alternate" hreflang="hi" href="https://parameshnag3-blip.github.io/smartej-technologies/hi/">
+<link rel="alternate" hreflang="or" href="https://parameshnag3-blip.github.io/smartej-technologies/or/">
+<link rel="alternate" hreflang="bn" href="https://parameshnag3-blip.github.io/smartej-technologies/bn/">
+<link rel="alternate" hreflang="ta" href="https://parameshnag3-blip.github.io/smartej-technologies/ta/">
+<link rel="alternate" hreflang="te" href="https://parameshnag3-blip.github.io/smartej-technologies/te/">
+<link rel="alternate" hreflang="mr" href="https://parameshnag3-blip.github.io/smartej-technologies/mr/">
+<link rel="alternate" hreflang="gu" href="https://parameshnag3-blip.github.io/smartej-technologies/gu/">
+<link rel="alternate" hreflang="x-default" href="https://parameshnag3-blip.github.io/smartej-technologies/">
 <meta name="robots" content="index,follow">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="SMARTEJ TECHNOLOGIES | Technology for a Smarter Future">
@@ -409,10 +418,9 @@ function applyLanguage(code){
  try{localStorage.setItem("smartej-language",code);}catch(error){}
  document.getElementById("language").value=code;
 }
-document.getElementById("language").addEventListener("change",e=>applyLanguage(e.target.value));
-let saved="en";
-try{saved=localStorage.getItem("smartej-language")||"en";}catch(error){}
-applyLanguage(saved);
+document.getElementById("language").addEventListener("change",e=>{const code=e.target.value;const target=code==="en"?"https://parameshnag3-blip.github.io/smartej-technologies/":"https://parameshnag3-blip.github.io/smartej-technologies/"+code+"/";window.location.href=target;});
+const routeCode=location.pathname.match(/\\/(hi|or|bn|ta|te|mr|gu)\\/?$/)?.[1]||"en";
+applyLanguage(routeCode);
 document.getElementById("year").textContent=new Date().getFullYear();
 const nav=document.getElementById("mainNav");
 const menuBtn=document.getElementById("menuBtn");
