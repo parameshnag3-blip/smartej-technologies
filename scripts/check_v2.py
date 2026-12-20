@@ -122,8 +122,17 @@ else:
         errors.append("V2 interaction script missing language change listener")
     if "classList.toggle('open'" not in source and 'classList.toggle("open"' not in source:
         errors.append("V2 interaction script missing mobile menu toggle")
+    # Collect keys separately for each locale across the base, homepage and
+    # subpage dictionaries. A raw occurrence count can hide a missing locale.
+    locale_keys = {locale: set() for locale in LOCALES}
+    locale_pattern = re.compile(r'(?:"(' + "|".join(LOCALES) + r')"|(' + "|".join(LOCALES) + r'))\s*:\s*\{([^{}]*)\}')
+    for match in locale_pattern.finditer(source):
+        locale = match.group(1) or match.group(2)
+        body = match.group(3)
+        locale_keys[locale].update(re.findall(r'(?:"([A-Za-z_$][\w$]*)"|([A-Za-z_$][\w$]*))\s*:', body))
+    locale_keys = {locale: {a or b for a, b in keys} for locale, keys in locale_keys.items()}
     for locale in LOCALES:
-        if locale + ":" not in source:
+        if not locale_keys[locale]:
             errors.append(f"Translation dictionary missing locale {locale}")
     for name in PAGES:
         page_path = ROOT / name
@@ -132,10 +141,9 @@ else:
         page_audit = Audit()
         page_audit.feed(page_path.read_text(encoding="utf-8"))
         for key in sorted(set(page_audit.translation_keys)):
-            key_pattern = r'(?<![A-Za-z0-9_$])(?:"' + re.escape(key) + r'"|' + re.escape(key) + r')\s*:'
-            count = len(re.findall(key_pattern, source))
-            if count < len(LOCALES):
-                errors.append(f"{name}: translation key {key} has {count}/{len(LOCALES)} locale definitions")
+            missing = [locale for locale in LOCALES if key not in locale_keys[locale]]
+            if missing:
+                errors.append(f"{name}: translation key {key} missing from locale(s): {', '.join(missing)}")
 
 for name in ("v2/services.html", "v2/products.html"):
     path = ROOT / name
