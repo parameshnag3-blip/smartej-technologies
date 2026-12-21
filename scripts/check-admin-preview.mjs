@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const html = readFileSync("v2/admin-preview.html", "utf8");
-const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual(duplicates, [], "HTML element IDs must be unique");
 
@@ -17,7 +17,7 @@ const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
 const missingAnchors = [...new Set(anchors.filter((target) => !idSet.has(target)))];
 assert.deepEqual(missingAnchors, [], "Every in-page link must have a target");
 
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map((m) => m[1]);
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
 assert.ok(scripts.length > 0, "Expected inline JavaScript");
 scripts.forEach((source, index) => {
   try {
@@ -37,10 +37,10 @@ const expectedForms = [
   "auditForm",
 ];
 for (const formId of expectedForms) {
-  assert.match(html, new RegExp('<form[^>]*\\bid="' + formId + '"'), "Missing form: " + formId);
+  assert.match(html, new RegExp('<form[^>]*\bid="' + formId + '"'), "Missing form: " + formId);
 }
 
-assert.equal(/\\.innerHTML\\s*=/.test(html), false, "Avoid direct innerHTML assignments");
+assert.equal(/\.innerHTML\s*=/.test(html), false, "Avoid direct innerHTML assignments");
 assert.match(html, /Prototype notice/i, "Prototype notice must remain visible");
 assert.match(html, /Do not enter passwords, personal information/i, "Sensitive-data warning must remain visible");
 
