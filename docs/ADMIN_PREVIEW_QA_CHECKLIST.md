@@ -39,3 +39,12 @@ A production admin release remains blocked until managed authentication, server/
 
 ## Test record
 Record the date, browser/device, viewport, checklist failures and screenshots of non-sensitive UI issues. Do not attach screenshots containing personal data or credentials.
+
+## Automated source checks (latest review)
+- [x] 64 HTML IDs inspected; no duplicate IDs found.
+- [x] 12 in-page navigation links inspected; no missing anchor targets found.
+- [x] All 8 inline JavaScript blocks passed a JavaScript syntax compilation check.
+- [x] Responsive CSS breakpoints for tablet/mobile widths and horizontal table overflow are present.
+- [x] Prototype warning is present in the page.
+
+**Not yet verified:** real browser interaction, visual layout on physical devices, keyboard/screen-reader usability, and runtime behavior of every form/export. These require browser/device testing and must not be inferred from source checks alone.
