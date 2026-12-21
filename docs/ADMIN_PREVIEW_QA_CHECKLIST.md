@@ -57,3 +57,13 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [ ] Keyboard-only navigation and focus order still require a real browser test.
 - [ ] Screen-reader announcements and contrast still require assistive-technology/visual testing.
 
+## JavaScript source review
+- [x] All 8 inline JavaScript blocks passed syntax compilation during source QA.
+- [x] Six demo forms have submit handlers; no inline HTML event-handler attributes were found.
+- [x] Demo records are rendered with DOM nodes and `textContent`; no `innerHTML` assignment was found in the scripts.
+- [x] Demo storage reads are guarded against malformed JSON/storage errors in the individual modules.
+- [x] Product, enquiry, support, content, team and audit demo data use browser-local storage only.
+- [x] CSV export builds aggregate counts and revokes its temporary object URL after download.
+- [ ] Runtime checks for create/edit/delete, corrupted storage, storage quota errors, and CSV download still require browser execution.
+- [ ] This source review does not establish security, real authentication, server persistence, or production readiness.
+
