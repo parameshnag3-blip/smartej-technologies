@@ -25,6 +25,7 @@
 <a href="#billing"><span class="ico">₹</span>Billing</a>
 <a href="#enquiries"><span class="ico">✉</span>Enquiries</a>
 <a href="#enquiry-management"><span class="ico">☷</span>Enquiry desk</a>
+<a href="#customers"><span class="ico">♧</span>Customers</a>
 <a href="#operations"><span class="ico">⚙</span>Operations</a>
 <a href="#support-management"><span class="ico">☏</span>Support desk</a>
 <a href="#content-management"><span class="ico">▤</span>Content</a>
@@ -95,6 +96,25 @@
 <p id="productFeedback" class="muted" role="status" aria-live="polite">Changes are saved only in this browser on this device.</p>
 <div class="tablewrap"><table><thead><tr><th>Product</th><th>Visibility</th><th>Release stage</th><th>Actions</th></tr></thead><tbody id="productRows"><tr><td>SMARTEJ BUSINESS Suite</td><td><span class="status ok">Public</span></td><td>Early build</td><td>Sample</td></tr><tr><td>SMARTEJ AI Tools</td><td><span class="status draft">Draft</span></td><td>Prototype</td><td>Sample</td></tr><tr><td>SMARTEJ DIGITAL Services</td><td><span class="status draft">Draft</span></td><td>Planned</td><td>Sample</td></tr></tbody></table></div>
 <p class="muted">Demo only: no server, login, shared database or website publishing. Do not enter confidential or customer information.</p></div>
+</section>
+<section class="section" style="margin-top:18px" aria-label="Customer management preview">
+<div class="panel" id="customers"><div class="panelhead"><h2>Customer Management</h2><span class="muted">Browser-only demo · fictional aliases</span></div>
+<div class="notice" style="margin:0 0 14px"><strong>Privacy-safe preview</strong>Use sample aliases only. Do not enter real names, phone numbers, email addresses, addresses, identity details or payment information.</div>
+<form id="customerForm" class="product-form" autocomplete="off">
+<label>Customer / organisation alias<input id="customerAlias" maxlength="48" required placeholder="e.g. Demo customer A"></label>
+<label>Relationship stage<select id="customerStage"><option>Lead</option><option>Active</option><option>On hold</option><option>Former</option></select></label>
+<label>Service category<select id="customerService"><option>AI solutions</option><option>Business software</option><option>Digital services</option><option>Research</option><option>Other</option></select></label>
+<div class="form-actions"><button class="primary-btn" type="submit">Add demo customer</button><button class="secondary-btn" id="exportCustomers" type="button">Export CSV</button></div>
+</form>
+<p id="customerFeedback" class="muted" role="status" aria-live="polite">Fictional aliases only. Data is stored in this browser on this device, not in a shared customer database.</p>
+<div class="tablewrap"><table><thead><tr><th>Reference</th><th>Alias</th><th>Service</th><th>Relationship</th><th>Actions</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+<p class="muted">No CRM connection, login, customer contact details, consent tracking, billing history, backend access or live customer records.</p></div>
+<div class="panel"><div class="panelhead"><h2>Customer lifecycle</h2><span class="muted">Illustrative process</span></div>
+<div class="activity"><span class="dot" style="background:#4361ee"></span><div><strong>Lead</strong><small>Enquiry received; qualification not yet completed.</small></div></div>
+<div class="activity"><span class="dot"></span><div><strong>Active</strong><small>Service relationship is active after approved onboarding.</small></div></div>
+<div class="activity"><span class="dot" style="background:#c17a12"></span><div><strong>On hold</strong><small>Service paused pending an authorised review.</small></div></div>
+<div class="activity"><span class="dot" style="background:#8795ac"></span><div><strong>Former</strong><small>Relationship ended; retention rules must be defined before production.</small></div></div>
+</div>
 </section>
 <section class="section" style="margin-top:18px">
 <div class="panel" id="team"><div class="panelhead"><h2>Team &amp; roles</h2><span class="muted">Browser-only team roster demo</span></div>
@@ -567,4 +587,51 @@
  render();
 })();
 </script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id),form=$('customerForm');if(!form)return;
+ const alias=$('customerAlias'),stage=$('customerStage'),service=$('customerService'),rows=$('customerRows'),feedback=$('customerFeedback');
+ const key='smartej_admin_customer_demo_v1',stages=['Lead','Active','On hold','Former'],services=['AI solutions','Business software','Digital services','Research','Other'];
+ const seed=[
+  {id:'CUS-001',alias:'Demo customer A',stage:'Lead',service:'Digital services'},
+  {id:'CUS-002',alias:'Demo organisation B',stage:'Active',service:'Business software'},
+  {id:'CUS-003',alias:'Demo customer C',stage:'On hold',service:'AI solutions'}
+ ];
+ let customers=seed.map(x=>({...x}));
+ try{const raw=localStorage.getItem(key);if(raw!==null){const parsed=JSON.parse(raw);if(!Array.isArray(parsed)||parsed.length>500||!parsed.every(x=>x&&typeof x.id==='string'&&x.id.length<=80&&typeof x.alias==='string'&&x.alias.length<=48&&stages.includes(x.stage)&&services.includes(x.service)))throw new Error('Invalid customer demo data');customers=parsed;}}
+ catch(e){feedback.textContent='Saved customer demo data could not be read; fictional sample aliases are shown.';}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(customers));feedback.textContent='Customer demo saved in this browser only. No real customer record was created.';return true;}catch(e){feedback.textContent='Browser storage unavailable; changes were not saved.';return false;}}
+ function render(){
+  rows.replaceChildren();
+  if(!customers.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No demo customers. Add a fictional alias above.';tr.append(td);rows.append(tr);return;}
+  customers.forEach(c=>{
+   const tr=document.createElement('tr');
+   [c.id,c.alias,c.service].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
+   const state=document.createElement('td'),badge=document.createElement('span');badge.className='status '+(c.stage==='Active'?'ok':c.stage==='On hold'?'pending':'draft');badge.textContent=c.stage;state.append(badge);tr.append(state);
+   const actions=document.createElement('td'),wrap=document.createElement('div');wrap.className='row-actions';
+   const select=document.createElement('select');select.setAttribute('aria-label','Change relationship stage for '+c.id);
+   stages.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;o.selected=v===c.stage;select.append(o);});
+   select.addEventListener('change',()=>{const old=c.stage;c.stage=select.value;if(!persist())c.stage=old;render();});
+   const del=document.createElement('button');del.type='button';del.className='row-btn danger';del.textContent='Remove';del.addEventListener('click',()=>{if(!confirm('Remove this fictional customer alias from this browser demo?'))return;const old=customers;customers=customers.filter(x=>x.id!==c.id);if(!persist())customers=old;render();});
+   wrap.append(select,del);actions.append(wrap);tr.append(actions);rows.append(tr);
+  });
+ }
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const value=alias.value.trim();if(!value){alias.focus();return;}
+  if(customers.length>=500){feedback.textContent='Demo limit reached: at most 500 aliases.';return;}
+  if(customers.some(x=>x.alias.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='That demo alias already exists.';alias.focus();return;}
+  const record={id:'CUS-'+Date.now().toString(36),alias:value,stage:stage.value,service:service.value};customers.unshift(record);
+  if(persist()){form.reset();render();alias.focus();}else customers.shift();
+ });
+ $('exportCustomers').addEventListener('click',()=>{
+  const data=[['Reference','Fictional alias','Service category','Relationship stage'],...customers.map(x=>[x.id,x.alias,x.service,x.stage])];
+  const csv='\ufeff'+data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='smartej-demo-customer-register.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  feedback.textContent='Fictional customer alias CSV prepared from this browser only.';
+ });
+ render();
+})();
+</script>
+
 </body></html>
