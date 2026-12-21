@@ -98,3 +98,14 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Expanded the CSS `:focus-visible` indicator from selected form controls to all focusable elements, including navigation links and dashboard search controls.
 - [x] Retained a clearly visible 3px outline with offset for keyboard focus.
 - [ ] Actual Tab/Shift+Tab focus order, focus visibility against every component state, and keyboard operation still require browser testing.
+
+
+## Search, navigation and mobile layout source review (latest pass)
+- [x] All 12 sidebar links point to existing in-page targets.
+- [x] Search input has an accessible name; clear-search control has an accessible label and resets the query.
+- [x] Ctrl/Cmd+K focuses search; Escape clears and blurs it when search is focused.
+- [x] Search filters visible dashboard cards/panels and navigation links using textContent; no HTML injection is used.
+- [x] Mobile navigation is horizontally scrollable and keeps link labels on one line.
+- [x] Data tables use a horizontal-scroll wrapper to preserve narrow-screen readability.
+- [x] Updated the mobile header to wrap its title and search row and let the search field use available width on screens at or below 700px.
+- [ ] Actual mobile viewport rendering, touch scrolling, browser back/forward navigation state and keyboard interaction still require runtime testing.
