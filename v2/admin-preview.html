@@ -101,7 +101,17 @@
 <p id="teamFeedback" class="muted" role="status" aria-live="polite">Use fictional labels only. Do not enter real names, emails or personal information.</p>
 <div class="tablewrap"><table><thead><tr><th>Demo member</th><th>Proposed role</th><th>Scope description</th><th>Actions</th></tr></thead><tbody id="teamRows"></tbody></table></div>
 <p class="muted">Browser storage only. Role labels do not grant permissions; no real users, invitations, authentication or server-side access control exist.</p></div>
-<div class="panel" id="audit"><div class="panelhead"><h2>Audit &amp; security events</h2><span class="muted">Example event schema</span></div><div class="activity"><span class="dot" style="background:#4361ee"></span><div><strong>Admin sign-in event</strong><small>Actor · timestamp · outcome · session reference</small></div></div><div class="activity"><span class="dot" style="background:#c17a12"></span><div><strong>Role permission changed</strong><small>Actor · target user · old/new role · approval</small></div></div><div class="activity"><span class="dot"></span><div><strong>Product published</strong><small>Actor · product ID · revision · timestamp</small></div></div><div class="activity"><span class="dot" style="background:#c44848"></span><div><strong>Data export requested</strong><small>Actor · export scope · authorization result</small></div></div><p class="muted">These are examples, not recorded events. A real audit log must be append-only and server-generated.</p></div>
+<div class="panel" id="audit"><div class="panelhead"><h2>Audit &amp; security events</h2><span class="muted">Browser-only event log demo</span></div>
+<form id="auditForm" class="product-form" autocomplete="off">
+<label>Demo actor<input id="auditActor" maxlength="40" required placeholder="e.g. Admin demo"></label>
+<label>Event type<select id="auditType"><option>Sign-in attempt</option><option>Role change</option><option>Product update</option><option>Content review</option><option>Support status update</option><option>Other action</option></select></label>
+<label>Outcome<select id="auditOutcome"><option>Success</option><option>Denied</option><option>Needs review</option></select></label>
+<label>Short description<input id="auditDetail" maxlength="100" required placeholder="Fictional event summary"></label>
+<div class="form-actions"><button class="primary-btn" type="submit">Record demo event</button></div>
+</form>
+<p id="auditFeedback" class="muted" role="status" aria-live="polite">Use fictional labels and summaries only. Do not enter personal or confidential data.</p>
+<div class="tablewrap"><table><thead><tr><th>Time on this device</th><th>Actor</th><th>Event</th><th>Outcome</th><th>Description</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+<p class="muted">Demo records are stored in local browser storage and can be changed or cleared by the browser/user. This is not a tamper-proof audit trail. A real audit log must be server-generated, access-controlled and append-only.</p></div>
 </section>
 <section class="panel" id="operations" style="margin-top:18px"><div class="panelhead"><h2>Operations checklist</h2><span class="muted">Before live admin launch</span></div><div class="tablewrap"><table><thead><tr><th>Control</th><th>Required implementation</th><th>Status</th></tr></thead><tbody><tr><td>Authentication</td><td>Secure sign-in, MFA and session expiry</td><td><span class="status pending">Not built</span></td></tr><tr><td>Access control</td><td>Server-side admin roles and least privilege</td><td><span class="status pending">Not built</span></td></tr><tr><td>Data layer</td><td>Protected database and validated APIs</td><td><span class="status pending">Not built</span></td></tr><tr><td>Audit trail</td><td>Record admin actions and timestamps</td><td><span class="status pending">Not built</span></td></tr><tr><td>Recovery</td><td>Encrypted backups and restore testing</td><td><span class="status pending">Not built</span></td></tr></tbody></table></div></section>
 <section class="panel" id="shortcuts" style="margin-top:18px"><div class="panelhead"><h2>Quick links</h2><span class="muted">Open existing public tools</span></div><div class="quick"><a href="products.html"><span>▦</span>Business Suite</a><a href="../index.html"><span>⌂</span>Company website</a><a href="../COMPANY_BLUEPRINT.md"><span>▤</span>Company blueprint</a><a href="services.html"><span>◇</span>Services</a></div></section>
@@ -351,6 +361,47 @@
   if(people.some(p=>p.label.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='That demo member label already exists.';member.focus();return;}
   people.push({id:'TEAM-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),label:value,role:role.value});
   persist();form.reset();render();member.focus();
+ });
+ render();
+})();
+</script>
+<script>
+(function(){
+ const form=document.getElementById('auditForm');if(!form)return;
+ const actor=document.getElementById('auditActor'),type=document.getElementById('auditType');
+ const outcome=document.getElementById('auditOutcome'),detail=document.getElementById('auditDetail');
+ const rows=document.getElementById('auditRows'),feedback=document.getElementById('auditFeedback');
+ const key='smartej_admin_audit_demo_v1';
+ const types=['Sign-in attempt','Role change','Product update','Content review','Support status update','Other action'];
+ const outcomes=['Success','Denied','Needs review'];
+ const seed=[
+  {id:'AUD-001',time:'Sample event',actor:'Admin demo',type:'Sign-in attempt',outcome:'Success',detail:'Illustrative sign-in event'},
+  {id:'AUD-002',time:'Sample event',actor:'Founder demo',type:'Role change',outcome:'Needs review',detail:'Illustrative role review'}
+ ];
+ let events=seed.map(x=>({...x}));
+ try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(x=>x&&typeof x.id==='string'&&typeof x.time==='string'&&typeof x.actor==='string'&&types.includes(x.type)&&outcomes.includes(x.outcome)&&typeof x.detail==='string'))events=parsed;}}
+ catch(e){feedback.textContent='Saved demo events could not be read; sample events are shown.';}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(events));feedback.textContent='Demo event saved in this browser only. It is not a secure or tamper-proof audit record.';}catch(e){feedback.textContent='Browser storage unavailable; event may not persist after refresh.';}}
+ function render(){
+  rows.replaceChildren();
+  if(!events.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No demo events recorded.';tr.append(td);rows.append(tr);return;}
+  events.forEach(event=>{
+   const tr=document.createElement('tr');
+   [event.time,event.actor,event.type,event.outcome,event.detail].forEach((value,index)=>{
+    const td=document.createElement('td');
+    if(index===3){const badge=document.createElement('span');badge.className='status '+(event.outcome==='Success'?'ok':event.outcome==='Denied'?'pending':'draft');badge.textContent=value;td.append(badge);}
+    else td.textContent=value;
+    tr.append(td);
+   });
+   rows.append(tr);
+  });
+ }
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const a=actor.value.trim(),d=detail.value.trim();
+  if(!a||!d){(!a?actor:detail).focus();return;}
+  events.unshift({id:'AUD-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),time:new Date().toLocaleString(),actor:a,type:type.value,outcome:outcome.value,detail:d});
+  persist();form.reset();render();actor.focus();
  });
  render();
 })();
