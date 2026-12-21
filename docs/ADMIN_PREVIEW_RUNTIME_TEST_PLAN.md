@@ -54,6 +54,7 @@
 - [ ] Add a fictional content item.
 - [ ] Edit title, language, stage, and revision fields where available.
 - [ ] Confirm the revision value and stage display update correctly.
+- [ ] Verify the demo transition sequence Draft → Review → Approved → Published → Draft, including edit-and-save at each stage.
 - [ ] Refresh and confirm local demo persistence.
 - [ ] Confirm no public website content is actually published.
 
