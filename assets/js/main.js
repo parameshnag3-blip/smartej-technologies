@@ -231,7 +231,24 @@ document.getElementById("contactForm").addEventListener("submit",async e=>{
     alert("Your message could not be copied. It is still in the form; please try again.");
    }
   }else{
-   alert(body);
+   // Older browsers and non-secure contexts may not expose the Clipboard API.
+   const fallback=document.createElement("textarea");
+   fallback.value=body;
+   fallback.setAttribute("readonly","");
+   fallback.style.position="fixed";
+   fallback.style.opacity="0";
+   document.body.appendChild(fallback);
+   fallback.select();
+   fallback.setSelectionRange(0,fallback.value.length);
+   let copied=false;
+   try{copied=document.execCommand("copy");}catch(error){}
+   fallback.remove();
+   if(copied){
+    alert("Enquiry copied. Paste it into your email or messaging app.");
+    form.reset();
+   }else{
+    alert("Copy is unavailable in this browser. Your enquiry is shown below; copy it manually.\\n\\n"+body);
+   }
   }
  };
  if(navigator.share){
