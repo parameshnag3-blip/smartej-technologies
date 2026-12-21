@@ -126,6 +126,17 @@ The current admin preview is a browser-only demonstration using fictional sample
 - Aligned schema review, workflow API design and security test specification with the revised draft.
 - Static checks on the admin preview: all 9 inline JavaScript blocks compile; no duplicate element IDs; all in-page navigation anchors resolve. No GitHub Actions run or combined status was returned for the inspected commit, and no SQL runtime tests were run.
 
+
+## Additional preview work (2026-12-21)
+
+- Added a Customer Management browser-only module to `v2/admin-preview.html`: fictional aliases, service category, relationship stage, stage updates, remove action and CSV export.
+- Added a privacy notice explicitly prohibiting real customer names, contact details, addresses, identity details and payment information.
+- Customer demo data is stored only in this browser's localStorage under a separate demo key; no CRM, backend, login, shared database or real customer records are connected.
+- Re-ran source-level checks after the update: all 10 inline JavaScript blocks compile with the JavaScript parser; no duplicate HTML IDs; every in-page navigation anchor resolves. These are static checks only, not browser interaction, accessibility, responsive-device or production tests.
+- Latest customer-preview source commit: `e7b8a861bc9e52f11d5f62bfbc6dd98241dcfa10`.
+
+**Next safe task:** continue the remaining preview-only module review and responsive/accessibility improvements, then prepare a concise manual test checklist. Backend provisioning, real data, merge and deployment remain gated.
+
 ## Current next action
 
-Design a separate team-scoped redacted reporting projection (Auditor/Analyst remain denied until then), complete a second source-level SQL/RLS review, and prepare the trusted workflow RPC implementation. Then run SQL and negative authorization tests only in a separately approved disposable project. Do not create a Supabase project, execute SQL, merge or deploy without separate explicit approval.
+Continue preview-only quality improvements and prepare manual browser/device test steps. Once the Founder tests the preview and reports issues, fix them on the draft branch. Keep backend provisioning, SQL execution, real customer data, merge and deployment separately gated by explicit approval.
