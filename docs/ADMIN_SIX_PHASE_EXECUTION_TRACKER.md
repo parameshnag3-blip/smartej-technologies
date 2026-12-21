@@ -68,11 +68,12 @@ After the secure foundation:
 
 Implement incrementally after the enquiry vertical slice:
 1. Product catalogue.
-2. Support tickets and assignment.
-3. Content drafts, review and publishing.
-4. Team and role administration.
-5. Audit views.
-6. Aggregate reports and controlled exports.
+2. Product Billing & Invoices browser-only preview: fictional invoice register, payment-stage demo, local summary totals and CSV export; not connected to Business Suite, payments or a backend.
+3. Support tickets and assignment.
+4. Content drafts, review and publishing.
+5. Team and role administration.
+6. Audit views.
+7. Aggregate reports and controlled exports.
 
 Every module must use the same trusted identity, authorization, validation, audit and privacy controls.
 
