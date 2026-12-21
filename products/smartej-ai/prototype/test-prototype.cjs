@@ -20,7 +20,7 @@ assert.ok(labelsDefinition.length > 0, "Locale dictionary exists");
 assert.ok(!/:\s*\(?labels\[language\.value\]/.test(labelsDefinition), "Locale labels must not reference labels during their own initialization");
 console.log("PASS: locale labels initialize without self-references");
 
-const ids = ["sideNav","bottomNav","language","demoNotice","home","chats","writing","translation","documents","prompts","workspace","chatbox","chatForm","chatInput","clearChat","writingInput","writingRun","translationInput","translateRun","promptList","clearAll"];
+const ids = ["sideNav","bottomNav","language","demoNotice","home","chats","writing","translation","documents","prompts","workspace","chatbox","chatForm","chatInput","clearChat","writingInput","writingRun","writingCount","writingClear","writingCopy","translationInput","translateRun","translationCount","translationClear","translationCopy","promptList","clearAll"];
 for (const id of ids) assert.ok(html.includes('id="' + id + '"'), "Missing element #" + id);
 console.log("PASS: required sections and controls exist");
 
@@ -33,6 +33,9 @@ assert.equal((html.match(/id="newChat"/g)||[]).length,1,"New chat control ID mus
 console.log("PASS: local conversation history, new chat, rename and delete controls exist");
 for (const safeguard of ['id="historyStatus"', 'role="status"', 'maxlength="4000"', 'Could not save: browser storage may be full or unavailable']) assert.ok(html.includes(safeguard), "Missing chat history safeguard: " + safeguard);
 console.log("PASS: local storage status and message length safeguards exist");
+for (const feature of ['maxlength="8000"','maxlength="2000"','id="writingCount"','id="translationCount"','id="writingClear"','id="translationClear"','id="writingCopy"','id="translationCopy"',"updateCounter","copyTextFrom"]) assert.ok(html.includes(feature), "Missing writing/translation usability feature: " + feature);
+console.log("PASS: writing and translation character counters, clear and copy controls exist");
+
 
 
 function localeBlock(locale) {
