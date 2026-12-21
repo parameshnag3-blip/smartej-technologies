@@ -58,6 +58,7 @@ require("@media(max-width:700px)" in html, "mobile layout breakpoint is missing"
 require("script-src 'self'" in html, "CSP must restrict executable scripts to the same origin")
 require("unsafe-inline" not in html.split("script-src", 1)[-1].split(";", 1)[0], "CSP must not allow inline scripts")
 require("navigator.share" in js and "navigator.clipboard.writeText" in js, "contact form share/copy fallback is missing")
+require("document.execCommand(\\"copy\\")" in js, "legacy clipboard fallback is missing")
 require("localStorage.setItem(\"smartej-language\"" in js, "language preference persistence is missing")
 require('window.location.href=target' in js, "language selector navigation is missing")
 require("form.reset()" in js, "contact form should clear after a successful share/copy")
