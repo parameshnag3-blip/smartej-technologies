@@ -43,7 +43,7 @@ Primary record: `docs/PHASE2_TECHNOLOGY_COST_RESEARCH.md` and `docs/SECURE_BACKE
 
 ## Phase 3 — Secure backend foundation
 
-**Status: Not started; blocked on Phase 2 decision and explicit approval.**
+**Status: Not started; blocked on explicit external project/provisioning approval.**
 
 Only after approval:
 - Create development/test environments.
@@ -64,7 +64,7 @@ After the secure foundation:
 
 ## Phase 5 — Other Admin Modules
 
-**Status: Static previews only; production integration not started.**
+**Status: Consolidated browser-only previews prepared; production integration not started.**
 
 Implement incrementally after the enquiry vertical slice:
 1. Product catalogue.
@@ -118,6 +118,14 @@ The current admin preview is a browser-only demonstration using fictional sample
 
 **Important remaining gaps:** Auditor data redaction is not implemented; trusted write APIs/RPCs are not implemented; public intake and rate limiting are not implemented; audit storage is not tamper-proof; MFA, backup/restore and all runtime security tests remain pending. These documents are design artifacts, not evidence of a working or secure backend.
 
+## Work completed in this session (2026-12-21)
+
+- Added a Product Billing & Invoices panel to `v2/admin-preview.html`: fictional invoice records, stage changes, summary totals, CSV export and reset-to-sample action. It uses a separate browser-local demo store and is not connected to Business Suite invoices, payment processing or a backend.
+- Updated PR #62 to describe the billing preview and preserve Draft status.
+- Revised `supabase/poc_schema_design.sql`: Auditor removed from raw enquiry/note access; direct audit-event access limited to active Founder; Auditor/Analyst remain denied direct table access; active profile checks added to profile/membership reads; helper EXECUTE grants explicitly restricted to authenticated users; enquiry team_id made mandatory; updated_at trigger added; `closed`/`reopened` removed from stored status enum.
+- Aligned schema review, workflow API design and security test specification with the revised draft.
+- Static checks on the admin preview: all 9 inline JavaScript blocks compile; no duplicate element IDs; all in-page navigation anchors resolve. No GitHub Actions run or combined status was returned for the inspected commit, and no SQL runtime tests were run.
+
 ## Current next action
 
-Remediate the static schema design first: separate Auditor redacted reporting from raw enquiry/note access, narrow audit-event access, review privileged function grants, align disabled-account policies and reconcile the workflow status model. Then conduct another source review. Do not create a Supabase project, execute SQL, merge or deploy without separate explicit approval.
+Design a separate team-scoped redacted reporting projection (Auditor/Analyst remain denied until then), complete a second source-level SQL/RLS review, and prepare the trusted workflow RPC implementation. Then run SQL and negative authorization tests only in a separately approved disposable project. Do not create a Supabase project, execute SQL, merge or deploy without separate explicit approval.
