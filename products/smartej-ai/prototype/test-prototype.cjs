@@ -26,10 +26,10 @@ function localeBlock(locale) {
   let endAt = script.length;
   for (const other of ["en","hi","or"]) {
     if (other === locale) continue;
-    const candidate = script.indexOf(",\\n" + other + ":{", startAt);
+    const candidate = script.indexOf("," + other + ":{", startAt);
     if (candidate >= 0 && candidate < endAt) endAt = candidate;
   }
-  const objectEnd = script.indexOf("\\n};", startAt);
+  const objectEnd = script.indexOf("};", startAt);
   if (objectEnd >= 0 && objectEnd < endAt) endAt = objectEnd;
   return script.slice(startAt, endAt);
 }
