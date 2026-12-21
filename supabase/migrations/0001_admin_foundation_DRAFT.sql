@@ -60,6 +60,29 @@ create table if not exists public.products (
   updated_at timestamptz not null default now()
 );
 
+-- Keep product attribution and timestamps server-derived, not client-supplied.
+create or replace function public.set_product_audit_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := auth.uid();
+    new.created_at := now();
+  end if;
+  new.updated_by := auth.uid();
+  new.updated_at := now();
+  return new;
+end;
+$;
+
+revoke all on function public.set_product_audit_columns() from public, anon, authenticated;
+
+create trigger products_set_audit_columns
+before insert or update on public.products
+for each row execute function public.set_product_audit_columns();
+
 create table if not exists public.audit_events (
   id bigint generated always as identity primary key,
   actor_id uuid references auth.users(id) on delete set null,
@@ -67,6 +90,7 @@ create table if not exists public.audit_events (
   target_type text not null check (char_length(target_type) between 1 and 80),
   target_id text,
   safe_metadata jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(safe_metadata) = 'object')
     check (pg_column_size(safe_metadata) <= 8192),
   created_at timestamptz not null default now()
 );
