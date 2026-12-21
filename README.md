@@ -64,3 +64,13 @@ The repository includes a sitemap and robots file. These help search engines dis
 
 - `V3_INTEGRATION_PLAN.md` records the V1 + V2 integration scope, safeguards, phases and release checks.
 - V3 work will preserve existing URLs and localized pages; no V1/V2 content is removed as part of planning.
+
+## Secure backend planning
+
+The following documents define the proposed future admin backend. They are planning specifications only; no live backend, login or production database is currently deployed.
+
+- `docs/SECURE_BACKEND_PROVIDER_EVALUATION.md` — Supabase/Firebase comparison, provisional provider recommendation and India data-location considerations.
+- `docs/ADMIN_DATA_SCHEMA_AND_AUTHORIZATION.md` — proposed admin data entities, role permissions, RLS policy intent and security test cases.
+- `docs/SUPABASE_DEVELOPMENT_POC_RUNBOOK.md` — guarded development-only setup checklist, secret handling, synthetic-data scope and stop conditions.
+
+Do not add real customer data or credentials to this repository. The development proof-of-concept requires explicit project approval and security checks before setup.
