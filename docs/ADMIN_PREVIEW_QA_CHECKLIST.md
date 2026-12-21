@@ -185,3 +185,11 @@ This dependency-free script checks unique IDs, in-page anchor targets, inline Ja
 - [x] Stored text fields and identifiers are length-bounded during load validation; content revision values are bounded to a positive integer range.
 - [x] These checks limit accidental or tampered browser-local demo payloads before rendering; they are not a security boundary and do not protect against a user who controls their browser.
 - [ ] Runtime tests for oversized arrays, oversized fields, invalid record shapes and fallback-to-seed behavior remain pending. No browser/device runtime test was executed in this source pass.
+
+## Submission caps and report input handling — latest source pass
+- [x] Product, enquiry, support and team creation handlers stop new records when the browser-local list reaches 500 entries; editing existing products remains available at the cap.
+- [x] Reports reader ignores non-array values and arrays larger than 500 entries rather than reporting an oversized raw count.
+- [x] Existing load-time field/enum validation remains in place for each module; audit preview retains its separate 200-event cap.
+- [ ] Verify the 500-record boundary and one-over-limit rejection in a real browser for all four create forms.
+- [ ] Verify report counts with missing, malformed and oversized localStorage values in a real browser.
+- [ ] These client-side limits are usability/resource safeguards only. Browser storage remains user-controlled and is not a security boundary, database, or backup.
