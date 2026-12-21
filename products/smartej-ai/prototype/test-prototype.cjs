@@ -15,7 +15,7 @@ assert.ok(start >= 0 && end > start, "Inline application script exists");
 const script = html.slice(start + 8, end);
 new vm.Script(script, { filename: "prototype-inline-script.js" });
 console.log("PASS: inline JavaScript parses");
-assert.ok(!/:\\s*\\(?labels\\[language\\.value\\]/.test(script), "Locale labels must not reference labels during their own initialization");
+assert.ok(!/:\s*\(?labels\[language\.value\]/.test(script), "Locale labels must not reference labels during their own initialization");
 console.log("PASS: locale labels initialize without self-references");
 
 const ids = ["sideNav","bottomNav","language","demoNotice","home","chats","writing","translation","documents","prompts","workspace","chatbox","chatForm","chatInput","clearChat","writingInput","writingRun","translationInput","translateRun","promptList","clearAll"];
