@@ -14,11 +14,11 @@ https://parameshnag3-blip.github.io/smartej-technologies/
 - `terms.html` — website terms
 - `404.html` — not-found page
 
-## Business AI prototype
+## Business Suite
 
-- `SMARTEJ_BUSINESS_AI_v1-1.html` is a standalone, browser-based Business Suite prototype covering customer, order, sales, inventory, invoice, reports, workflow and a Profit Planner. The Profit Planner estimates contribution margin, break-even units, monthly profit and units required for a target profit.
-- [Open the Business AI prototype](https://parameshnag3-blip.github.io/smartej-technologies/SMARTEJ_BUSINESS_AI_v1-1.html). The English and seven translated homepages link directly to this prototype from the SMARTEJ BUSINESS product card.
-- Business records are stored in the current browser only; planner scenarios are not saved. It has no secure login, cloud database, production AI model, payment gateway, GST filing integration or automatic messaging. Most workspace content remains English. Use sample or non-sensitive test data only; do not rely on it for real accounting, tax, investment or business decisions. Planner outputs are estimates and exclude taxes, GST, financing costs, owner salary and demand variability.
+- `v2/products.html` is the browser-based Business Suite with a dashboard, GST calculator, invoice and billing, stock manager, income and expenses, reports, and Profit Planner. The Profit Planner estimates contribution margin, break-even units, monthly profit and units required for a target profit.
+- [Open the Business Suite](https://parameshnag3-blip.github.io/smartej-technologies/v2/products.html). The English and seven translated homepages link directly to this page from the SMARTEJ BUSINESS product card.
+- Business records are stored in the current browser only; planner scenarios are not saved. It has no secure login, cloud database, production AI model, payment gateway, GST filing integration or automatic messaging. Language translations are limited. Use sample or non-sensitive test data only; do not rely on it for real accounting, tax, investment or business decisions. Planner outputs are estimates and exclude taxes, GST, financing costs, owner salary and demand variability. The separate `SMARTEJ_BUSINESS_AI_v1-1.html` file remains an experimental front-end demonstration.
 
 ## Assets and maintenance
 
