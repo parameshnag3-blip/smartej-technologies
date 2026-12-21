@@ -25,7 +25,7 @@
 <a href="#support-management"><span class="ico">☏</span>Support desk</a>
 <a href="#content-management"><span class="ico">▤</span>Content</a>
 <a href="#team"><span class="ico">♙</span>Team &amp; roles</a>
-<a href="#audit"><span class="ico">▤</span>Audit log</a>
+<a href="#audit"><span class="ico">▤</span>Audit log</a>\n<a href="#reports"><span class="ico">▥</span>Reports</a>
 <a href="#shortcuts"><span class="ico">↗</span>Quick links</a>
 </nav>
 <div class="sidefoot">SMARTEJ TECHNOLOGIES<br>Internal workspace concept<br>Version 0.1 · Preview</div>
@@ -112,6 +112,20 @@
 <p id="auditFeedback" class="muted" role="status" aria-live="polite">Use fictional labels and summaries only. Do not enter personal or confidential data.</p>
 <div class="tablewrap"><table><thead><tr><th>Time on this device</th><th>Actor</th><th>Event</th><th>Outcome</th><th>Description</th></tr></thead><tbody id="auditRows"></tbody></table></div>
 <p class="muted">Demo records are stored in local browser storage and can be changed or cleared by the browser/user. This is not a tamper-proof audit trail. A real audit log must be server-generated, access-controlled and append-only.</p></div>
+</section>
+<section class="panel" id="reports" style="margin-top:18px"><div class="panelhead"><h2>Reports &amp; Analytics</h2><span class="muted">Browser-only sample report</span></div>
+<div class="notice"><strong>Illustrative report only</strong>Numbers below are calculated from local demo records in this browser. They are not company performance, live analytics or financial data.</div>
+<div class="grid" id="reportMetrics" aria-live="polite">
+<div class="card metric"><div class="metrichead">Catalogue entries</div><div class="value" id="reportProducts">—</div><div class="sub">Demo catalogue</div></div>
+<div class="card metric"><div class="metrichead">Enquiries</div><div class="value" id="reportEnquiries">—</div><div class="sub">Demo enquiries</div></div>
+<div class="card metric"><div class="metrichead">Support tickets</div><div class="value" id="reportTickets">—</div><div class="sub">Demo support tickets</div></div>
+<div class="card metric"><div class="metrichead">Team entries</div><div class="value" id="reportTeam">—</div><div class="sub">Demo roster</div></div>
+</div>
+<div class="section">
+<div class="panel"><div class="panelhead"><h2>Enquiry status summary</h2><span class="muted">Local sample records</span></div><div class="tablewrap"><table><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody id="reportEnquiryRows"></tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h2>Support status summary</h2><span class="muted">Local sample records</span></div><div class="tablewrap"><table><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody id="reportSupportRows"></tbody></table></div></div>
+</div>
+<div class="panel" style="margin-top:18px"><div class="panelhead"><h2>Report actions</h2><span class="muted">Preview tools</span></div><p class="muted" id="reportUpdated">Summary based on current browser demo data.</p><div class="form-actions"><button class="primary-btn" id="refreshReports" type="button">Refresh report</button><button class="secondary-btn" id="exportReports" type="button">Download CSV summary</button></div><p class="muted" id="reportFeedback" role="status" aria-live="polite">CSV contains only demo counts and status totals, not individual records.</p></div>
 </section>
 <section class="panel" id="operations" style="margin-top:18px"><div class="panelhead"><h2>Operations checklist</h2><span class="muted">Before live admin launch</span></div><div class="tablewrap"><table><thead><tr><th>Control</th><th>Required implementation</th><th>Status</th></tr></thead><tbody><tr><td>Authentication</td><td>Secure sign-in, MFA and session expiry</td><td><span class="status pending">Not built</span></td></tr><tr><td>Access control</td><td>Server-side admin roles and least privilege</td><td><span class="status pending">Not built</span></td></tr><tr><td>Data layer</td><td>Protected database and validated APIs</td><td><span class="status pending">Not built</span></td></tr><tr><td>Audit trail</td><td>Record admin actions and timestamps</td><td><span class="status pending">Not built</span></td></tr><tr><td>Recovery</td><td>Encrypted backups and restore testing</td><td><span class="status pending">Not built</span></td></tr></tbody></table></div></section>
 <section class="panel" id="shortcuts" style="margin-top:18px"><div class="panelhead"><h2>Quick links</h2><span class="muted">Open existing public tools</span></div><div class="quick"><a href="products.html"><span>▦</span>Business Suite</a><a href="../index.html"><span>⌂</span>Company website</a><a href="../COMPANY_BLUEPRINT.md"><span>▤</span>Company blueprint</a><a href="services.html"><span>◇</span>Services</a></div></section>
@@ -404,6 +418,43 @@
   persist();form.reset();render();actor.focus();
  });
  render();
+})();
+</script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const configs=[
+  {key:'smartej_admin_product_demo_v1',count:'reportProducts',rows:null,statuses:null},
+  {key:'smartej_admin_enquiry_demo_v1',count:'reportEnquiries',rows:'reportEnquiryRows',statuses:['New','In review','Responded','Closed'],field:'stage'},
+  {key:'smartej_admin_support_demo_v1',count:'reportTickets',rows:'reportSupportRows',statuses:['New','In progress','Waiting','Resolved'],field:'status'},
+  {key:'smartej_admin_team_demo_v1',count:'reportTeam',rows:null,statuses:null}
+ ];
+ function read(key){try{const value=localStorage.getItem(key);if(!value)return [];const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[];}catch(e){return [];}}
+ function fillStatus(target,items,statuses,field){
+  const body=$(target);body.replaceChildren();
+  statuses.forEach(status=>{
+   const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');
+   a.textContent=status;b.textContent=String(items.filter(item=>item&&item[field]===status).length);
+   tr.append(a,b);body.append(tr);
+  });
+ }
+ function refresh(){
+  const data=configs.map(c=>read(c.key));
+  configs.forEach((c,i)=>{$(c.count).textContent=String(data[i].length);if(c.rows)fillStatus(c.rows,data[i],c.statuses,c.field);});
+  $('reportUpdated').textContent='Last refreshed on this device: '+new Date().toLocaleString();
+  $('reportFeedback').textContent='Counts refreshed from browser-local demo storage. No server data was requested.';
+ }
+ $('refreshReports').addEventListener('click',refresh);
+ $('exportReports').addEventListener('click',()=>{
+  const products=read(configs[0].key),enquiries=read(configs[1].key),tickets=read(configs[2].key),team=read(configs[3].key);
+  const rows=[['Metric','Count'],['Catalogue entries',products.length],['Enquiries',enquiries.length],['Support tickets',tickets.length],['Team entries',team.length]];
+  [['Enquiry status','stage',enquiries,['New','In review','Responded','Closed']],['Support status','status',tickets,['New','In progress','Waiting','Resolved']]].forEach(([label,field,items,statuses])=>statuses.forEach(s=>rows.push([label+' - '+s,items.filter(x=>x&&x[field]===s).length])));
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='smartej-demo-report.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('reportFeedback').textContent='Demo summary CSV download requested. It contains aggregate counts only.';
+ });
+ refresh();
 })();
 </script>
 </body></html>
