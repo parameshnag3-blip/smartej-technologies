@@ -138,6 +138,25 @@ except Exception as exc:
     errors.append(f"sitemap.xml: invalid XML ({exc})")
 
 
+# Check the browser-only Profit Planner and its core calculation safeguards.
+BUSINESS_SUITE = ROOT / "v2" / "products.html"
+if not BUSINESS_SUITE.is_file():
+    errors.append("Missing Business Suite page: v2/products.html")
+else:
+    suite_source = BUSINESS_SUITE.read_text(encoding="utf-8")
+    required_profit_planner = {
+        "navigation entry": 'data-page="profitplanner"',
+        "planner section": 'id="profitplanner"',
+        "unit contribution calculation": "const contribution=price-cost",
+        "break-even calculation": "Math.ceil(fixed/contribution)",
+        "target-profit units calculation": "Math.ceil((fixed+target)/contribution)",
+        "non-positive contribution guard": "contribution<=0",
+        "planning disclosure": "It does not account for GST, tax, loan interest",
+    }
+    for label, marker in required_profit_planner.items():
+        if marker not in suite_source:
+            errors.append(f"Business Suite: missing Profit Planner {label}")
+
 # Check the separately hosted Business AI front-end prototype and its limitations.
 APP = ROOT / 'SMARTEJ_BUSINESS_AI_v1-1.html'
 if not APP.is_file():
