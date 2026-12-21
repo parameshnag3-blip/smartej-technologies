@@ -92,3 +92,9 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Updated the shared muted text token to #5d6b80; calculated contrast is approximately 5.41:1 on white and 5.00:1 on the page background.
 - [x] The sampled navigation and status text/background pairs reviewed in source were at or above 4.5:1.
 - [ ] Full rendered-page contrast, hover/disabled states, gradients, icons and all component combinations still require visual/accessibility testing in a browser. These source calculations do not certify complete WCAG conformance.
+
+
+## Keyboard focus source review (latest pass)
+- [x] Expanded the CSS `:focus-visible` indicator from selected form controls to all focusable elements, including navigation links and dashboard search controls.
+- [x] Retained a clearly visible 3px outline with offset for keyboard focus.
+- [ ] Actual Tab/Shift+Tab focus order, focus visibility against every component state, and keyboard operation still require browser testing.
