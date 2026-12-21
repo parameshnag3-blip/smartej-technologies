@@ -26,7 +26,7 @@ Founder still needs to confirm policy-sensitive choices: first production scope,
 
 ## Phase 2 — Technology and cost research
 
-**Status: Desk research completed; provider decision pending.**
+**Status: Desk research completed; Founder approved a ₹0-only direction. Supabase Free is selected as the provisional proof-of-concept candidate; final provisioning approval remains pending.**
 
 Compared Supabase and Firebase using official provider documentation:
 - Data model and fit for relational admin workflows.
@@ -37,9 +37,9 @@ Compared Supabase and Firebase using official provider documentation:
 
 Primary record: `docs/PHASE2_TECHNOLOGY_COST_RESEARCH.md` and `docs/SECURE_BACKEND_PROVIDER_EVALUATION.md`.
 
-**Research result:** Supabase is the provisional front-runner for the relational admin data model; Firebase remains a credible alternative. Neither provider is approved or provisioned. No account, credentials, payment method or paid service has been created.
+**Research result and Founder direction (2026-12-21):** Founder approved continuing with free technology and no spending. Supabase Free is the provisional candidate because its relational database fits the admin workflow. This is approval of the ₹0-only direction, not permission to add a payment method, upgrade, or use paid services. No Supabase account, project, credentials or database has been created.
 
-**Exit gate:** Founder reviews the comparison and explicitly approves whether to run a development-only proof-of-concept. If the ₹0 path cannot meet the security and backup requirements, remain in prototype mode.
+**Exit gate:** Before any external cloud account/project is created, obtain explicit confirmation for that setup. First prepare a no-cost proof-of-concept plan and verify whether the Free tier's pause and backup limitations are acceptable. If security or recovery requirements cannot be met at ₹0, remain in prototype mode.
 
 ## Phase 3 — Secure backend foundation
 
@@ -109,4 +109,4 @@ The current admin preview is a browser-only demonstration using fictional sample
 
 ## Current next action
 
-Phase 2 desk research is complete. Wait for Founder approval before provisioning a development proof-of-concept. Continue only with free documentation or static UI work in the draft branch.
+Founder approved the ₹0-only technology direction. Prepare the Supabase Free proof-of-concept setup checklist and security/backup acceptance checks without creating an external account or provisioning a cloud project. Continue only with free documentation or static UI work in the draft branch.
