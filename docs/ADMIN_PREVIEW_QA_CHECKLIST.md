@@ -112,3 +112,14 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 
 - [x] Active sidebar navigation now sets `aria-current="location"` and follows URL hash changes, including browser back/forward navigation at source level.
 - [ ] Verify active-link announcement with a screen reader and test browser back/forward behavior in a real browser.
+
+
+## Form validation and local-data handling source review (latest pass)
+- [x] Six demo forms use required text inputs, trimming, and duplicate-name/summary checks where applicable.
+- [x] User-entered values are rendered through DOM text nodes/textContent rather than HTML string injection.
+- [x] Select values and stored records are checked against each module's allowed demo values when loading localStorage.
+- [x] Storage reads/writes are guarded; the UI explains that saved demo changes are local to this browser/device and may not persist if storage is unavailable.
+- [x] Added a 200-event cap to the browser-only audit preview list to limit unbounded local growth.
+- [x] Form fields have explicit maxlength limits; no real personal or customer data should be entered.
+- [ ] Browser runtime tests for empty input, duplicate input, invalid/tampered select values, malformed localStorage, quota errors, reload persistence and the 200-event cap are not yet executed.
+- [ ] This browser-only audit preview is not a secure, immutable or server-side audit trail.
