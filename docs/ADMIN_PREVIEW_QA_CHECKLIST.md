@@ -48,3 +48,12 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Prototype warning is present in the page.
 
 **Not yet verified:** real browser interaction, visual layout on physical devices, keyboard/screen-reader usability, and runtime behavior of every form/export. These require browser/device testing and must not be inferred from source checks alone.
+
+## Accessibility source review
+- [x] One primary `<main>` landmark, one `<nav>` landmark and a page `<header>` are present.
+- [x] Visible form labels are present for the form controls in the source.
+- [x] Search input has an explicit accessible name; the clear-search button has an `aria-label`.
+- [x] A `:focus-visible` style is present.
+- [ ] Keyboard-only navigation and focus order still require a real browser test.
+- [ ] Screen-reader announcements and contrast still require assistive-technology/visual testing.
+
