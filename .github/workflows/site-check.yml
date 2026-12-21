@@ -48,6 +48,9 @@ jobs:
             node --check "$file"
           done
 
+      - name: Run SMARTEJ AI prototype static smoke tests
+        run: node products/smartej-ai/prototype/test-prototype.cjs
+
       - name: Package isolated V2 preview (no deployment)
         uses: actions/upload-artifact@v4
         with:
