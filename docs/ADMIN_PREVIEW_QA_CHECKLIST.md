@@ -147,3 +147,9 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [ ] Requirements are conceptual only; no enquiry backend, database, authentication or API has been implemented.
 - [ ] Founder review and privacy/security/cost approval are required before production implementation.
 - [ ] Continue using fictional data only; ₹0 prototype/documentation work only and no paid service is approved.
+## Enquiry database and security test planning (documentation only)
+- [x] Added docs/ENQUIRY_DATABASE_DESIGN.md covering logical entities, relationships, constraints, indexes, privacy, concurrency, team isolation, migrations and backups.
+- [x] Added docs/ENQUIRY_SECURITY_TEST_SPEC.md covering authentication, negative authorization, validation, workflow integrity, privacy, abuse resistance, audit and release gates.
+- [ ] These are conceptual plans only; no database/backend/security controls are implemented and no security tests have been executed.
+- [ ] Founder approval, privacy/security review, vendor/data-location decision and explicit cost approval remain release blockers.
+- [ ] Continue with synthetic data and ₹0 planning/prototype work only.
