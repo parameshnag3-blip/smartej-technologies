@@ -152,6 +152,9 @@ else:
         "target-profit units calculation": "Math.ceil((fixed+target)/contribution)",
         "non-positive contribution guard": "contribution<=0",
         "planning disclosure": "It does not account for GST, tax, loan interest",
+        "spreadsheet formula injection guard": "function csvCell(value)",
+        "CSV formula prefix detection": "[=+\\-@]",
+        "UTF-8 CSV BOM": "let csv='\\ufeff'",
     }
     for label, marker in required_profit_planner.items():
         if marker not in suite_source:
