@@ -24,6 +24,12 @@ const ids = ["sideNav","bottomNav","language","demoNotice","home","chats","writi
 for (const id of ids) assert.ok(html.includes('id="' + id + '"'), "Missing element #" + id);
 console.log("PASS: required sections and controls exist");
 
+for (const rule of [":focus-visible", "prefers-reduced-motion", "env(safe-area-inset-bottom)", "min-height:44px", "@media(max-width:700px)", "overflow-y:auto"]) {
+  assert.ok(html.includes(rule), "Missing responsive/accessibility rule: " + rule);
+}
+console.log("PASS: mobile touch targets, safe-area spacing, focus and reduced-motion styles exist");
+
+
 function localeBlock(locale) {
   const startAt = script.indexOf(locale + ":{");
   assert.ok(startAt >= 0, "Missing locale " + locale);
