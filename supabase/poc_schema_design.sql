@@ -8,7 +8,7 @@ create type public.admin_role as enum
   ('founder_admin', 'operations_admin', 'enquiry_agent', 'read_only_analyst', 'auditor');
 
 create type public.enquiry_status as enum
-  ('new', 'open', 'in_progress', 'waiting_submitter', 'resolved', 'closed', 'reopened');
+  ('new', 'open', 'in_progress', 'waiting_submitter', 'resolved');
 
 create table public.teams (
   id uuid primary key default gen_random_uuid(),
@@ -38,7 +38,7 @@ create table public.team_members (
 create table public.enquiries (
   id uuid primary key default gen_random_uuid(),
   reference_code text not null unique default ('ENQ-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12))),
-  team_id uuid references public.teams(id) on delete restrict,
+  team_id uuid not null references public.teams(id) on delete restrict,
   assigned_to uuid references public.profiles(user_id) on delete restrict,
   submitter_name text check (submitter_name is null or char_length(submitter_name) <= 100),
   contact_method text check (contact_method is null or contact_method in ('email', 'phone')),
@@ -53,13 +53,30 @@ create table public.enquiries (
   updated_at timestamptz not null default now(),
   check ((contact_method is null and contact_value is null) or
          (contact_method is not null and contact_value is not null)),
-  check (status <> 'closed' or resolution_reason is not null)
+  check (status <> 'resolved' or resolution_reason is not null)
 );
 
 create index enquiries_team_status_created_idx
   on public.enquiries(team_id, status, created_at desc);
 create index enquiries_assignee_status_idx
   on public.enquiries(assigned_to, status);
+
+-- Every enquiry belongs to a real team, including public intake. The trusted
+-- intake handler must choose the designated intake team server-side. No NULL
+-- team queue is permitted. Keep updated_at server-managed on every row update.
+create or replace function public.set_enquiry_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$;
+create trigger enquiries_set_updated_at
+before update on public.enquiries
+for each row execute function public.set_enquiry_updated_at();
 
 create table public.enquiry_notes (
   id uuid primary key default gen_random_uuid(),
@@ -162,8 +179,24 @@ as $$
       and target_assignee = (select auth.uid())
       and public.is_team_member(target_team)
     )
-    or public.current_admin_role() = 'auditor'
-$$;
+$;
+
+-- Restrict direct invocation of SECURITY DEFINER helpers. These functions are
+-- policy helpers, not public APIs. The migration owner must be a dedicated,
+-- least-privileged no-login role; review owner privileges before execution.
+revoke all on function public.current_admin_role() from public, anon, authenticated;
+revoke all on function public.is_active_admin() from public, anon, authenticated;
+revoke all on function public.is_founder_admin() from public, anon, authenticated;
+revoke all on function public.is_team_member(uuid) from public, anon, authenticated;
+revoke all on function public.can_access_enquiry(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.current_admin_role() to authenticated;
+grant execute on function public.is_active_admin() to authenticated;
+grant execute on function public.is_founder_admin() to authenticated;
+grant execute on function public.is_team_member(uuid) to authenticated;
+grant execute on function public.can_access_enquiry(uuid, uuid) to authenticated;
+
+-- Trigger function is not a client-facing RPC.
+revoke all on function public.set_enquiry_updated_at() from public, anon, authenticated;
 
 -- Enable RLS on every exposed table.
 alter table public.teams enable row level security;
@@ -186,23 +219,24 @@ grant select on public.enquiries, public.enquiry_notes, public.audit_events to a
 
 create policy "active users read own profile"
 on public.profiles for select to authenticated
-using (user_id = (select auth.uid()) or public.is_founder_admin());
+using (public.is_active_admin() and (user_id = (select auth.uid()) or public.is_founder_admin()));
 
 create policy "active users read teams in scope"
 on public.teams for select to authenticated
 using (
-  public.is_founder_admin()
-  or public.is_team_member(id)
-  or public.current_admin_role() = 'auditor'
+  public.is_active_admin()
+  and (public.is_founder_admin() or public.is_team_member(id))
 );
 
 create policy "users read team memberships in scope"
 on public.team_members for select to authenticated
 using (
-  user_id = (select auth.uid())
-  or public.is_founder_admin()
-  or public.is_team_member(team_id)
-  or public.current_admin_role() = 'auditor'
+  public.is_active_admin()
+  and (
+    (user_id = (select auth.uid()) and active = true)
+    or public.is_founder_admin()
+    or public.is_team_member(team_id)
+  )
 );
 
 create policy "scoped enquiry read"
@@ -219,9 +253,14 @@ using (
   )
 );
 
-create policy "auditor and founder read audit events"
+create policy "founder reads audit events"
 on public.audit_events for select to authenticated
-using (public.is_founder_admin() or public.current_admin_role() = 'auditor');
+using (public.is_active_admin() and public.is_founder_admin());
+
+-- Auditor and read_only_analyst deliberately receive no direct access to
+-- enquiries, notes, memberships, or audit_events in this draft. Add a separate
+-- team-scoped redacted projection only after its field allowlist and tests are
+-- approved; never reuse the raw enquiry helper for reporting.
 
 -- Explicitly no INSERT/UPDATE/DELETE policies are created for client roles.
 -- Future writes must go through trusted server-side/RPC functions that:
@@ -232,8 +271,13 @@ using (public.is_founder_admin() or public.current_admin_role() = 'auditor');
 -- 5) never allow users to set their own role or audit actor.
 
 -- IMPORTANT REVIEW NOTES:
--- * Auditor is deliberately read-only; no contact/message access separation is
---   implemented yet. Consider a redacted audit/report view before granting access.
+-- * Auditor and read_only_analyst are denied all direct table access. A separate
+--   team-scoped redacted reporting projection is not yet implemented.
+-- * Public intake must assign a designated team server-side; team_id is NOT NULL.
+-- * 'reopened' is an event/action, not a stored status. Resolved -> open requires
+--   a privileged, reasoned transition through a future trusted write API.
+-- * 'closed' is intentionally excluded until retention/archive policy is approved.
 -- * Founder role is powerful; require MFA and independent access review.
--- * SECURITY DEFINER helpers must be reviewed by a database security expert.
+-- * SECURITY DEFINER ownership and privileges still need expert review in a
+--   disposable project; explicit grants here are not proof of runtime safety.
 -- * Do not treat this design file as a tested or production-secure migration.
