@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+/**
+ * Dependency-free source checks for the static Admin Dashboard Preview.
+ * Run from the repository root: node scripts/check-admin-preview.mjs
+ * This does not replace real browser/device or security testing.
+ */
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+
+const html = readFileSync("v2/admin-preview.html", "utf8");
+const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+assert.deepEqual(duplicates, [], "HTML element IDs must be unique");
+
+const idSet = new Set(ids);
+const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+const missingAnchors = [...new Set(anchors.filter((target) => !idSet.has(target)))];
+assert.deepEqual(missingAnchors, [], "Every in-page link must have a target");
+
+const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map((m) => m[1]);
+assert.ok(scripts.length > 0, "Expected inline JavaScript");
+scripts.forEach((source, index) => {
+  try {
+    // Compile only; do not execute browser-dependent code in Node.
+    new Function(source);
+  } catch (error) {
+    throw new Error("Inline script " + (index + 1) + " has a syntax error: " + error.message);
+  }
+});
+
+const expectedForms = [
+  "supportForm",
+  "contentForm",
+  "enquiryForm",
+  "productForm",
+  "teamForm",
+  "auditForm",
+];
+for (const formId of expectedForms) {
+  assert.match(html, new RegExp('<form[^>]*\\bid="' + formId + '"'), "Missing form: " + formId);
+}
+
+assert.equal(/\\.innerHTML\\s*=/.test(html), false, "Avoid direct innerHTML assignments");
+assert.match(html, /Prototype notice/i, "Prototype notice must remain visible");
+assert.match(html, /Do not enter passwords, personal information/i, "Sensitive-data warning must remain visible");
+
+console.log("Admin preview source checks passed.");
+console.log("IDs:", ids.length, "| in-page links:", anchors.length, "| inline scripts:", scripts.length);
+console.log("Forms checked:", expectedForms.length);
+console.log("Reminder: this is a source check only; manual browser QA is still required.");
