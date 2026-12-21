@@ -164,6 +164,8 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Prototype-only warning and fictional-data safeguards are present.
 - [x] Browser-local storage usage is present and is explicitly not a secure database.
 
+- [x] Expanded `docs/ADMIN_PREVIEW_RUNTIME_TEST_PLAN.md` with exact six localStorage demo keys, reproducible search/keyboard/navigation cases, form/data integrity checks, malformed/unavailable storage recovery, mobile/CSV checks, and an evidence matrix.
+
 **Still pending:** no real browser or Android-device session was available for this review. Do not mark manual interaction, touch layout, keyboard sequence, storage quota/error handling, malformed-storage recovery, CSV file opening, or screen-reader checks as passed. Execute the manual runtime plan before treating Phase 3 as complete.
 
 
