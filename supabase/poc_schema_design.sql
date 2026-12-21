@@ -68,12 +68,12 @@ create or replace function public.set_enquiry_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at = now();
   return new;
 end;
-$;
+$$;
 create trigger enquiries_set_updated_at
 before update on public.enquiries
 for each row execute function public.set_enquiry_updated_at();
@@ -179,7 +179,7 @@ as $$
       and target_assignee = (select auth.uid())
       and public.is_team_member(target_team)
     )
-$;
+$$;
 
 -- Restrict direct invocation of SECURITY DEFINER helpers. These functions are
 -- policy helpers, not public APIs. The migration owner must be a dedicated,
