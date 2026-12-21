@@ -168,7 +168,7 @@
  function reset(){editing=null;form.reset();save.textContent='Add product';cancel.hidden=true;}
  function startEdit(id){const p=products.find(x=>x.id===id);if(!p)return;editing=id;name.value=p.name;stage.value=p.stage;visibility.value=p.visibility;save.textContent='Save changes';cancel.hidden=false;name.focus();}
  function removeProduct(id){const p=products.find(x=>x.id===id);if(!p)return;if(!window.confirm('Delete demo product “'+p.name+'” from this browser?'))return;products=products.filter(x=>x.id!==id);if(editing===id)reset();persist();render();}
- form.addEventListener('submit',e=>{e.preventDefault();const value=name.value.trim();if(!value){name.focus();return;}if(products.some(p=>p.name.toLocaleLowerCase()===value.toLocaleLowerCase()&&p.id!==editing)){feedback.textContent='A product with this name already exists in the demo list.';name.focus();return;}if(editing){const p=products.find(x=>x.id===editing);if(p)Object.assign(p,{name:value,stage:stage.value,visibility:visibility.value});}else{products.push({id:'demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:value,stage:stage.value,visibility:visibility.value});}persist();reset();render();});
+ form.addEventListener('submit',e=>{e.preventDefault();const value=name.value.trim();if(!value){name.focus();return;}if(!editing&&products.length>=500){feedback.textContent='Demo limit reached: at most 500 products can be stored in this browser.';return;}if(products.some(p=>p.name.toLocaleLowerCase()===value.toLocaleLowerCase()&&p.id!==editing)){feedback.textContent='A product with this name already exists in the demo list.';name.focus();return;}if(editing){const p=products.find(x=>x.id===editing);if(p)Object.assign(p,{name:value,stage:stage.value,visibility:visibility.value});}else{products.push({id:'demo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:value,stage:stage.value,visibility:visibility.value});}persist();reset();render();});
  cancel.addEventListener('click',()=>{reset();feedback.textContent='Edit cancelled.';});
  render();
 })();
@@ -250,6 +250,7 @@
  }
  form.addEventListener('submit',e=>{
   e.preventDefault();const value=summary.value.trim();if(!value){summary.focus();return;}
+  if(enquiries.length>=500){feedback.textContent='Demo limit reached: at most 500 enquiries can be stored in this browser.';return;}
   if(enquiries.some(x=>x.summary.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='A demo enquiry with this summary already exists.';summary.focus();return;}
   const next=Math.max(0,...enquiries.map(x=>Number((x.id.match(/^ENQ-(\d+)$/)||[])[1])||0))+1;
   enquiries.unshift({id:'ENQ-'+String(next).padStart(3,'0'),summary:value,source:source.value,priority:priority.value,stage:'New'});
@@ -291,6 +292,7 @@
  }
  form.addEventListener('submit',event=>{
   event.preventDefault();const value=summary.value.trim();if(!value){summary.focus();return;}
+  if(tickets.length>=500){feedback.textContent='Demo limit reached: at most 500 support tickets can be stored in this browser.';return;}
   if(tickets.some(t=>t.summary.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='A ticket with this summary already exists in the demo list.';summary.focus();return;}
   const next=Math.max(0,...tickets.map(t=>Number((t.id.match(/^SUP-(\d+)$/)||[])[1])||0))+1;
   tickets.unshift({id:'SUP-'+String(next).padStart(3,'0'),summary:value,category:category.value,priority:priority.value,status:'New'});
@@ -386,6 +388,7 @@
  }
  form.addEventListener('submit',e=>{
   e.preventDefault();const value=member.value.trim();if(!value){member.focus();return;}
+  if(people.length>=500){feedback.textContent='Demo limit reached: at most 500 team entries can be stored in this browser.';return;}
   if(people.some(p=>p.label.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='That demo member label already exists.';member.focus();return;}
   people.push({id:'TEAM-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),label:value,role:role.value});
   persist();form.reset();render();member.focus();
@@ -444,7 +447,7 @@
   {key:'smartej_admin_support_demo_v1',count:'reportTickets',rows:'reportSupportRows',statuses:['New','In progress','Waiting','Resolved'],field:'status'},
   {key:'smartej_admin_team_demo_v1',count:'reportTeam',rows:null,statuses:null}
  ];
- function read(key){try{const value=localStorage.getItem(key);if(!value)return [];const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[];}catch(e){return [];}}
+ function read(key){try{const value=localStorage.getItem(key);if(!value)return [];const parsed=JSON.parse(value);return Array.isArray(parsed)&&parsed.length<=500?parsed:[];}catch(e){return [];}}
  function fillStatus(target,items,statuses,field){
   const body=$(target);body.replaceChildren();
   statuses.forEach(status=>{
