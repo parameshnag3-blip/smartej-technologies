@@ -174,4 +174,4 @@ From the repository root, run:
 node scripts/check-admin-preview.mjs
 ```
 
-This dependency-free script checks unique IDs, in-page anchor targets, inline JavaScript syntax compilation, required demo forms, absence of direct `.innerHTML =` assignments, and the prototype/sensitive-data warnings. It does not execute the page or replace manual desktop/Android browser testing, accessibility review, or security testing.
+This dependency-free script checks unique IDs, in-page anchor targets, inline JavaScript syntax compilation, required demo forms, absence of direct `.innerHTML =` assignments, prototype/sensitive-data warnings, declared document language and viewport, landmark counts, accessible search controls, visible keyboard-focus styling, and the scrollable table wrapper. These are source-level assertions only; they do not prove full WCAG conformance, execute the page, or replace manual desktop/Android browser testing, accessibility review, or security testing.
