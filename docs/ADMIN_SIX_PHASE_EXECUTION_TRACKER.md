@@ -13,7 +13,7 @@ The programme has six sequential phases. Documentation and static prototype work
 
 **Status: Planning package prepared; Founder policy approval pending.**
 
-Deliverables:
+Deliverables prepared:
 - Admin module scope and priority order.
 - User roles, intended access boundaries and user journeys.
 - Enquiry fields, data minimization, workflow states and transitions.
@@ -22,28 +22,31 @@ Deliverables:
 
 Primary record: `docs/ADMIN_PHASE1_REQUIREMENTS_FREEZE.md`.
 
-**Exit gate:** Founder confirms first production scope, role/access matrix, data fields, retention/privacy approach and operational owner. No vendor or cost approval is implied.
+Founder still needs to confirm policy-sensitive choices: first production scope, final role/access matrix, exact contact fields, retention/privacy approach and operational owner.
 
 ## Phase 2 — Technology and cost research
 
-**Status: Next; research only.**
+**Status: Desk research completed; provider decision pending.**
 
-Compare at least two suitable backend/database/identity approaches. Record:
-- Free-tier quotas, usage limits and billing triggers.
-- Whether a payment method is required and what could cause charges.
-- India data-region availability and data-transfer implications.
-- Authentication/MFA, server-side authorization and row-level controls.
-- Backup/restore, audit, exportability, account recovery and vendor exit.
-- Operational complexity and realistic ₹0 limitations.
+Compared Supabase and Firebase using official provider documentation:
+- Data model and fit for relational admin workflows.
+- Free-tier quotas, inactivity/quota behavior and billing triggers.
+- Mumbai/Delhi region availability.
+- Authentication and authorization options.
+- Backup/restore limitations and vendor-exit considerations.
 
-**Exit gate:** A written vendor-neutral comparison and recommendation. No account creation, credentials, payment method, provisioning or paid commitment without explicit Founder approval.
+Primary record: `docs/PHASE2_TECHNOLOGY_COST_RESEARCH.md` and `docs/SECURE_BACKEND_PROVIDER_EVALUATION.md`.
+
+**Research result:** Supabase is the provisional front-runner for the relational admin data model; Firebase remains a credible alternative. Neither provider is approved or provisioned. No account, credentials, payment method or paid service has been created.
+
+**Exit gate:** Founder reviews the comparison and explicitly approves whether to run a development-only proof-of-concept. If the ₹0 path cannot meet the security and backup requirements, remain in prototype mode.
 
 ## Phase 3 — Secure backend foundation
 
-**Status: Not started; blocked on Phase 2 review and explicit approval.**
+**Status: Not started; blocked on Phase 2 decision and explicit approval.**
 
 Only after approval:
-- Create separate development/test environments.
+- Create development/test environments.
 - Configure managed authentication and privileged-account MFA.
 - Implement server-side authorization and record-scope checks.
 - Add versioned migrations, private database access, secrets management, rate limits and safe logging.
@@ -51,7 +54,7 @@ Only after approval:
 
 ## Phase 4 — Enquiry Management
 
-**Status: Requirements and prototype prepared; production implementation not started.**
+**Status: Requirements and browser-only prototype prepared; production implementation not started.**
 
 After the secure foundation:
 - Implement intake, list/detail, assignment, status transitions and internal notes.
@@ -106,4 +109,4 @@ The current admin preview is a browser-only demonstration using fictional sample
 
 ## Current next action
 
-Begin Phase 2 as research-only work. Keep all options unprovisioned and report any free-tier billing risks before seeking approval.
+Phase 2 desk research is complete. Wait for Founder approval before provisioning a development proof-of-concept. Continue only with free documentation or static UI work in the draft branch.
