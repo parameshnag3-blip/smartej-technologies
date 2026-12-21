@@ -10,7 +10,8 @@
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section,.lower{grid-template-columns:1fr}}@media(max-width:700px){.admin-search input{width:120px}.topright{gap:7px}.layout{grid-template-columns:1fr}.side{padding:12px 14px;gap:10px}.brand{padding:4px}.nav{display:flex;overflow:auto;gap:4px}.navlabel,.sidefoot{display:none}.nav a{white-space:nowrap;padding:9px 11px;font-size:12px}.main{padding:20px 14px 36px}.top h1{font-size:22px}.topright .pill{display:none}.grid{gap:10px}.metric{padding:14px}.value{font-size:23px}.panel{padding:15px}.bars{gap:6px}}
 .product-form{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;align-items:end;margin:12px 0}.product-form label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:650}.product-form input,.product-form select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px}.form-actions{display:flex;gap:7px}.primary-btn,.secondary-btn,.row-btn{border:0;border-radius:9px;padding:10px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.primary-btn{background:var(--blue);color:white}.secondary-btn,.row-btn{background:#eef1f7;color:#34415a}.row-btn.danger{color:#a42e2e;background:#fff0f0}.row-actions{display:flex;gap:6px}.product-form button:focus-visible,.row-btn:focus-visible,.product-form input:focus-visible,.product-form select:focus-visible{outline:3px solid #9aaeff;outline-offset:2px}@media(max-width:850px){.product-form{grid-template-columns:1fr 1fr}.form-actions{grid-column:1/-1}}@media(max-width:480px){.product-form{grid-template-columns:1fr}}
 
-.enquiry-actions{display:flex;gap:6px;align-items:center}.enquiry-actions select{max-width:130px;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}\n</style>
+.enquiry-actions{display:flex;gap:6px;align-items:center}.enquiry-actions select{max-width:130px;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -240,7 +241,7 @@
  form.addEventListener('submit',e=>{
   e.preventDefault();const value=summary.value.trim();if(!value){summary.focus();return;}
   if(enquiries.some(x=>x.summary.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='A demo enquiry with this summary already exists.';summary.focus();return;}
-  const next=Math.max(0,...enquiries.map(x=>Number((x.id.match(/^ENQ-(\\d+)$/)||[])[1])||0))+1;
+  const next=Math.max(0,...enquiries.map(x=>Number((x.id.match(/^ENQ-(\d+)$/)||[])[1])||0))+1;
   enquiries.unshift({id:'ENQ-'+String(next).padStart(3,'0'),summary:value,source:source.value,priority:priority.value,stage:'New'});
   persist();form.reset();render();summary.focus();
  });
@@ -310,7 +311,7 @@
   if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No demo content items. Add one above.';tr.append(td);rows.append(tr);return;}
   items.forEach(item=>{
    const tr=document.createElement('tr');
-   [item.id,item.title,item.language,'Draft '+item.revision].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
+   [item.title,item.language,String(item.revision)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
    const state=document.createElement('td'),badge=document.createElement('span');badge.className='status '+(item.stage==='Approved'||item.stage==='Published'?'ok':item.stage==='Review'?'pending':'draft');badge.textContent=item.stage;state.append(badge);
    const actions=document.createElement('td'),wrap=document.createElement('div');wrap.className='row-actions';
    const edit=document.createElement('button');edit.type='button';edit.className='row-btn';edit.textContent='Edit';edit.addEventListener('click',()=>{title.value=item.title;language.value=item.language;stage.value=item.stage==='Draft'||item.stage==='Review'?item.stage:'Draft';title.dataset.editId=item.id;form.querySelector('button[type="submit"]').textContent='Save revision';title.focus();});
@@ -323,7 +324,7 @@
   const editId=title.dataset.editId;
   if(items.some(x=>x.title.toLocaleLowerCase()===value.toLocaleLowerCase()&&x.id!==editId)){feedback.textContent='A content item with this title already exists.';title.focus();return;}
   if(editId){const item=items.find(x=>x.id===editId);if(item){item.title=value;item.language=language.value;item.revision+=1;item.stage=stage.value;}delete title.dataset.editId;form.querySelector('button[type="submit"]').textContent='Add content';}
-  else{const next=Math.max(0,...items.map(x=>Number((x.id.match(/^CNT-(\\d+)$/)||[])[1])||0))+1;items.unshift({id:'CNT-'+String(next).padStart(3,'0'),title:value,language:language.value,revision:1,stage:stage.value});}
+  else{const next=Math.max(0,...items.map(x=>Number((x.id.match(/^CNT-(\d+)$/)||[])[1])||0))+1;items.unshift({id:'CNT-'+String(next).padStart(3,'0'),title:value,language:language.value,revision:1,stage:stage.value});}
   persist();form.reset();render();
  });
  render();
@@ -454,7 +455,7 @@
   [['Enquiry status','stage',enquiries,['New','In review','Responded','Closed']],['Support status','status',tickets,['New','In progress','Waiting','Resolved']]].forEach(([label,field,items,statuses])=>statuses.forEach(s=>rows.push([label+' - '+s,items.filter(x=>x&&x[field]===s).length])));
   const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='smartej-demo-report.csv';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+  a.href=url;a.download='smartej-demo-report.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   $('reportFeedback').textContent='Demo summary CSV download requested. It contains aggregate counts only.';
  });
  refresh();
