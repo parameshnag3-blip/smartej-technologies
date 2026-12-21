@@ -109,4 +109,13 @@ The current admin preview is a browser-only demonstration using fictional sample
 
 ## Current next action
 
-Founder approved the ₹0-only technology direction. Prepare the Supabase Free proof-of-concept setup checklist and security/backup acceptance checks without creating an external account or provisioning a cloud project. Continue only with free documentation or static UI work in the draft branch.
+Founder approved the ₹0-only technology direction. The Supabase Free proof-of-concept checklist, draft schema/RLS review, secure enquiry workflow API/RPC design, and workflow security test cases are now documented on the active draft branch. Continue with documentation and static source review only. Do not create an external account, provision a cloud project, execute SQL, merge, or deploy without separate explicit approval.
+
+## Additional design work completed (2026-12-21)
+
+- `docs/SUPABASE_FREE_POC_SETUP_CHECKLIST.md` — no-cost setup preparation and acceptance gates; no project created.
+- `supabase/poc_schema_design.sql` and `docs/SUPABASE_POC_SCHEMA_REVIEW.md` — draft six-table schema/RLS design and identified gaps; SQL not executed or security-tested.
+- `docs/SECURE_ENQUIRY_WORKFLOW_API_RPC_DESIGN.md` — proposed role-checked operations, status transitions, transaction atomicity, optimistic concurrency, idempotency, audit requirements and error contract.
+- `docs/ENQUIRY_WORKFLOW_SECURITY_TEST_CASES.md` — positive/negative role, cross-team, atomicity, concurrency, abuse, redaction and recovery test cases.
+
+**Important remaining gaps:** Auditor data redaction is not implemented; trusted write APIs/RPCs are not implemented; public intake and rate limiting are not implemented; audit storage is not tamper-proof; MFA, backup/restore and all runtime security tests remain pending. These documents are design artifacts, not evidence of a working or secure backend.
