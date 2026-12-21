@@ -20,7 +20,7 @@ assert.ok(labelsDefinition.length > 0, "Locale dictionary exists");
 assert.ok(!/:\s*\(?labels\[language\.value\]/.test(labelsDefinition), "Locale labels must not reference labels during their own initialization");
 console.log("PASS: locale labels initialize without self-references");
 
-const ids = ["sideNav","bottomNav","language","demoNotice","home","chats","writing","translation","documents","prompts","workspace","chatbox","chatForm","chatInput","clearChat","writingInput","writingRun","writingCount","writingClear","writingCopy","translationInput","translateRun","translationCount","translationClear","translationCopy","promptList","promptSearch","promptCategory","promptCount","clearAll"];
+const ids = ["sideNav","bottomNav","language","demoNotice","home","chats","writing","translation","documents","prompts","workspace","chatbox","chatForm","chatInput","clearChat","writingInput","writingRun","writingCount","writingClear","writingCopy","translationInput","translateRun","translationCount","translationClear","translationCopy","promptList","promptSearch","promptCategory","promptCount","noteTitle","noteBody","noteCount","saveNote","workspaceStatus","noteTotal","savedNotes","clearAll"];
 for (const id of ids) assert.ok(html.includes('id="' + id + '"'), "Missing element #" + id);
 console.log("PASS: required sections and controls exist");
 
@@ -37,6 +37,9 @@ for (const feature of ['maxlength="8000"','maxlength="2000"','id="writingCount"'
 console.log("PASS: writing and translation character counters, clear and copy controls exist");
 for (const feature of ['id="promptSearch"','id="promptCategory"','id="promptCount"',"function renderPrompts()","addEventListener(\"input\",renderPrompts)","addEventListener(\"change\",renderPrompts)","category:\"learning\"","category:\"business\"","category:\"writing\"","category:\"planning\""]) assert.ok(html.includes(feature), "Missing prompt library search/filter feature: " + feature);
 console.log("PASS: prompt library search, category filters and result status exist");
+for (const feature of ["id=\"noteTitle\"","id=\"noteBody\"","id=\"saveNote\"","id=\"savedNotes\"","id=\"workspaceStatus\"","id=\"noteTotal\"","NOTES_KEY","loadWorkspaceNotes","saveWorkspaceNotes","renderWorkspaceNotes","data-edit-note","data-delete-note"]) assert.ok(html.includes(feature), "Missing local workspace feature: " + feature);
+console.log("PASS: local workspace notes support save, edit, delete and status");
+
 
 
 
