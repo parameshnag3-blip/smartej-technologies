@@ -18,6 +18,11 @@ https://parameshnag3-blip.github.io/smartej-technologies/
 - `terms.html` — website terms
 - `404.html` — not-found page
 
+## Admin Console
+
+- `v2/admin-preview.html` is a public, static visual preview only; it has no login, backend, database or live data. Do not enter credentials or customer information.
+- `ADMIN_SYSTEM_ARCHITECTURE.md` defines the planned roles, modules, data model, security requirements and staged implementation gates for a future secure admin system.
+
 ## Business Suite
 
 - `v2/products.html` is the browser-based Business Suite with a dashboard, GST calculator, invoice and billing, stock manager, income and expenses, reports, and Profit Planner. Saved invoices and income/expense transactions support editing and deletion; invoice changes update only their explicitly linked income record. Stock Manager records opening quantities, manual quantity adjustments and item removals in a movement history. JSON backups include invoices, stock, stock movement history, transactions and customers. The Profit Planner estimates contribution margin, break-even units, monthly profit and units required for a target profit.
