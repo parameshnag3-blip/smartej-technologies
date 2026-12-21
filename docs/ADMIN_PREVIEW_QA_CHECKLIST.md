@@ -165,3 +165,13 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Browser-local storage usage is present and is explicitly not a secure database.
 
 **Still pending:** no real browser or Android-device session was available for this review. Do not mark manual interaction, touch layout, keyboard sequence, storage quota/error handling, malformed-storage recovery, CSV file opening, or screen-reader checks as passed. Execute the manual runtime plan before treating Phase 3 as complete.
+
+
+## Repeatable source check
+From the repository root, run:
+
+```sh
+node scripts/check-admin-preview.mjs
+```
+
+This dependency-free script checks unique IDs, in-page anchor targets, inline JavaScript syntax compilation, required demo forms, absence of direct `.innerHTML =` assignments, and the prototype/sensitive-data warnings. It does not execute the page or replace manual desktop/Android browser testing, accessibility review, or security testing.
