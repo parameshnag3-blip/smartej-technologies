@@ -14,7 +14,7 @@ const html = fs.readFileSync(htmlPath, "utf8");
 const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
 
 assert.ok(scriptMatch, "Inline application script exists");
-const script = scriptMatch[1];
+assert.ok(script, "Inline application script exists");
 new vm.Script(script, { filename: "prototype-inline-script.js" });
 console.log("PASS: inline JavaScript parses");
 
