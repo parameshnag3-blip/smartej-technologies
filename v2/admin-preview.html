@@ -202,10 +202,20 @@
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();input.focus();}
     if(e.key==='Escape'&&document.activeElement===input){input.value='';runSearch();input.blur();}
   });
+  function syncActiveNavigation(){
+    const current=location.hash||'#overview';
+    navLinks.forEach(link=>{
+      const active=link.getAttribute('href')===current;
+      link.classList.toggle('active',active);
+      if(active) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
   navLinks.forEach(a=>a.addEventListener('click',()=>{
-    navLinks.forEach(link=>link.classList.remove('active'));
-    a.classList.add('active');
+    syncActiveNavigation();
   }));
+  window.addEventListener('hashchange',syncActiveNavigation);
+  syncActiveNavigation();
 })();
 </script>
 </main></div>
