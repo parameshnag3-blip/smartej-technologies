@@ -19,18 +19,23 @@
 | changeEnquiryStatus | Founder, Operations Admin, assigned Enquiry Agent | Allowed transition; team and assignment checks; expected version matches |
 | addEnquiryNote | Founder, Operations Admin, assigned Enquiry Agent | Team/assignment checks; note length limit; visibility classification |
 | readEnquiry | Roles with record access | Team scope; field-level projection; no cross-team leakage |
-| listAuditEvents | Founder, authorized Auditor | Team scope; redacted payload; append-only access |
+| listAuditEvents | Founder only in the current draft | Active Founder session; no client writes; metadata allowlist and server-side audit insertion |
+
+Auditor and read_only_analyst remain denied direct table access. A separate team-scoped redacted reporting projection is a future design item and must not be enabled until its field allowlist and negative tests are approved.
 
 Public intake must use a server-side endpoint with abuse controls. Do not grant anonymous table writes.
 
 ## 3. Initial status transition policy (proposed; Founder approval required)
-- New -> Open: Founder, Operations Admin, or authorized intake handler.
+Stored statuses are exactly: `new`, `open`, `in_progress`, `waiting_submitter`, and `resolved`. There is no stored `reopened` or `closed` status.
+- New -> Open: Founder, Operations Admin, or trusted intake handler.
 - Open -> In Progress: Founder, Operations Admin, assigned Enquiry Agent.
 - In Progress -> Waiting: Founder, Operations Admin, assigned Enquiry Agent.
 - Waiting -> In Progress: Founder, Operations Admin, assigned Enquiry Agent.
-- Open/In Progress/Waiting -> Resolved: Founder, Operations Admin, assigned Enquiry Agent.
-- Resolved -> Open: Founder or Operations Admin only, with a mandatory reason.
-- Any transition not listed above is rejected. Closed/archived states await retention-policy approval.
+- Open/In Progress/Waiting -> Resolved: Founder, Operations Admin, assigned Enquiry Agent; a resolution reason is mandatory.
+- Resolved -> Open: Founder or Operations Admin only, with a mandatory reopening reason. Record a `reopened` audit event; the stored status becomes `open`.
+- Any transition not listed above is rejected. A future `closed`/archive state requires separate retention-policy approval.
+
+Every enquiry must have a non-null team. Public intake assigns a designated intake team server-side; clients cannot choose or omit the team.
 
 ## 4. Transaction and concurrency contract
 Each write request includes record ID (except create), action and bounded payload, expected integer version, and client-generated idempotency key.
@@ -63,4 +68,4 @@ A version mismatch returns conflict and requires refresh. Repeated idempotency k
 - 500: generic failure with correlation ID; sensitive internals stay in server logs.
 
 ## 7. Implementation gates
-Before SQL/API execution: approve role matrix, contact-field access, retention policy, public intake requirements, and operational owner; approve provider and provisioning separately. Then implement server-side functions, redacted views, MFA policy, backups/recovery, and negative security tests. No production data until all gates pass.
+Before SQL/API execution: approve role matrix, contact-field access, retention policy, public intake requirements, and operational owner; approve provider and provisioning separately. The current SQL draft keeps Auditor/Analyst denied direct access until a team-scoped redacted reporting projection is separately reviewed. Then implement server-side functions, redacted views, MFA policy, backups/recovery, and negative security tests. No production data until all gates pass.
