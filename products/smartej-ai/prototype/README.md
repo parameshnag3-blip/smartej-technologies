@@ -15,7 +15,7 @@ A static, mobile-first concept prototype for the SMARTEJ AI product direction. I
 
 - Responsive home screen and mobile bottom navigation.
 - Desktop side navigation.
-- English, Hindi and Odia selector for the currently translated home content and mobile navigation labels.
+- English, Hindi and Odia selector covering the home screen, navigation, chat, writing, translation, document helper, prompt library, workspace, notices and demo interaction messages.
 - In-memory sample chat interaction.
 - Writing and translation placeholder flows that explicitly disclose they are not live AI.
 - Prompt cards with copy actions.
@@ -25,7 +25,7 @@ A static, mobile-first concept prototype for the SMARTEJ AI product direction. I
 ## Not implemented
 
 - Live model/provider connection or real AI responses.
-- Full translation of every screen into all three languages.
+- Live model/provider connection or real AI responses.
 - Authentication, user accounts, cloud database, cross-device history or cloud backup.
 - Real document upload, parsing or analysis.
 - Voice, image understanding, payment, subscriptions or analytics.
@@ -74,6 +74,8 @@ Record pass/fail and device/browser details; do not mark a test passed without a
 4. Any live AI/provider or backend work requires a separate technical, privacy, security and cost review plus explicit founder approval.
 5. Maintain the ₹0 boundary. If a proposed action could create a charge, stop and seek approval first.
 
-## Current known issue
+## Current known limitations
 
-The language selector currently translates the home headline, home description, primary home action, demo notice and mobile navigation labels only. Most feature-page copy remains English. This is intentionally disclosed here and must be completed before claiming full multilingual UI support.
+- Language coverage has been expanded across the main prototype screens, but it still requires human review by fluent Hindi and Odia readers.
+- Some native browser controls, language names and prompt example text may remain in English; do not claim professional-grade localization until reviewed.
+- Hindi/Odia font rendering, long text wrapping and accessibility still require manual Android and desktop checks.
