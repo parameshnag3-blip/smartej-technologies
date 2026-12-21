@@ -136,3 +136,9 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [ ] No database, API server, authentication, authorization service or production integration has been implemented.
 - [ ] Schema, role matrix, data inventory, privacy/retention rules, vendors and recurring costs require Founder review before backend implementation.
 - [ ] Continue to use fictional sample data only; no paid services are approved.
+
+
+## Backend implementation roadmap (planning only)
+- [x] Added `docs/ADMIN_BACKEND_IMPLEMENTATION_ROADMAP.md` with phase gates, module sequence, definition of done, ₹0 work boundaries and current blockers.
+- [ ] First production module, roles, data purpose/retention and technical vendor remain subject to Founder approval.
+- [ ] No backend, database, identity provider or production API has been implemented by this roadmap.
