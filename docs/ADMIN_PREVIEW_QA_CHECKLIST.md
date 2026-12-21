@@ -84,3 +84,11 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Team role changes are checked against the defined illustrative role list before saving.
 - [x] All eight inline JavaScript blocks still pass syntax compilation; no duplicate HTML IDs or broken in-page anchors were found in this source pass.
 - [ ] Browser interaction, storage-failure behavior and repeated rapid submissions remain untested at runtime.
+
+
+## Color contrast source review (latest pass)
+- [x] Reviewed the declared CSS text/background color pairs for the primary muted text, navigation, and status badges.
+- [x] Found the original muted text token (#6b7890) below WCAG AA's 4.5:1 normal-text target on both the white panel (4.45:1) and page background (#f3f6fb, 4.11:1).
+- [x] Updated the shared muted text token to #5d6b80; calculated contrast is approximately 5.41:1 on white and 5.00:1 on the page background.
+- [x] The sampled navigation and status text/background pairs reviewed in source were at or above 4.5:1.
+- [ ] Full rendered-page contrast, hover/disabled states, gradients, icons and all component combinations still require visual/accessibility testing in a browser. These source calculations do not certify complete WCAG conformance.
