@@ -92,7 +92,15 @@
 <p class="muted">Demo only: no server, login, shared database or website publishing. Do not enter confidential or customer information.</p></div>
 </section>
 <section class="section" style="margin-top:18px">
-<div class="panel" id="team"><div class="panelhead"><h2>Team &amp; roles</h2><span class="muted">Illustrative role model</span></div><div class="tablewrap"><table><thead><tr><th>Role</th><th>Access scope</th><th>State</th></tr></thead><tbody><tr><td>Founder / Super Admin</td><td>Full control and security</td><td><span class="status draft">Not assigned</span></td></tr><tr><td>Operations Admin</td><td>Enquiries and support</td><td><span class="status draft">Not assigned</span></td></tr><tr><td>Product Manager</td><td>Product catalogue</td><td><span class="status draft">Not assigned</span></td></tr><tr><td>Content Manager</td><td>Draft and approved content</td><td><span class="status draft">Not assigned</span></td></tr><tr><td>Support Agent</td><td>Assigned support tickets</td><td><span class="status draft">Not assigned</span></td></tr><tr><td>Read-only Analyst</td><td>Approved aggregate reports</td><td><span class="status draft">Not assigned</span></td></tr></tbody></table></div><p class="muted">Demo only. No real users, invitations, permissions or accounts exist.</p></div>
+<div class="panel" id="team"><div class="panelhead"><h2>Team &amp; roles</h2><span class="muted">Browser-only team roster demo</span></div>
+<form id="teamForm" class="product-form" autocomplete="off">
+<label>Demo member label<input id="teamMember" maxlength="40" required placeholder="e.g. Team member A"></label>
+<label>Proposed role<select id="teamRole"><option>Operations Admin</option><option>Product Manager</option><option>Content Manager</option><option>Support Agent</option><option>Read-only Analyst</option></select></label>
+<div class="form-actions"><button class="primary-btn" type="submit">Add member</button></div>
+</form>
+<p id="teamFeedback" class="muted" role="status" aria-live="polite">Use fictional labels only. Do not enter real names, emails or personal information.</p>
+<div class="tablewrap"><table><thead><tr><th>Demo member</th><th>Proposed role</th><th>Scope description</th><th>Actions</th></tr></thead><tbody id="teamRows"></tbody></table></div>
+<p class="muted">Browser storage only. Role labels do not grant permissions; no real users, invitations, authentication or server-side access control exist.</p></div>
 <div class="panel" id="audit"><div class="panelhead"><h2>Audit &amp; security events</h2><span class="muted">Example event schema</span></div><div class="activity"><span class="dot" style="background:#4361ee"></span><div><strong>Admin sign-in event</strong><small>Actor · timestamp · outcome · session reference</small></div></div><div class="activity"><span class="dot" style="background:#c17a12"></span><div><strong>Role permission changed</strong><small>Actor · target user · old/new role · approval</small></div></div><div class="activity"><span class="dot"></span><div><strong>Product published</strong><small>Actor · product ID · revision · timestamp</small></div></div><div class="activity"><span class="dot" style="background:#c44848"></span><div><strong>Data export requested</strong><small>Actor · export scope · authorization result</small></div></div><p class="muted">These are examples, not recorded events. A real audit log must be append-only and server-generated.</p></div>
 </section>
 <section class="panel" id="operations" style="margin-top:18px"><div class="panelhead"><h2>Operations checklist</h2><span class="muted">Before live admin launch</span></div><div class="tablewrap"><table><thead><tr><th>Control</th><th>Required implementation</th><th>Status</th></tr></thead><tbody><tr><td>Authentication</td><td>Secure sign-in, MFA and session expiry</td><td><span class="status pending">Not built</span></td></tr><tr><td>Access control</td><td>Server-side admin roles and least privilege</td><td><span class="status pending">Not built</span></td></tr><tr><td>Data layer</td><td>Protected database and validated APIs</td><td><span class="status pending">Not built</span></td></tr><tr><td>Audit trail</td><td>Record admin actions and timestamps</td><td><span class="status pending">Not built</span></td></tr><tr><td>Recovery</td><td>Encrypted backups and restore testing</td><td><span class="status pending">Not built</span></td></tr></tbody></table></div></section>
@@ -290,6 +298,59 @@
   if(editId){const item=items.find(x=>x.id===editId);if(item){item.title=value;item.language=language.value;item.revision+=1;item.stage=stage.value;}delete title.dataset.editId;form.querySelector('button[type="submit"]').textContent='Add content';}
   else{const next=Math.max(0,...items.map(x=>Number((x.id.match(/^CNT-(\\d+)$/)||[])[1])||0))+1;items.unshift({id:'CNT-'+String(next).padStart(3,'0'),title:value,language:language.value,revision:1,stage:stage.value});}
   persist();form.reset();render();
+ });
+ render();
+})();
+</script>
+<script>
+(function(){
+ const form=document.getElementById('teamForm');if(!form)return;
+ const member=document.getElementById('teamMember'),role=document.getElementById('teamRole');
+ const rows=document.getElementById('teamRows'),feedback=document.getElementById('teamFeedback');
+ const key='smartej_admin_team_demo_v1';
+ const roles={
+  'Founder / Super Admin':'Full control and security',
+  'Operations Admin':'Enquiries and support',
+  'Product Manager':'Product catalogue',
+  'Content Manager':'Draft and approved content',
+  'Support Agent':'Assigned support tickets',
+  'Read-only Analyst':'Approved aggregate reports'
+ };
+ const seed=[
+  {id:'TEAM-001',label:'Founder demo seat',role:'Founder / Super Admin'},
+  {id:'TEAM-002',label:'Unassigned demo seat',role:'Operations Admin'}
+ ];
+ let people=seed.map(x=>({...x}));
+ try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(x=>x&&typeof x.id==='string'&&typeof x.label==='string'&&Object.prototype.hasOwnProperty.call(roles,x.role)))people=parsed;}}
+ catch(e){feedback.textContent='Saved demo data could not be read; sample entries are shown.';}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(people));feedback.textContent='Roster saved in this browser only. No real account or permission changed.';}catch(e){feedback.textContent='Browser storage unavailable; changes may not persist after refresh.';}}
+ function render(){
+  rows.replaceChildren();
+  if(!people.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No demo team entries. Add one above.';tr.append(td);rows.append(tr);return;}
+  people.forEach(p=>{
+   const tr=document.createElement('tr');
+   const label=document.createElement('td');label.textContent=p.label;
+   const roleCell=document.createElement('td');roleCell.textContent=p.role;
+   const scope=document.createElement('td');scope.textContent=roles[p.role];
+   const actions=document.createElement('td'),wrap=document.createElement('div');wrap.className='row-actions';
+   const change=document.createElement('button');change.type='button';change.className='row-btn';change.textContent='Change role';change.addEventListener('click',()=>{
+    const next=window.prompt('Enter a demo role: '+Object.keys(roles).join(', '),p.role);
+    if(next===null)return;
+    if(!Object.prototype.hasOwnProperty.call(roles,next)){feedback.textContent='Role not recognised. Choose one of the listed demo roles.';return;}
+    p.role=next;persist();render();
+   });
+   const del=document.createElement('button');del.type='button';del.className='row-btn danger';del.textContent='Remove';del.addEventListener('click',()=>{
+    if(!window.confirm('Remove “'+p.label+'” from this browser-only demo roster?'))return;
+    people=people.filter(x=>x.id!==p.id);persist();render();
+   });
+   wrap.append(change,del);actions.append(wrap);tr.append(label,roleCell,scope,actions);rows.append(tr);
+  });
+ }
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const value=member.value.trim();if(!value){member.focus();return;}
+  if(people.some(p=>p.label.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='That demo member label already exists.';member.focus();return;}
+  people.push({id:'TEAM-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),label:value,role:role.value});
+  persist();form.reset();render();member.focus();
  });
  render();
 })();
