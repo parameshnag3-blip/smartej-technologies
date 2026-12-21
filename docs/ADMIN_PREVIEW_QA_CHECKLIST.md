@@ -109,3 +109,6 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Data tables use a horizontal-scroll wrapper to preserve narrow-screen readability.
 - [x] Updated the mobile header to wrap its title and search row and let the search field use available width on screens at or below 700px.
 - [ ] Actual mobile viewport rendering, touch scrolling, browser back/forward navigation state and keyboard interaction still require runtime testing.
+
+- [x] Active sidebar navigation now sets `aria-current="location"` and follows URL hash changes, including browser back/forward navigation at source level.
+- [ ] Verify active-link announcement with a screen reader and test browser back/forward behavior in a real browser.
