@@ -146,6 +146,11 @@ function applyLanguage(code){
   if(dict[key]) el.textContent=dict[key];
   else if(translations.en[key]) el.textContent=translations.en[key];
  });
+ document.querySelectorAll("[data-i-aria]").forEach(el=>{
+  const key=el.dataset.iAria;
+  if(dict[key]) el.setAttribute("aria-label",dict[key]);
+  else if(translations.en[key]) el.setAttribute("aria-label",translations.en[key]);
+ });
  try{localStorage.setItem("smartej-language",code);}catch(error){}
  document.getElementById("language").value=code;
 }
