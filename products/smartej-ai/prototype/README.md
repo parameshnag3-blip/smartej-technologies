@@ -25,7 +25,6 @@ A static, mobile-first concept prototype for the SMARTEJ AI product direction. I
 ## Not implemented
 
 - Live model/provider connection or real AI responses.
-- Live model/provider connection or real AI responses.
 - Authentication, user accounts, cloud database, cross-device history or cloud backup.
 - Real document upload, parsing or analysis.
 - Voice, image understanding, payment, subscriptions or analytics.
