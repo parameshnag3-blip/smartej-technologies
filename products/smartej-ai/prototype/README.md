@@ -31,6 +31,14 @@ A static, mobile-first concept prototype for the SMARTEJ AI product direction. I
 - Voice, image understanding, payment, subscriptions or analytics.
 - Production privacy/security controls or service availability guarantees.
 
+## Automated static smoke test
+
+If Node.js is installed, run this from the repository root:
+
+`node products/smartej-ai/prototype/test-prototype.cjs`
+
+The dependency-free check validates inline JavaScript syntax, required page controls, key English/Hindi/Odia labels, demo limitation notices and absence of direct network API calls in the inline prototype script. It does not run a browser or prove mobile layout, accessibility, clipboard permissions or end-to-end interactions; those remain manual review items.
+
 ## Manual review checklist
 
 Record pass/fail and device/browser details; do not mark a test passed without actually running it.
