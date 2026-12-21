@@ -22,6 +22,7 @@ class PageParser(HTMLParser):
         self.inline_js = 0
         self.lang = None
         self.meta = []
+        self.translation_keys = []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "html":
@@ -34,6 +35,10 @@ class PageParser(HTMLParser):
             self.links.append(attrs["src"])
         if tag == "script" and not attrs.get("src") and attrs.get("type") != "application/ld+json":
             self.inline_js += 1
+        if "data-i" in attrs:
+            self.translation_keys.append(attrs["data-i"])
+        if "data-i-aria" in attrs:
+            self.translation_keys.append(attrs["data-i-aria"])
         if tag == "meta":
             self.meta.append(attrs)
 
@@ -46,6 +51,16 @@ for relative in PAGES:
     source = path.read_text(encoding="utf-8")
     parser = PageParser()
     parser.feed(source)
+    if parser.lang and relative not in ("404.html", "v3-preview.html"):
+        script_name = "main.js" if parser.lang == "en" else f"{parser.lang}.js"
+        script_path = ROOT / "assets" / "js" / script_name
+        if not script_path.is_file():
+            errors.append(f"{relative}: missing language script {script_path.relative_to(ROOT)}")
+        else:
+            script_source = script_path.read_text(encoding="utf-8")
+            dictionary_keys = set(re.findall(r"\b([A-Za-z][A-Za-z0-9]*):", script_source))
+            for key in sorted(set(parser.translation_keys) - dictionary_keys):
+                errors.append(f"{relative}: missing translation dictionary key {key}")
     if not parser.lang:
         errors.append(f"{relative}: missing html lang")
     if not re.search(r"<title>\s*.+?\s*</title>", source, re.I | re.S):
