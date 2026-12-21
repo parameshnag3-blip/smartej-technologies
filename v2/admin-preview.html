@@ -22,6 +22,7 @@
 <a class="active" href="#overview"><span class="ico">▦</span>Overview</a>
 <a href="#products"><span class="ico">◈</span>Products</a>
 <a href="#product-management"><span class="ico">▣</span>Catalogue</a>
+<a href="#billing"><span class="ico">₹</span>Billing</a>
 <a href="#enquiries"><span class="ico">✉</span>Enquiries</a>
 <a href="#enquiry-management"><span class="ico">☷</span>Enquiry desk</a>
 <a href="#operations"><span class="ico">⚙</span>Operations</a>
@@ -117,6 +118,28 @@
 <div class="tablewrap"><table><thead><tr><th>Time on this device</th><th>Actor</th><th>Event</th><th>Outcome</th><th>Description</th></tr></thead><tbody id="auditRows"></tbody></table></div>
 <p class="muted">Demo records are stored in local browser storage and can be changed or cleared by the browser/user. This is not a tamper-proof audit trail. A real audit log must be server-generated, access-controlled and append-only.</p></div>
 </section>
+<section class="section" style="margin-top:18px" aria-label="Billing and invoice management preview">
+<div class="panel" id="billing">
+<div class="panelhead"><h2>Product Billing &amp; Invoices</h2><span class="muted">Browser-only demo · fictional records</span></div>
+<div class="notice"><strong>Billing preview — not connected to payments or Business Suite records</strong>Use fictional invoice references and item descriptions only. Demo entries stay in this browser. No GST filing, payment collection, bank connection, customer database or legal invoice validation is provided.</div>
+<form id="billingForm" class="product-form" autocomplete="off">
+<label>Invoice reference<input id="billNumber" maxlength="40" required placeholder="e.g. DEMO-INV-004"></label>
+<label>Item / product summary<input id="billItem" maxlength="80" required placeholder="e.g. Sample software licence"></label>
+<label>Amount (₹)<input id="billAmount" type="number" min="0.01" max="100000000" step="0.01" required placeholder="1000"></label>
+<label>Due date<input id="billDue" type="date" required></label>
+<label>Payment stage<select id="billStatus"><option>Draft</option><option>Sent</option><option>Paid</option><option>Overdue</option></select></label>
+<div class="form-actions"><button class="primary-btn" type="submit">Add demo invoice</button></div>
+</form>
+<p id="billingFeedback" class="muted" role="status" aria-live="polite">Only fictional data. No real customer name, phone, email, bank or payment details.</p>
+<div class="grid" aria-label="Illustrative billing totals">
+<div class="card metric"><div class="metrichead">Demo invoices</div><div class="value" id="billCount">—</div><div class="sub">Local sample records</div></div>
+<div class="card metric"><div class="metrichead">Paid total</div><div class="value" id="billPaid">₹0.00</div><div class="sub">Marked paid in this demo</div></div>
+<div class="card metric"><div class="metrichead">Outstanding</div><div class="value" id="billOutstanding">₹0.00</div><div class="sub">Draft, sent or overdue demo total</div></div>
+</div>
+<div class="panel" style="margin-top:16px;box-shadow:none"><div class="panelhead"><h2>Invoice register</h2><div class="form-actions"><button class="secondary-btn" id="exportBilling" type="button">Download CSV</button><button class="secondary-btn" id="resetBilling" type="button">Reset sample data</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Item summary</th><th>Due date</th><th>Amount</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="billingRows"></tbody></table></div></div>
+<p class="muted">This preview does not change Business Suite invoices and does not send invoices, collect money or connect to a payment gateway. A secure billing system needs authenticated server APIs, audit records, backups and tax/legal review.</p>
+</div></section>
 <section class="panel" id="reports" style="margin-top:18px"><div class="panelhead"><h2>Reports &amp; Analytics</h2><span class="muted">Browser-only sample report</span></div>
 <div class="notice"><strong>Illustrative report only</strong>Numbers below are calculated from local demo records in this browser. They are not company performance, live analytics or financial data.</div>
 <div class="grid" id="reportMetrics" aria-live="polite">
@@ -473,6 +496,75 @@
   $('reportFeedback').textContent='Demo summary CSV download requested. It contains aggregate counts only.';
  });
  refresh();
+})();
+</script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const form=$('billingForm');if(!form)return;
+ const key='smartej_admin_billing_demo_v1';
+ const statuses=['Draft','Sent','Paid','Overdue'];
+ const seed=[
+  {id:'BILL-001',number:'DEMO-INV-001',item:'Sample website package',due:'2026-12-28',amount:12000,status:'Sent'},
+  {id:'BILL-002',number:'DEMO-INV-002',item:'Illustrative software setup',due:'2026-12-30',amount:8500,status:'Paid'},
+  {id:'BILL-003',number:'DEMO-INV-003',item:'Demo support plan',due:'2027-01-05',amount:2500,status:'Draft'}
+ ];
+ let records=seed.map(x=>({...x}));
+ const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00'));
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw!==null){
+   const parsed=JSON.parse(raw);
+   if(!Array.isArray(parsed)||parsed.length>500||!parsed.every(x=>x&&typeof x.id==='string'&&x.id.length<=80&&typeof x.number==='string'&&x.number.length<=40&&typeof x.item==='string'&&x.item.length<=80&&validDate(x.due)&&Number.isFinite(x.amount)&&x.amount>0&&x.amount<=100000000&&statuses.includes(x.status)))throw new Error('Invalid saved demo data');
+   records=parsed;
+  }
+ }catch(e){$('billingFeedback').textContent='Saved billing demo data could not be read. Sample records are shown.';}
+ function money(value){return '₹'+Number(value||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+ function persist(){
+  try{localStorage.setItem(key,JSON.stringify(records));$('billingFeedback').textContent='Demo invoices saved in this browser only. No payment or external request was made.';return true;}
+  catch(e){$('billingFeedback').textContent='Browser storage unavailable; changes were not saved.';return false;}
+ }
+ function cell(row,value){const td=document.createElement('td');td.textContent=String(value);row.append(td);return td;}
+ function render(){
+  const rows=$('billingRows');rows.replaceChildren();
+  records.forEach(item=>{
+   const tr=document.createElement('tr');cell(tr,item.number);cell(tr,item.item);cell(tr,item.due);cell(tr,money(item.amount));
+   const statusCell=cell(tr,'');const badge=document.createElement('span');badge.className='status '+(item.status==='Paid'?'ok':item.status==='Overdue'?'pending':'draft');badge.textContent=item.status;statusCell.append(badge);
+   const actions=cell(tr,'');const wrap=document.createElement('div');wrap.className='row-actions';
+   const select=document.createElement('select');select.setAttribute('aria-label','Change payment stage for '+item.number);
+   statuses.forEach(status=>{const option=document.createElement('option');option.value=status;option.textContent=status;option.selected=status===item.status;select.append(option);});
+   select.addEventListener('change',()=>{const old=item.status;item.status=select.value;if(!persist())item.status=old;render();});
+   const del=document.createElement('button');del.type='button';del.className='row-btn danger';del.textContent='Delete';del.addEventListener('click',()=>{if(!confirm('Delete this fictional demo invoice?'))return;const old=records;records=records.filter(x=>x.id!==item.id);if(!persist())records=old;render();});
+   wrap.append(select,del);actions.append(wrap);
+  });
+  if(!records.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No demo invoices. Add one above.';tr.append(td);rows.append(tr);}
+  const paid=records.filter(x=>x.status==='Paid').reduce((sum,x)=>sum+x.amount,0);
+  const outstanding=records.filter(x=>x.status!=='Paid').reduce((sum,x)=>sum+x.amount,0);
+  $('billCount').textContent=String(records.length);$('billPaid').textContent=money(paid);$('billOutstanding').textContent=money(outstanding);
+ }
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const number=$('billNumber').value.trim(),item=$('billItem').value.trim(),amount=Number($('billAmount').value),due=$('billDue').value;
+  if(!number||!item||!validDate(due)||!Number.isFinite(amount)||amount<=0||amount>100000000){$('billingFeedback').textContent='Enter a valid demo invoice reference, item, amount and due date.';return;}
+  if(records.length>=500){$('billingFeedback').textContent='Demo limit reached: at most 500 invoices.';return;}
+  if(records.some(x=>x.number.toLocaleLowerCase()===number.toLocaleLowerCase())){$('billingFeedback').textContent='That invoice reference already exists in this demo.';$('billNumber').focus();return;}
+  records.unshift({id:'BILL-'+Date.now().toString(36),number,item,due,amount,status:$('billStatus').value});
+  if(persist()){form.reset();$('billDue').value=new Date().toISOString().slice(0,10);render();$('billNumber').focus();}else records.shift();
+ });
+ function csvCell(value){let s=String(value??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+ $('exportBilling').addEventListener('click',()=>{
+  const rows=[['Invoice','Item summary','Due date','Amount INR','Stage'],...records.map(x=>[x.number,x.item,x.due,x.amount,x.status])];
+  const csv='\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='smartej-demo-billing-register.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('billingFeedback').textContent='Fictional billing register CSV prepared from this browser only.';
+ });
+ $('resetBilling').addEventListener('click',()=>{
+  if(!confirm('Reset the billing preview to its fictional sample invoices?'))return;
+  const old=records;records=seed.map(x=>({...x}));if(!persist())records=old;render();
+ });
+ $('billDue').value=new Date().toISOString().slice(0,10);
+ render();
 })();
 </script>
 </body></html>
