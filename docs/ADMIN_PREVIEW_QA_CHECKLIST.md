@@ -177,3 +177,11 @@ node scripts/check-admin-preview.mjs
 ```
 
 This dependency-free script checks unique IDs, in-page anchor targets, inline JavaScript syntax compilation, required demo forms, absence of direct `.innerHTML =` assignments, prototype/sensitive-data warnings, declared document language and viewport, landmark counts, accessible search controls, visible keyboard-focus styling, and the scrollable table wrapper. These are source-level assertions only; they do not prove full WCAG conformance, execute the page, or replace manual desktop/Android browser testing, accessibility review, or security testing.
+
+
+## Browser-local stored data bounds — latest source pass
+- [x] Product, enquiry, support, content and team demo storage now rejects saved arrays over 500 records.
+- [x] Audit preview storage rejects saved arrays over 200 events.
+- [x] Stored text fields and identifiers are length-bounded during load validation; content revision values are bounded to a positive integer range.
+- [x] These checks limit accidental or tampered browser-local demo payloads before rendering; they are not a security boundary and do not protect against a user who controls their browser.
+- [ ] Runtime tests for oversized arrays, oversized fields, invalid record shapes and fallback-to-seed behavior remain pending. No browser/device runtime test was executed in this source pass.
