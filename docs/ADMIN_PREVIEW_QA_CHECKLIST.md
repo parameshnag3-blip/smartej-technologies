@@ -123,3 +123,8 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Form fields have explicit maxlength limits; no real personal or customer data should be entered.
 - [ ] Browser runtime tests for empty input, duplicate input, invalid/tampered select values, malformed localStorage, quota errors, reload persistence and the 200-event cap are not yet executed.
 - [ ] This browser-only audit preview is not a secure, immutable or server-side audit trail.
+
+
+## Production backend planning
+- [x] Added `docs/ADMIN_BACKEND_SECURITY_REQUIREMENTS.md` defining the proposed architecture, role boundaries, authentication, server-side authorization, data model, API requirements, audit, privacy, backup, incident response and production release gates.
+- [ ] Backend, database, identity provider and hosting are not implemented or selected. No paid services are approved; continue with fictional data and ₹0 prototype work only.
