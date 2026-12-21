@@ -1,0 +1,41 @@
+# Admin Dashboard Preview — QA Checklist
+
+**Scope:** browser-only prototype in `v2/admin-preview.html`. This checklist validates the demo interface, not production security or backend behavior.
+
+## Before testing
+- Open the preview on a current desktop or mobile browser.
+- Use only the fictional sample records already shown.
+- Do not enter passwords, personal information, customer details, API keys or payment data.
+- Treat browser-local changes as disposable; clearing site data may remove them.
+
+## Navigation and layout
+- [ ] Each sidebar item opens the matching section.
+- [ ] Active navigation state follows the selected section.
+- [ ] Dashboard search finds relevant visible sample records and handles no-match results.
+- [ ] Keyboard shortcut for search works where supported.
+- [ ] At a narrow mobile width, content remains readable and tables can scroll horizontally.
+- [ ] Buttons and form controls remain reachable without overlapping the page.
+
+## Module checks
+- [ ] Product catalogue: add/edit/search/filter sample products and confirm the displayed state updates.
+- [ ] Enquiries: add or update a sample enquiry, change its status, and confirm the list and counts update.
+- [ ] Support: update a sample ticket and confirm the visible status/priority.
+- [ ] Content workflow: create or update a sample content item and move it through available demo stages.
+- [ ] Team & roles: inspect role labels and confirm the page clearly treats them as illustrative only.
+- [ ] Audit log: confirm demo actions appear as expected and the page does not describe the log as tamper-proof.
+- [ ] Reports: verify displayed totals are clearly marked as sample/demo values.
+- [ ] CSV export: download the aggregate report and open it to confirm headers and rows are readable.
+
+## Data and safety checks
+- [ ] Refresh the page and note which demo changes persist in this browser.
+- [ ] Confirm the page clearly warns that localStorage is browser-local and not secure storage.
+- [ ] Confirm there is no claim of real authentication, server-side authorization, database access or live analytics.
+- [ ] Confirm no real personal/customer data is needed for any test.
+
+## Release boundary
+Passing this checklist means only that the static preview behaves as expected in the tested browser. It does **not** approve production use.
+
+A production admin release remains blocked until managed authentication, server/database-enforced authorization, protected data storage, audit logging, backup/restore testing, privacy review and security testing are implemented and verified. GitHub Pages alone cannot provide these controls.
+
+## Test record
+Record the date, browser/device, viewport, checklist failures and screenshots of non-sensitive UI issues. Do not attach screenshots containing personal data or credentials.
