@@ -159,6 +159,16 @@ footer h4{color:#fff;margin-bottom:12px}
  .footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}
  .form-row{grid-template-columns:1fr;gap:0}
 }
+
+/* Dedicated Odia homepage banner: distinct visual identity and Odia-only supporting labels */
+html[lang="or"] .hero{background:linear-gradient(118deg,#092b3a 0%,#075b5b 52%,#137a78 100%)}
+html[lang="or"] .hero:after{background:radial-gradient(circle at 78% 45%,#f2a94b3d,transparent 34%),linear-gradient(90deg,#062b2a40,transparent 70%)}
+html[lang="or"] .hero .eyebrow{color:#ffe0a6;border-color:#ffffff45;background:#ffffff16}
+html[lang="or"] .hero .gradient{background:linear-gradient(90deg,#ffd58a,#b7f3d5);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[lang="or"] .hero .btn{color:#075b5b}
+html[lang="or"] .hero-art{background:linear-gradient(145deg,#ffffff1c,#ffffff08);border-color:#ffffff45}
+html[lang="or"] .floating{font-size:12px;letter-spacing:0}
+@media(max-width:700px){html[lang="or"] .hero .floating{font-size:10px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -187,10 +197,10 @@ footer h4{color:#fff;margin-bottom:12px}
    <p class="hero-copy" data-i="heroText">We are building useful digital products and technology solutions through AI, software and innovation — designed to solve real problems for people and businesses.</p>
    <div class="hero-actions"><a class="btn" href="#products" data-i="exploreBtn">Explore Products →</a><a class="btn btn-outline" href="#about" data-i="learnBtn">Discover SMARTEJ</a></div>
   </div>
-  <div class="hero-art" aria-label="Technology illustration">
-   <span class="floating float-one">AI • SOFTWARE • INNOVATION</span>
-   <div class="orbit-card"><div class="orbit-icon">✦</div><strong>SMARTEJ</strong><p data-i="artText">Ideas into useful technology</p></div>
-   <span class="floating float-two">BUILD • TEST • GROW</span>
+  <div class="hero-art" aria-label="ପ୍ରଯୁକ୍ତିବିଦ୍ୟାର ଚିତ୍ରଣ" data-i-aria="bannerLabel">
+   <span class="floating float-one" data-i="bannerTop">କୃତ୍ରିମ ବୁଦ୍ଧିମତ୍ତା • ସଫ୍ଟୱେର୍ • ନବସୃଜନ</span>
+   <div class="orbit-card"><div class="orbit-icon">✦</div><strong>SMARTEJ</strong><p data-i="artText">ଚିନ୍ତାଧାରାରୁ ଉପଯୋଗୀ ଟେକ୍ନୋଲୋଜି</p></div>
+   <span class="floating float-two" data-i="bannerBottom">ଗଢ଼ିବା • ପରୀକ୍ଷା • ଉନ୍ନତି</span>
   </div>
  </div>
 </section>
