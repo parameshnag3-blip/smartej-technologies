@@ -39,6 +39,9 @@ for (const feature of ['id="promptSearch"','id="promptCategory"','id="promptCoun
 console.log("PASS: prompt library search, category filters and result status exist");
 for (const feature of ["id=\"noteTitle\"","id=\"noteBody\"","id=\"saveNote\"","id=\"savedNotes\"","id=\"workspaceStatus\"","id=\"noteTotal\"","NOTES_KEY","loadWorkspaceNotes","saveWorkspaceNotes","renderWorkspaceNotes","data-edit-note","data-delete-note"]) assert.ok(html.includes(feature), "Missing local workspace feature: " + feature);
 console.log("PASS: local workspace notes support save, edit, delete and status");
+for (const feature of ["editingNoteId","workspaceNotes.length>=100","workspaceNotes=previous","n.title.length<=80","n.body.length<=3000","Saved notes could not be read"]) assert.ok(html.includes(feature), "Missing workspace safety guard: " + feature);
+console.log("PASS: workspace edit-state, note limits and storage-failure safeguards exist");
+
 
 
 
