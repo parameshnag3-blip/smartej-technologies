@@ -107,15 +107,16 @@ The current admin preview is a browser-only demonstration using fictional sample
 - Real customer/employee data collection or import.
 - Production admin access, merge or deployment.
 
-## Current next action
-
-Founder approved the ₹0-only technology direction. The Supabase Free proof-of-concept checklist, draft schema/RLS review, secure enquiry workflow API/RPC design, and workflow security test cases are now documented on the active draft branch. Continue with documentation and static source review only. Do not create an external account, provision a cloud project, execute SQL, merge, or deploy without separate explicit approval.
-
-## Additional design work completed (2026-12-21)
+## Design work completed (2026-12-21)
 
 - `docs/SUPABASE_FREE_POC_SETUP_CHECKLIST.md` — no-cost setup preparation and acceptance gates; no project created.
 - `supabase/poc_schema_design.sql` and `docs/SUPABASE_POC_SCHEMA_REVIEW.md` — draft six-table schema/RLS design and identified gaps; SQL not executed or security-tested.
 - `docs/SECURE_ENQUIRY_WORKFLOW_API_RPC_DESIGN.md` — proposed role-checked operations, status transitions, transaction atomicity, optimistic concurrency, idempotency, audit requirements and error contract.
 - `docs/ENQUIRY_WORKFLOW_SECURITY_TEST_CASES.md` — positive/negative role, cross-team, atomicity, concurrency, abuse, redaction and recovery test cases.
+- `docs/ADMIN_BACKEND_STATIC_SECURITY_GAP_REVIEW.md` — source-only review found that Auditor currently has raw enquiry and note access via shared RLS helper; audit-event scope, SECURITY DEFINER grants, disabled-user policies and status-model consistency also need remediation.
 
 **Important remaining gaps:** Auditor data redaction is not implemented; trusted write APIs/RPCs are not implemented; public intake and rate limiting are not implemented; audit storage is not tamper-proof; MFA, backup/restore and all runtime security tests remain pending. These documents are design artifacts, not evidence of a working or secure backend.
+
+## Current next action
+
+Remediate the static schema design first: separate Auditor redacted reporting from raw enquiry/note access, narrow audit-event access, review privileged function grants, align disabled-account policies and reconcile the workflow status model. Then conduct another source review. Do not create a Supabase project, execute SQL, merge or deploy without separate explicit approval.
