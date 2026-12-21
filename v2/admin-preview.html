@@ -48,7 +48,16 @@
 <div class="panel" id="enquiries"><div class="panelhead"><h2>Enquiry pipeline</h2><span class="muted">Example workflow</span></div><div class="activity"><span class="dot" style="background:#4361ee"></span><div><strong>New enquiry</strong><small>Received → needs review</small></div><span class="status pending">New</span></div><div class="activity"><span class="dot" style="background:#c17a12"></span><div><strong>Follow-up</strong><small>Assigned → awaiting response</small></div><span class="status pending">Open</span></div><div class="activity"><span class="dot"></span><div><strong>Resolved</strong><small>Closed after response</small></div><span class="status ok">Closed</span></div></div>
 </section>
 <section class="section" style="margin-top:18px" aria-label="Support and content management previews">
-<div class="panel" id="support-management"><div class="panelhead"><h2>Support Management</h2><span class="muted">Fictional ticket examples</span></div><div class="tablewrap"><table><thead><tr><th>Ticket</th><th>Category</th><th>Priority</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr><td>SUP-001</td><td>Product question</td><td><span class="status pending">Normal</span></td><td>Unassigned</td><td><span class="status pending">New</span></td></tr><tr><td>SUP-002</td><td>Technical issue</td><td><span class="status pending">High</span></td><td>Support queue</td><td><span class="status pending">In progress</span></td></tr><tr><td>SUP-003</td><td>Account assistance</td><td><span class="status draft">Low</span></td><td>Unassigned</td><td><span class="status ok">Resolved</span></td></tr></tbody></table></div><p class="muted">Planned controls: assigned-agent access, priority and status history, response log, escalation, requester consent and retention schedule. No live support tickets or personal data are present.</p></div>
+<div class="panel" id="support-management"><div class="panelhead"><h2>Support Management</h2><span class="muted">Browser-only demo · fictional tickets</span></div>
+<form id="supportForm" class="product-form" autocomplete="off">
+<label>Issue summary<input id="supportSummary" maxlength="90" required placeholder="e.g. Demo feature question"></label>
+<label>Category<select id="supportCategory"><option>Product question</option><option>Technical issue</option><option>Account assistance</option><option>Other</option></select></label>
+<label>Priority<select id="supportPriority"><option>Normal</option><option>High</option><option>Low</option></select></label>
+<div class="form-actions"><button class="primary-btn" type="submit">Create ticket</button></div>
+</form>
+<p id="supportFeedback" class="muted" role="status" aria-live="polite">Use fictional summaries only. Do not enter names, contact details, passwords or real support requests.</p>
+<div class="tablewrap"><table><thead><tr><th>Ticket</th><th>Issue summary</th><th>Category</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="supportRows"></tbody></table></div>
+<p class="muted">Demo changes are stored in this browser only. No agent assignment, replies, notifications, backend, login or real support records.</p></div>
 <div class="panel" id="content-management"><div class="panelhead"><h2>Website Content Management</h2><span class="muted">Example publishing queue</span></div><div class="tablewrap"><table><thead><tr><th>Content item</th><th>Language</th><th>Revision</th><th>Stage</th></tr></thead><tbody><tr><td>Company homepage update</td><td>English</td><td>Draft 1</td><td><span class="status pending">Review</span></td></tr><tr><td>Business Suite description</td><td>Odia</td><td>Draft 2</td><td><span class="status draft">Draft</span></td></tr><tr><td>Service announcement</td><td>Hindi</td><td>Draft 1</td><td><span class="status draft">Draft</span></td></tr></tbody></table></div><p class="muted">Planned workflow: draft → preview → reviewer approval → publish, with author attribution, revision history and rollback. Static preview does not publish changes.</p></div>
 </section>
 <section class="section" style="margin-top:18px" aria-label="Enquiry and product module previews">
@@ -189,6 +198,47 @@
   if(enquiries.some(x=>x.summary.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='A demo enquiry with this summary already exists.';summary.focus();return;}
   const next=Math.max(0,...enquiries.map(x=>Number((x.id.match(/^ENQ-(\\d+)$/)||[])[1])||0))+1;
   enquiries.unshift({id:'ENQ-'+String(next).padStart(3,'0'),summary:value,source:source.value,priority:priority.value,stage:'New'});
+  persist();form.reset();render();summary.focus();
+ });
+ render();
+})();
+</script>
+
+<script>
+(function(){
+ const form=document.getElementById('supportForm');if(!form)return;
+ const summary=document.getElementById('supportSummary'),category=document.getElementById('supportCategory'),priority=document.getElementById('supportPriority');
+ const rows=document.getElementById('supportRows'),feedback=document.getElementById('supportFeedback');
+ const key='smartej_admin_support_demo_v1';
+ const statuses=['New','In progress','Waiting','Resolved'];
+ const categories=['Product question','Technical issue','Account assistance','Other'];
+ const priorities=['Low','Normal','High'];
+ const seed=[
+  {id:'SUP-001',summary:'Product information request',category:'Product question',priority:'Normal',status:'New'},
+  {id:'SUP-002',summary:'Demo page display issue',category:'Technical issue',priority:'High',status:'In progress'},
+  {id:'SUP-003',summary:'Sample account help request',category:'Account assistance',priority:'Low',status:'Resolved'}
+ ];
+ let tickets=seed.map(x=>({...x}));
+ try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(x=>x&&typeof x.id==='string'&&typeof x.summary==='string'&&categories.includes(x.category)&&priorities.includes(x.priority)&&statuses.includes(x.status)))tickets=parsed;}}catch(e){feedback.textContent='Saved demo data could not be read; fictional sample tickets are shown.';}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(tickets));feedback.textContent='Ticket changes saved in this browser only; not shared or backed up.';}catch(e){feedback.textContent='Browser storage unavailable; changes may not persist after refresh.';}}
+ function render(){
+  rows.replaceChildren();
+  if(!tickets.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No demo tickets. Create one above.';tr.append(td);rows.append(tr);return;}
+  tickets.forEach(ticket=>{
+   const tr=document.createElement('tr');
+   [ticket.id,ticket.summary,ticket.category,ticket.priority].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});
+   const statusCell=document.createElement('td'),badge=document.createElement('span');badge.className='status '+(ticket.status==='Resolved'?'ok':ticket.status==='Waiting'?'draft':'pending');badge.textContent=ticket.status;statusCell.append(badge);
+   const actionCell=document.createElement('td'),select=document.createElement('select');select.setAttribute('aria-label','Update status for '+ticket.id);
+   statuses.forEach(s=>{const option=document.createElement('option');option.value=s;option.textContent=s;option.selected=s===ticket.status;select.append(option);});
+   select.addEventListener('change',()=>{ticket.status=select.value;persist();render();});
+   actionCell.append(select);tr.append(statusCell,actionCell);rows.append(tr);
+  });
+ }
+ form.addEventListener('submit',event=>{
+  event.preventDefault();const value=summary.value.trim();if(!value){summary.focus();return;}
+  if(tickets.some(t=>t.summary.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='A ticket with this summary already exists in the demo list.';summary.focus();return;}
+  const next=Math.max(0,...tickets.map(t=>Number((t.id.match(/^SUP-(\d+)$/)||[])[1])||0))+1;
+  tickets.unshift({id:'SUP-'+String(next).padStart(3,'0'),summary:value,category:category.value,priority:priority.value,status:'New'});
   persist();form.reset();render();summary.focus();
  });
  render();
