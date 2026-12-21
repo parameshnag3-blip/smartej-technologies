@@ -31,6 +31,8 @@ console.log("PASS: mobile touch targets, safe-area spacing, focus and reduced-mo
 for (const feature of ["Conversation history", 'id="chatHistory"', 'id="newChat"', "loadConversations", "saveCurrentConversation", "openConversation", "data-rename-chat", "data-delete-chat", "localStorage.setItem", "localStorage.removeItem"]) assert.ok(html.includes(feature), "Missing chat history feature: " + feature);
 assert.equal((html.match(/id="newChat"/g)||[]).length,1,"New chat control ID must be unique");
 console.log("PASS: local conversation history, new chat, rename and delete controls exist");
+for (const safeguard of ['id="historyStatus"', 'role="status"', 'maxlength="4000"', 'Could not save: browser storage may be full or unavailable']) assert.ok(html.includes(safeguard), "Missing chat history safeguard: " + safeguard);
+console.log("PASS: local storage status and message length safeguards exist");
 
 
 function localeBlock(locale) {
