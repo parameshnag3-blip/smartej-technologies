@@ -128,3 +128,11 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 ## Production backend planning
 - [x] Added `docs/ADMIN_BACKEND_SECURITY_REQUIREMENTS.md` defining the proposed architecture, role boundaries, authentication, server-side authorization, data model, API requirements, audit, privacy, backup, incident response and production release gates.
 - [ ] Backend, database, identity provider and hosting are not implemented or selected. No paid services are approved; continue with fictional data and ₹0 prototype work only.
+
+
+## Database and API planning (documentation only)
+- [x] Added `docs/ADMIN_DATABASE_SCHEMA.md` with proposed entities, relationships, ownership scope, indexes, privacy/retention and migration principles.
+- [x] Added `docs/ADMIN_API_CONTRACT.md` with illustrative route families, role/permission matrix, request/response conventions, validation, pagination, rate limits, audit and testing requirements.
+- [ ] No database, API server, authentication, authorization service or production integration has been implemented.
+- [ ] Schema, role matrix, data inventory, privacy/retention rules, vendors and recurring costs require Founder review before backend implementation.
+- [ ] Continue to use fictional sample data only; no paid services are approved.
