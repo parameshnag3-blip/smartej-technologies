@@ -74,3 +74,13 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Editing an existing item preserves its current workflow stage.
 - [x] Demo stage action now follows Draft → Review → Approved → Published → Draft.
 - [ ] Manual browser interaction and persistence checks for each transition remain unexecuted.
+
+
+## Product, enquiry, support and team source review (latest pass)
+- [x] Product demo uses textContent for product names and validates duplicate names before adding or editing.
+- [x] Product edit, cancel-edit and delete actions are wired to the browser-only demo state.
+- [x] Enquiry stage options are constrained to the defined demo stages; new references are generated from existing ENQ numeric IDs.
+- [x] Support status options are constrained to the defined demo statuses; new ticket references are generated from existing SUP numeric IDs.
+- [x] Team role changes are checked against the defined illustrative role list before saving.
+- [x] All eight inline JavaScript blocks still pass syntax compilation; no duplicate HTML IDs or broken in-page anchors were found in this source pass.
+- [ ] Browser interaction, storage-failure behavior and repeated rapid submissions remain untested at runtime.
