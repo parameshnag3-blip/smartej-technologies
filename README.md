@@ -16,9 +16,9 @@ https://parameshnag3-blip.github.io/smartej-technologies/
 
 ## Business AI prototype
 
-- `SMARTEJ_BUSINESS_AI_v1-1.html` is a standalone front-end demonstration for customer, order, sales, inventory, invoice, report and workflow concepts.
-- [Open the Business AI prototype](https://parameshnag3-blip.github.io/smartej-technologies/SMARTEJ_BUSINESS_AI_v1-1.html).
-- It stores records in this browser only and uses sample data. It has no secure login, cloud database, real AI model, payment gateway, GST integration or automatic messaging. Only navigation labels are translated; most content remains English. Do not use it for real customer data or transactions.
+- `SMARTEJ_BUSINESS_AI_v1-1.html` is a standalone, browser-based Business Suite prototype covering customer, order, sales, inventory, invoice, reports, workflow and a Profit Planner. The Profit Planner estimates contribution margin, break-even units, monthly profit and units required for a target profit.
+- [Open the Business AI prototype](https://parameshnag3-blip.github.io/smartej-technologies/SMARTEJ_BUSINESS_AI_v1-1.html). The English and seven translated homepages link directly to this prototype from the SMARTEJ BUSINESS product card.
+- Business records are stored in the current browser only; planner scenarios are not saved. It has no secure login, cloud database, production AI model, payment gateway, GST filing integration or automatic messaging. Most workspace content remains English. Use sample or non-sensitive test data only; do not rely on it for real accounting, tax, investment or business decisions. Planner outputs are estimates and exclude taxes, GST, financing costs, owner salary and demand variability.
 
 ## Assets and maintenance
 
