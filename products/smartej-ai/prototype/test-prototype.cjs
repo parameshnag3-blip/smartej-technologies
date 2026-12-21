@@ -28,6 +28,9 @@ for (const rule of [":focus-visible", "prefers-reduced-motion", "env(safe-area-i
   assert.ok(html.includes(rule), "Missing responsive/accessibility rule: " + rule);
 }
 console.log("PASS: mobile touch targets, safe-area spacing, focus and reduced-motion styles exist");
+for (const feature of ["Conversation history", 'id="chatHistory"', 'id="newChat"', "loadConversations", "saveCurrentConversation", "openConversation", "data-rename-chat", "data-delete-chat", "localStorage.setItem", "localStorage.removeItem"]) assert.ok(html.includes(feature), "Missing chat history feature: " + feature);
+assert.equal((html.match(/id="newChat"/g)||[]).length,1,"New chat control ID must be unique");
+console.log("PASS: local conversation history, new chat, rename and delete controls exist");
 
 
 function localeBlock(locale) {
