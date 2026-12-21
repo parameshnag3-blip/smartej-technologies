@@ -6,6 +6,10 @@ Official static website repository for SMARTEJ TECHNOLOGIES.
 
 https://parameshnag3-blip.github.io/smartej-technologies/
 
+## Company strategy
+
+- `COMPANY_BLUEPRINT.md` records the company vision, planned divisions, product strategy, quality principles, business-model hypotheses and staged 90-day execution plan. It distinguishes current prototypes from planned capabilities.
+
 ## Website pages
 
 - `index.html` — English homepage
