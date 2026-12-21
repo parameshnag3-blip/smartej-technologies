@@ -58,7 +58,16 @@
 <p id="supportFeedback" class="muted" role="status" aria-live="polite">Use fictional summaries only. Do not enter names, contact details, passwords or real support requests.</p>
 <div class="tablewrap"><table><thead><tr><th>Ticket</th><th>Issue summary</th><th>Category</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="supportRows"></tbody></table></div>
 <p class="muted">Demo changes are stored in this browser only. No agent assignment, replies, notifications, backend, login or real support records.</p></div>
-<div class="panel" id="content-management"><div class="panelhead"><h2>Website Content Management</h2><span class="muted">Example publishing queue</span></div><div class="tablewrap"><table><thead><tr><th>Content item</th><th>Language</th><th>Revision</th><th>Stage</th></tr></thead><tbody><tr><td>Company homepage update</td><td>English</td><td>Draft 1</td><td><span class="status pending">Review</span></td></tr><tr><td>Business Suite description</td><td>Odia</td><td>Draft 2</td><td><span class="status draft">Draft</span></td></tr><tr><td>Service announcement</td><td>Hindi</td><td>Draft 1</td><td><span class="status draft">Draft</span></td></tr></tbody></table></div><p class="muted">Planned workflow: draft → preview → reviewer approval → publish, with author attribution, revision history and rollback. Static preview does not publish changes.</p></div>
+<div class="panel" id="content-management"><div class="panelhead"><h2>Website Content Management</h2><span class="muted">Browser-only publishing workflow demo</span></div>
+<form id="contentForm" class="product-form" autocomplete="off">
+<label>Content title<input id="contentTitle" maxlength="90" required placeholder="e.g. Company service announcement"></label>
+<label>Language<select id="contentLanguage"><option>English</option><option>Odia</option><option>Hindi</option></select></label>
+<label>Content stage<select id="contentStage"><option>Draft</option><option>Review</option></select></label>
+<div class="form-actions"><button class="primary-btn" type="submit">Add content</button></div>
+</form>
+<p id="contentFeedback" class="muted" role="status" aria-live="polite">Demo titles and sample text only. This does not publish to the live website.</p>
+<div class="tablewrap"><table><thead><tr><th>Content item</th><th>Language</th><th>Revision</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="contentRows"></tbody></table></div>
+<p class="muted">Local browser demo only: no CMS backend, user roles, approval authority, revision history service or publishing connection.</p></div>
 </section>
 <section class="section" style="margin-top:18px" aria-label="Enquiry and product module previews">
 <div class="panel" id="enquiry-management"><div class="panelhead"><h2>Enquiry management</h2><span class="muted">Browser-only demo · fictional records</span></div>
@@ -240,6 +249,47 @@
   const next=Math.max(0,...tickets.map(t=>Number((t.id.match(/^SUP-(\d+)$/)||[])[1])||0))+1;
   tickets.unshift({id:'SUP-'+String(next).padStart(3,'0'),summary:value,category:category.value,priority:priority.value,status:'New'});
   persist();form.reset();render();summary.focus();
+ });
+ render();
+})();
+</script>
+
+<script>
+(function(){
+ const form=document.getElementById('contentForm');if(!form)return;
+ const title=document.getElementById('contentTitle'),language=document.getElementById('contentLanguage'),stage=document.getElementById('contentStage');
+ const rows=document.getElementById('contentRows'),feedback=document.getElementById('contentFeedback');
+ const key='smartej_admin_content_demo_v1';
+ const stages=['Draft','Review','Approved','Published'];
+ const languages=['English','Odia','Hindi'];
+ const seed=[
+  {id:'CNT-001',title:'Company homepage update',language:'English',revision:1,stage:'Review'},
+  {id:'CNT-002',title:'Business Suite description',language:'Odia',revision:2,stage:'Draft'},
+  {id:'CNT-003',title:'Service announcement',language:'Hindi',revision:1,stage:'Draft'}
+ ];
+ let items=seed.map(x=>({...x}));
+ try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&languages.includes(x.language)&&Number.isInteger(x.revision)&&stages.includes(x.stage)))items=parsed;}}catch(e){feedback.textContent='Saved demo data could not be read; fictional sample content is shown.';}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(items));feedback.textContent='Content demo saved in this browser only. Nothing was published.';}catch(e){feedback.textContent='Browser storage unavailable; changes may not persist after refresh.';}}
+ function render(){
+  rows.replaceChildren();
+  if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No demo content items. Add one above.';tr.append(td);rows.append(tr);return;}
+  items.forEach(item=>{
+   const tr=document.createElement('tr');
+   [item.id,item.title,item.language,'Draft '+item.revision].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
+   const state=document.createElement('td'),badge=document.createElement('span');badge.className='status '+(item.stage==='Approved'||item.stage==='Published'?'ok':item.stage==='Review'?'pending':'draft');badge.textContent=item.stage;state.append(badge);
+   const actions=document.createElement('td'),wrap=document.createElement('div');wrap.className='row-actions';
+   const edit=document.createElement('button');edit.type='button';edit.className='row-btn';edit.textContent='Edit';edit.addEventListener('click',()=>{title.value=item.title;language.value=item.language;stage.value=item.stage==='Draft'||item.stage==='Review'?item.stage:'Draft';title.dataset.editId=item.id;form.querySelector('button[type="submit"]').textContent='Save revision';title.focus();});
+   const advance=document.createElement('button');advance.type='button';advance.className='row-btn';advance.textContent=item.stage==='Draft'?'Send to review':item.stage==='Review'?'Approve':'Reset';advance.addEventListener('click',()=>{if(item.stage==='Draft')item.stage='Review';else if(item.stage==='Review')item.stage='Approved';else item.stage='Draft';persist();render();});
+   wrap.append(edit,advance);actions.append(wrap);tr.append(state,actions);rows.append(tr);
+  });
+ }
+ form.addEventListener('submit',event=>{
+  event.preventDefault();const value=title.value.trim();if(!value){title.focus();return;}
+  const editId=title.dataset.editId;
+  if(items.some(x=>x.title.toLocaleLowerCase()===value.toLocaleLowerCase()&&x.id!==editId)){feedback.textContent='A content item with this title already exists.';title.focus();return;}
+  if(editId){const item=items.find(x=>x.id===editId);if(item){item.title=value;item.language=language.value;item.revision+=1;item.stage=stage.value;}delete title.dataset.editId;form.querySelector('button[type="submit"]').textContent='Add content';}
+  else{const next=Math.max(0,...items.map(x=>Number((x.id.match(/^CNT-(\\d+)$/)||[])[1])||0))+1;items.unshift({id:'CNT-'+String(next).padStart(3,'0'),title:value,language:language.value,revision:1,stage:stage.value});}
+  persist();form.reset();render();
  });
  render();
 })();
