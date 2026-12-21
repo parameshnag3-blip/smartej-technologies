@@ -1,124 +1,109 @@
 # Admin Dashboard & Enquiry Management — Six-Phase Execution Tracker
 
 **Status date:** 2026-12-21  
-**Scope:** Admin Dashboard Preview and Enquiry Management delivery track only. This is not the full SMARTEJ TECHNOLOGIES company roadmap.  
-**Budget rule:** ₹0 work only unless the founder explicitly approves a cost.  
-**Release rule:** Keep all work in the draft pull request. Do not merge, deploy, connect paid services, or use real customer data without explicit approval.
+**Scope:** Admin Dashboard and Enquiry Management delivery track only; not the full company roadmap.  
+**Budget rule:** ₹0 unless the Founder explicitly approves a cost.  
+**Release rule:** Keep the dashboard work in its draft pull request. Do not merge, deploy, provision services, or use real customer data without explicit approval.
 
 ## Executive status
 
-The six phases can be managed as one coordinated programme, with documentation, interface work, and free source-level checks progressed together. They cannot honestly be marked complete simultaneously: backend implementation depends on approved technical choices and may require infrastructure; runtime/security testing depends on an implemented system; production launch depends on passing those gates.
+The programme has six sequential phases. Documentation and static prototype work can progress at ₹0. Backend provisioning, real data, security testing and production release remain gated. Do not describe a browser-only preview as a live admin system.
 
-## Phase 1 — Requirements and scope freeze
-**Status: Mostly complete; founder review still required.**
+## Phase 1 — Requirements and planning
 
-Deliverables:
-- Admin modules and user journeys.
-- Prototype boundaries and safe sample-data rules.
-- Enquiry workflow, fields, actors, and acceptance criteria.
-- Product and operations scope.
-
-Exit gate:
-- Founder confirms the initial module scope and priority order.
-- No unresolved requirement that changes data sensitivity or access boundaries.
-
-## Phase 2 — Data model, API and security design
-**Status: Documentation prepared; not implemented.**
+**Status: Planning package prepared; Founder policy approval pending.**
 
 Deliverables:
-- Conceptual admin database schema.
-- Illustrative admin API contract.
-- Backend security requirements and role/permission boundaries.
-- Enquiry database design and security test specification.
-- Backend implementation roadmap.
+- Admin module scope and priority order.
+- User roles, intended access boundaries and user journeys.
+- Enquiry fields, data minimization, workflow states and transitions.
+- Functional acceptance criteria and non-functional requirements.
+- Supporting database design, API contract and security test specifications.
 
-Exit gate:
-- Technical architecture, hosting/database provider, data region, privacy obligations and cost ceiling are explicitly approved.
-- Security design reviewed before any real data is accepted.
+Primary record: `docs/ADMIN_PHASE1_REQUIREMENTS_FREEZE.md`.
 
-## Phase 3 — Admin interface and workflow prototype
-**Status: Browser-only preview and module demos exist; runtime verification remains.**
+**Exit gate:** Founder confirms first production scope, role/access matrix, data fields, retention/privacy approach and operational owner. No vendor or cost approval is implied.
 
-Modules:
-- Overview and dashboard search.
-- Product catalogue.
-- Enquiry management.
-- Support management.
-- Content workflow.
-- Team/role roster.
-- Audit-log preview.
-- Aggregate reports/CSV export.
+## Phase 2 — Technology and cost research
 
-Remaining work:
-- Run manual desktop and Android browser tests.
-- Verify keyboard navigation, mobile layout, forms, storage failures, reload behavior and CSV export.
-- Fix defects found and record evidence in the QA checklist.
+**Status: Next; research only.**
 
-Boundary:
-- Browser localStorage is not a secure database. Demo role labels are not authorization. The audit preview is not an immutable audit service.
+Compare at least two suitable backend/database/identity approaches. Record:
+- Free-tier quotas, usage limits and billing triggers.
+- Whether a payment method is required and what could cause charges.
+- India data-region availability and data-transfer implications.
+- Authentication/MFA, server-side authorization and row-level controls.
+- Backup/restore, audit, exportability, account recovery and vendor exit.
+- Operational complexity and realistic ₹0 limitations.
 
-## Phase 4 — Backend, database and authentication
-**Status: Not started; blocked on architecture and explicit approval.**
+**Exit gate:** A written vendor-neutral comparison and recommendation. No account creation, credentials, payment method, provisioning or paid commitment without explicit Founder approval.
 
-Required work after approval:
-- Select and configure an affordable, suitable backend/database.
-- Implement invitation-based admin authentication and secure sessions.
-- Enforce authorization on the server for every action and record.
-- Implement validated APIs, migrations, backups, rate limits and audit events.
-- Replace browser-only demo storage with server-backed records.
+## Phase 3 — Secure backend foundation
 
-No backend, database, live login, or production API is claimed to exist today. Do not create paid resources or spend money without approval.
+**Status: Not started; blocked on Phase 2 review and explicit approval.**
 
-## Phase 5 — Integrate admin modules
-**Status: Not started; depends on Phase 4.**
+Only after approval:
+- Create separate development/test environments.
+- Configure managed authentication and privileged-account MFA.
+- Implement server-side authorization and record-scope checks.
+- Add versioned migrations, private database access, secrets management, rate limits and safe logging.
+- Verify negative authorization tests before any real data.
 
-Recommended implementation order:
-1. Identity, roles and permissions.
-2. Enquiry intake and management.
-3. Product catalogue.
-4. Support operations.
-5. Content review and publishing workflow.
-6. Team administration.
-7. Audit trail.
-8. Reports and controlled exports.
+## Phase 4 — Enquiry Management
 
-Exit gate:
-- Each module uses the same trusted identity, authorization, validation and audit services.
-- No module relies on client-side checks as its security boundary.
+**Status: Requirements and prototype prepared; production implementation not started.**
 
-## Phase 6 — Testing, security and launch readiness
-**Status: Plans/checklists exist; execution is pending.**
+After the secure foundation:
+- Implement intake, list/detail, assignment, status transitions and internal notes.
+- Add server validation, bounded pagination, concurrency controls and server-side audit.
+- Connect the UI only to authenticated APIs.
+- Test every role's allowed and denied access using synthetic records.
 
-Required work:
+## Phase 5 — Other Admin Modules
+
+**Status: Static previews only; production integration not started.**
+
+Implement incrementally after the enquiry vertical slice:
+1. Product catalogue.
+2. Support tickets and assignment.
+3. Content drafts, review and publishing.
+4. Team and role administration.
+5. Audit views.
+6. Aggregate reports and controlled exports.
+
+Every module must use the same trusted identity, authorization, validation, audit and privacy controls.
+
+## Phase 6 — Production security testing and launch readiness
+
+**Status: Test plans prepared; execution pending a working backend.**
+
+Required evidence:
 - Automated unit, integration and end-to-end tests.
-- Negative authorization tests, cross-user/team isolation tests and input validation tests.
-- Backup/restore and failure-recovery checks.
-- Accessibility and responsive-device review.
-- Privacy, retention and incident-response review.
-- Founder acceptance and a separate explicit launch approval.
+- Negative authorization and cross-team isolation tests.
+- Input validation, rate-limit and concurrency tests.
+- Backup/restore and failure-recovery evidence.
+- Accessibility and real-device checks.
+- Privacy, retention, incident response and independent security review.
+- Explicit Founder acceptance and separate production launch approval.
 
-Exit gate:
-- All critical tests pass with recorded evidence.
-- No unresolved critical/high security issue.
-- Production data, privacy notices, support ownership, monitoring and rollback are ready.
-- Launch is explicitly approved by the founder.
+## Current implementation boundary
 
-## Work that can proceed together now at ₹0
+The current admin preview is a browser-only demonstration using fictional sample data and localStorage. It has no real login, backend, database, server-side authorization, immutable audit service or live analytics. The role labels are illustrative. Do not enter real customer or confidential data.
 
-- Improve the existing static admin prototype.
-- Complete and maintain requirements/design documents.
-- Prepare synthetic test data and executable test cases.
-- Run source-level checks and manual browser QA where available.
-- Record defects, decisions and evidence in this tracker and QA checklist.
+## Work permitted now at ₹0
 
-## Work that must remain gated
+- Requirements and design documentation.
+- Vendor-neutral research without creating accounts.
+- Static UI refinement and source-level checks.
+- Synthetic data and test-case preparation.
 
-- Paid hosting, domains, database plans, email/SMS/OTP services or AI APIs.
-- Creating or connecting production credentials and cloud resources.
-- Collecting or importing real customer data.
-- Deploying a live admin console or enabling real user access.
-- Merging the draft PR or publishing changes.
+## Explicitly gated work
+
+- Paid hosting, domain, database, email/SMS/OTP or AI services.
+- External account creation, credentials or cloud provisioning.
+- Real customer/employee data collection or import.
+- Production admin access, merge or deployment.
 
 ## Current next action
 
-Complete Phase 3 manual browser QA and fix any findings in the draft branch. In parallel, keep the Phase 4 architecture decision list ready, but do not activate infrastructure or incur costs.
+Begin Phase 2 as research-only work. Keep all options unprovisioned and report any free-tier billing risks before seeking approval.
