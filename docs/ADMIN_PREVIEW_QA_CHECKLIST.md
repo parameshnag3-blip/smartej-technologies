@@ -142,3 +142,8 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [x] Added `docs/ADMIN_BACKEND_IMPLEMENTATION_ROADMAP.md` with phase gates, module sequence, definition of done, ₹0 work boundaries and current blockers.
 - [ ] First production module, roles, data purpose/retention and technical vendor remain subject to Founder approval.
 - [ ] No backend, database, identity provider or production API has been implemented by this roadmap.
+## Enquiry management requirements (planning only)
+- [x] Added docs/ENQUIRY_MANAGEMENT_REQUIREMENTS.md defining actors, data minimization, workflow transitions, record-level access, illustrative API behavior, audit, privacy, synthetic tests, acceptance criteria and release blockers.
+- [ ] Requirements are conceptual only; no enquiry backend, database, authentication or API has been implemented.
+- [ ] Founder review and privacy/security/cost approval are required before production implementation.
+- [ ] Continue using fictional data only; ₹0 prototype/documentation work only and no paid service is approved.
