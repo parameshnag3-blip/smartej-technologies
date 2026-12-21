@@ -66,7 +66,7 @@
 <form id="contentForm" class="product-form" autocomplete="off">
 <label>Content title<input id="contentTitle" maxlength="90" required placeholder="e.g. Company service announcement"></label>
 <label>Language<select id="contentLanguage"><option>English</option><option>Odia</option><option>Hindi</option></select></label>
-<label>Content stage<select id="contentStage"><option>Draft</option><option>Review</option></select></label>
+<label>Content stage<select id="contentStage"><option>Draft</option><option>Review</option><option>Approved</option><option>Published</option></select></label>
 <div class="form-actions"><button class="primary-btn" type="submit">Add content</button></div>
 </form>
 <p id="contentFeedback" class="muted" role="status" aria-live="polite">Demo titles and sample text only. This does not publish to the live website.</p>
@@ -314,8 +314,8 @@
    [item.title,item.language,String(item.revision)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
    const state=document.createElement('td'),badge=document.createElement('span');badge.className='status '+(item.stage==='Approved'||item.stage==='Published'?'ok':item.stage==='Review'?'pending':'draft');badge.textContent=item.stage;state.append(badge);
    const actions=document.createElement('td'),wrap=document.createElement('div');wrap.className='row-actions';
-   const edit=document.createElement('button');edit.type='button';edit.className='row-btn';edit.textContent='Edit';edit.addEventListener('click',()=>{title.value=item.title;language.value=item.language;stage.value=item.stage==='Draft'||item.stage==='Review'?item.stage:'Draft';title.dataset.editId=item.id;form.querySelector('button[type="submit"]').textContent='Save revision';title.focus();});
-   const advance=document.createElement('button');advance.type='button';advance.className='row-btn';advance.textContent=item.stage==='Draft'?'Send to review':item.stage==='Review'?'Approve':'Reset';advance.addEventListener('click',()=>{if(item.stage==='Draft')item.stage='Review';else if(item.stage==='Review')item.stage='Approved';else item.stage='Draft';persist();render();});
+   const edit=document.createElement('button');edit.type='button';edit.className='row-btn';edit.textContent='Edit';edit.addEventListener('click',()=>{title.value=item.title;language.value=item.language;stage.value=stages.includes(item.stage)?item.stage:'Draft';title.dataset.editId=item.id;form.querySelector('button[type="submit"]').textContent='Save revision';title.focus();});
+   const advance=document.createElement('button');advance.type='button';advance.className='row-btn';advance.textContent=item.stage==='Draft'?'Send to review':item.stage==='Review'?'Approve':item.stage==='Approved'?'Publish':'Reset to draft';advance.addEventListener('click',()=>{const next={Draft:'Review',Review:'Approved',Approved:'Published',Published:'Draft'};item.stage=next[item.stage]||'Draft';persist();render();});
    wrap.append(edit,advance);actions.append(wrap);tr.append(state,actions);rows.append(tr);
   });
  }
