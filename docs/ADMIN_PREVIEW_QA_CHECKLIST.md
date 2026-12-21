@@ -67,3 +67,10 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 - [ ] Runtime checks for create/edit/delete, corrupted storage, storage quota errors, and CSV download still require browser execution.
 - [ ] This source review does not establish security, real authentication, server persistence, or production readiness.
 
+
+
+## Content workflow source review (latest update)
+- [x] Content stage selector includes Draft, Review, Approved and Published for editing.
+- [x] Editing an existing item preserves its current workflow stage.
+- [x] Demo stage action now follows Draft → Review → Approved → Published → Draft.
+- [ ] Manual browser interaction and persistence checks for each transition remain unexecuted.
