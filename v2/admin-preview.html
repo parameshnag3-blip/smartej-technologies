@@ -429,6 +429,7 @@
   const a=actor.value.trim(),d=detail.value.trim();
   if(!a||!d){(!a?actor:detail).focus();return;}
   events.unshift({id:'AUD-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),time:new Date().toLocaleString(),actor:a,type:type.value,outcome:outcome.value,detail:d});
+  if(events.length>200)events.length=200;
   persist();form.reset();render();actor.focus();
  });
  render();
