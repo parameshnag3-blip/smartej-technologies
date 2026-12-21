@@ -1,79 +1,148 @@
-# Secure Backend Provider Evaluation
+# SMARTEJ TECHNOLOGIES — Phase 2 Technology and Cost Research
 
-**Status:** Architecture evaluation only — no provider has been connected and no customer data should be entered.
+**Status:** Desk research completed; no provider selected or provisioned  
+**Research date:** 21 December 2026  
+**Budget constraint:** ₹0. No payment method, subscription, account, cloud project or external credential is authorized by this research.  
+**Scope:** Future Admin Dashboard and Enquiry Management backend.
 
-**Prepared:** 2026-12-21  
-**Scope:** SMARTEJ TECHNOLOGIES website administration, enquiry management, product catalogue, support/content workflows, and future Business Suite services.
+## 1. Decision question
 
-## Executive recommendation
+Which backend approach can support a secure, relational admin workflow while keeping initial experimentation at ₹0 and avoiding accidental billing?
 
-Use **Supabase (PostgreSQL, Auth, Storage) as the leading candidate for the first secure admin backend**, subject to a proof-of-concept and security review. Keep **Firebase as a credible alternative**, especially if the product roadmap becomes strongly mobile/realtime-first.
+The first backend slice is expected to support managed admin identity, roles, enquiries, assignment, workflow transitions, audit events and database-enforced access control.
 
-This is a provisional architecture decision, not a production approval or a claim of legal compliance. Do not create a paid project or enter real personal/customer data until the founder approves the cost and the security acceptance checks below pass.
+## 2. Shortlist
 
-## Provider comparison
-
-| Area | Supabase | Firebase |
+| Requirement | Supabase Free | Firebase Spark |
 |---|---|---|
-| Data model | Managed PostgreSQL; relational tables, constraints, joins and SQL suit enquiries, products, roles, tickets, audit events and business records. | Cloud Firestore is a document database; flexible for app-centric data, but relational reporting and cross-record consistency need more deliberate modelling. |
-| India region | Specific AWS region Mumbai: `ap-south-1`. Supabase says the selected region hosts the primary Postgres database, Auth and Storage. | Firestore offers Mumbai `asia-south1` and Delhi `asia-south2`; choose the database location at creation. |
-| Free starting point | $0 tier currently includes 500 MB database, 50,000 monthly active users, 1 GB file storage and 5 GB egress. Free projects can pause after one week inactive. | Spark plan has no-cost usage quotas. Firestore free quota currently includes 1 GiB stored data, 50,000 document reads/day, 20,000 writes/day and 20,000 deletes/day. |
-| Paid baseline | Pro starts at $25/month, includes daily database backups retained for 7 days and 8 GB disk; usage/compute can add cost. | Blaze is pay-as-you-go after no-cost quotas; exact cost depends on reads, writes, storage, transfer and other Google Cloud services. |
-| Access control | PostgreSQL Row Level Security (RLS), SQL grants, Supabase Auth and database-side policies. Every exposed table still needs correctly configured grants, policies and tests. | Firebase Authentication plus Firestore Security Rules; rules must be designed and tested for every collection and operation. |
-| Backup | Automatic daily database backups are not included in Free; Pro includes 7-day daily backups. Storage objects need a separate backup plan. | Firestore backup/restore and point-in-time recovery are billed features; export/backup configuration must be planned and costed. |
-| Operational fit | Strong fit for structured admin workflows, role-based data access, financial/business records and audit reporting. | Strong fit for mobile SDKs, realtime app features, push notifications and flexible document data. |
+| Data model | PostgreSQL relational database; strong fit for linked enquiries, users, roles, teams, notes and audit history | Cloud Firestore document database; good for app-centric documents, but relationships and reporting require deliberate modelling |
+| Published free database allowance | 500 MB per project | 1 GiB stored data |
+| Published free request allowance | 5 GB egress; 50,000 monthly active Auth users; other plan limits apply | Firestore: 50,000 reads/day, 20,000 writes/day, 20,000 deletes/day and 10 GiB outbound transfer/month |
+| India region | Specific AWS Mumbai region `ap-south-1` | Firestore Mumbai `asia-south1` and Delhi `asia-south2` |
+| Access-control model | PostgreSQL grants + Row Level Security (RLS) + Supabase Auth | Firebase Authentication + Firestore Security Rules |
+| Inactivity / quota behavior | Free projects may pause after low activity over a 7-day period | Spark service quota exhaustion can shut off the affected product for the rest of the calendar month |
+| Backups | No automatic daily database backups on Free; manual CLI export is available. Pro includes daily backups retained for 7 days | Scheduled Firestore backups and restore require Blaze billing; backup storage and restore operations are billable |
+| Server-side functions | Supabase Edge Functions have plan quotas; verify exact limits and regional execution before use | Cloud Functions require Blaze; Blaze links a Google Cloud Billing account and payment method |
+| Free start | Free plan is available; do not add a paid plan | Spark is available without payment information for most Firebase features |
+| Key risk | Free project pausing and lack of automatic backups make it unsuitable as the sole production system | Security Rules and document modelling need careful tests; server-side functions and managed backups introduce billing-account dependency |
 
-## Why Supabase is the current front-runner
+Quotas and terms can change. Recheck the provider's live pricing and product pages immediately before any account or architecture decision.
 
-1. SMARTEJ's planned admin data is naturally relational: users and roles, enquiries, products, support tickets, content revisions and audit events.
-2. PostgreSQL gives us transactions, foreign keys, unique constraints and SQL reporting for consistent business records.
-3. Database-side RLS can enforce row-level access independently of the user interface.
-4. A specific Mumbai region is available for the primary database, Auth and Storage.
-5. We can begin with a non-production proof-of-concept on the free tier, while accepting that it pauses after inactivity and does not provide automatic backups.
+## 3. Cost and billing risk
 
-## Important India data-location and compliance caution
+### Supabase
+- Free plan is listed at $0 and currently includes two active free projects, 500 MB database per project, 50,000 monthly active Auth users, 5 GB egress and 1 GB file storage.
+- Free projects can be paused when database activity is too low over a 7-day period.
+- Free does not include automatic daily database backups; manual database export through the CLI is possible.
+- Pro currently starts at $25/month. Additional compute, storage, egress, custom domain or add-ons may increase the bill.
+- The Free plan is the only acceptable research/prototype tier under the present ₹0 constraint. Do not upgrade.
 
-Selecting Mumbai is a data-location control, **not proof of compliance** with India's Digital Personal Data Protection Act or any other legal requirement. Supabase's data-residency FAQ says some limited processing categories may occur outside the selected region. Firebase regional Firestore placement also does not by itself establish that every associated service or processing operation remains in India.
+### Firebase
+- Spark is a no-cost plan and most features can be started without payment information.
+- Firestore Standard free quota currently includes 1 GiB stored data, 50,000 reads/day, 20,000 writes/day, 20,000 deletes/day and 10 GiB/month outbound transfer.
+- When a Spark quota is exceeded, the affected product can be shut off for the remainder of the calendar month rather than automatically billed.
+- Cloud Functions, scheduled Firestore backups, restore operations and some other services require billing to be enabled.
+- Moving to Blaze links a Google Cloud Billing account and requires a payment method. Usage beyond included no-cost quotas can incur charges.
+- Under the current ₹0 rule, do not enable Blaze or link a billing account.
 
-Before real customer data is collected, document the data flows, subprocessors, retention/deletion, user notices/consent where required, breach handling, access logging, backup location and applicable legal obligations. Obtain qualified legal/security review for the actual use case.
+## 4. Security and architecture fit
 
-## Proposed first architecture (not yet deployed)
+### Supabase strengths
+- PostgreSQL transactions, foreign keys, constraints and relational reporting fit the proposed enquiry workflow.
+- RLS can enforce record-level access in the database in addition to application-layer checks.
+- Managed Auth and a specific Mumbai region are available.
+- The existing logical schema is already relational, so fewer modelling changes are expected.
 
-- **Frontend:** Existing GitHub Pages website remains public and contains no secrets.
-- **Admin authentication:** Supabase Auth, with MFA required for privileged accounts where supported.
-- **Database:** Supabase PostgreSQL in Mumbai (`ap-south-1`), if the proof-of-concept confirms the required service-region behaviour and terms.
-- **Authorization:** Server/database-enforced roles and least-privilege grants; RLS on every exposed table. Founder/Super Admin, Operations Admin, Product Manager, Content Manager, Support Agent and Read-only Analyst roles.
-- **Sensitive actions:** Server-side functions/API only; never place service-role/secret keys in browser JavaScript or the public GitHub repository.
-- **Audit:** Append-only audit events for sign-in/security events and privileged create/update/delete/publish actions; restrict who can read them.
-- **Backups:** Pro daily backups plus independent encrypted exports and a tested restore procedure before production.
-- **Environments:** Separate development/staging and production projects; migrations committed to Git; no real personal data in development.
-- **Initial release scope:** Admin sign-in, enquiry management and product catalogue only. Add support/content modules after the security foundation is proven.
+### Supabase limitations
+- RLS is not automatic security: grants, policies, views, functions and service-role use must all be reviewed.
+- A browser client must never receive a service-role key.
+- Free-tier inactivity pausing and lack of automatic backups mean a Free project cannot be treated as a dependable production service.
+- Region selection is difficult to reverse; migration to a new project is required to change regions.
+- Selecting Mumbai does not by itself establish compliance with Indian privacy law or guarantee that every category of processing stays in India.
 
-## Proof-of-concept acceptance checklist
+### Firebase strengths
+- Mature Android/mobile SDK ecosystem and realtime document updates.
+- Firestore has a Mumbai and Delhi region option.
+- Spark allows a limited no-cost prototype without payment details.
+- Firebase Authentication supports common email and social sign-in methods on the no-cost plan.
 
-- [ ] Confirm exact Mumbai region for database, Auth, Storage and any functions used.
-- [ ] Confirm current terms, DPA, subprocessors, data transfers and retention settings.
-- [ ] Create separate development and staging environments; production remains uncreated.
-- [ ] Implement MFA for privileged users and secure account recovery.
-- [ ] Enable RLS on every exposed table; explicitly revoke unnecessary grants.
-- [ ] Test allow/deny cases for anonymous users, each admin role, cross-tenant access and privilege escalation.
-- [ ] Keep all secret/service-role keys server-side in managed secrets.
-- [ ] Add rate limits, input validation, CSRF/XSS protections and secure session handling.
-- [ ] Log privileged actions without logging passwords, tokens or unnecessary personal data.
-- [ ] Configure encrypted backups, export and restore; demonstrate a successful restore.
-- [ ] Review monthly cost alerts and spending limits before any paid activation.
-- [ ] Complete independent security review before production/customer data.
+### Firebase limitations
+- Firestore is document-oriented; enquiry/team/role/report relationships need careful design and may duplicate data.
+- Security Rules must be tested for every collection, query and write path; UI restrictions are not sufficient.
+- Cloud Functions and scheduled backups require Blaze billing.
+- Phone authentication is billed per SMS; do not design the initial admin login around SMS OTP under a ₹0 budget.
+- Firestore backup and restore operations require billing and can add cost.
 
-## Official references
+## 5. Provisional recommendation
 
-- Supabase regions: https://supabase.com/regions
-- Supabase region and data residency guide: https://supabase.com/docs/guides/platform/regions
+**Keep Supabase as the leading candidate for a future controlled development proof-of-concept, but do not provision it yet.**
+
+Reason:
+1. The current data design is relational.
+2. PostgreSQL transactions and constraints fit assignment and status-history consistency.
+3. Database RLS aligns with the required record-level permission model.
+4. A specific Mumbai region is available.
+5. The project can be evaluated on the Free plan without authorizing paid usage.
+
+This is not a production recommendation. The Free plan's pause and backup limitations are serious blockers for real customer data. If reliable backup/restore and continuous availability cannot be achieved within the approved budget, the correct decision is to remain in prototype mode—not to bypass the safeguards.
+
+Firebase remains a viable alternative if the product later becomes strongly Android/realtime-first and a safe server-side function and backup budget is approved.
+
+## 6. Proposed ₹0-only next-step design
+
+If the Founder later authorizes a development proof-of-concept:
+- Use a separate development project only; production remains uncreated.
+- Use synthetic data only.
+- Choose Mumbai explicitly and record the region before creating the database.
+- Use managed email-based admin authentication; do not use SMS OTP.
+- Implement database-side RLS and least-privilege grants before connecting the UI.
+- Keep service-role/private keys in server-side secrets only; never commit them to GitHub or browser code.
+- Export schema and synthetic data regularly to an owner-controlled offline backup; test restore before relying on the environment.
+- Set usage alerts where available and never attach a payment method or upgrade without explicit approval.
+- Stop if a required feature forces paid billing or if a secure backup/restore path cannot be demonstrated.
+
+## 7. Open questions before provider approval
+
+- Is the initial admin sign-in email/password with MFA, or an invitation-only identity flow?
+- Which exact roles and team scopes are approved?
+- What retention period applies to enquiries and contact details?
+- Who owns support, access reviews and incident response?
+- Is a manual encrypted export acceptable during a development-only proof-of-concept?
+- What maximum monthly budget, if any, could be considered later? Current approved budget remains ₹0.
+
+These are Founder policy decisions, not assumptions to encode in a live service.
+
+## 8. Phase 2 exit status
+
+| Deliverable | Status |
+|---|---|
+| Compare at least two backend approaches | Complete: Supabase and Firebase |
+| Compare data model and security controls | Complete at desk-research level |
+| Check India region options | Complete from official provider documentation |
+| Check free quotas and inactivity behavior | Complete at desk-research level |
+| Identify billing triggers and payment requirements | Complete at desk-research level |
+| Compare backup/restore constraints | Complete at desk-research level |
+| Record migration/vendor-exit concerns | Initial review complete; detailed migration plan required before implementation |
+| Final provider selection | Pending Founder approval |
+| Account creation / provisioning | Not authorized; not done |
+| Payment method / paid service | Not authorized; not done |
+
+**Phase 2 research result:** Supabase is the provisional front-runner for a relational admin system, while Firebase is a credible alternative. Neither is approved for provisioning. No spend has occurred.
+
+## 9. Official references
+
 - Supabase pricing: https://supabase.com/pricing
-- Supabase database backups: https://supabase.com/docs/guides/platform/backups
-- Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
-- Firebase Firestore locations: https://firebase.google.com/docs/firestore/locations
+- Supabase free-project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
+- Supabase regions: https://supabase.com/docs/guides/platform/regions
+- Supabase backups: https://supabase.com/docs/guides/platform/backups
+- Supabase billing FAQ: https://supabase.com/docs/guides/platform/billing-faq
 - Firebase pricing plans: https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
-- Firestore quotas and free tier: https://firebase.google.com/docs/firestore/quotas
+- Firestore quotas: https://firebase.google.com/docs/firestore/quotas
+- Firestore locations: https://firebase.google.com/docs/firestore/locations
+- Firestore backups: https://firebase.google.com/docs/firestore/backups
+- Firebase Authentication: https://firebase.google.com/docs/auth/
+
 
 ---
-**Decision gate:** This document recommends a candidate for a controlled proof-of-concept only. No backend is live, no admin login exists, and no production-readiness claim is made.
+
+This expanded Phase 2 research supersedes earlier quota and billing notes in this file. The original detailed architecture proposal remains in the Git history; no provider has been provisioned.
