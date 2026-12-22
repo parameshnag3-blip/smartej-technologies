@@ -2,7 +2,7 @@
 
 **Review status:** Preliminary source review; not a formal security audit.  
 **Schema:** `supabase/poc_schema_design.sql`  
-**Execution status:** Not parsed or executed by PostgreSQL. No Supabase project was created.
+**Execution status:** The CI workflow executes this draft in an isolated PostgreSQL 16 service with synthetic fixtures and RLS role-isolation assertions. This is not a Supabase/PostgREST integration test. No Supabase project was created.
 
 ## Positive controls present in the draft
 
@@ -50,11 +50,11 @@ The SQL does not define the Supabase project's exposed schemas, API settings, or
 
 **Required action:** Inspect schema USAGE, function EXECUTE, default privileges, PUBLIC grants, and PostgREST exposed schemas in the disposable environment before enabling any client access. Confirm only the intended private schema is excluded from the API.
 
-### 5. Runtime behavior is still unknown
+### 5. Runtime coverage and remaining unknowns
 
-The source-level review cannot establish SQL syntax validity, policy recursion behavior, performance, trigger operation, or actual role behavior.
+The CI workflow now executes the SQL in isolated PostgreSQL 16 and exercises selected RLS read boundaries using synthetic identities. This verifies the tested cases only. It does not establish Supabase Auth/PostgREST behavior, production ownership, policy performance, full trigger behavior, or every negative case.
 
-**Required action:** Run a reviewed migration in a disposable local PostgreSQL/Supabase environment with synthetic identities only; add automated positive and negative RLS integration tests before any UI connection.
+**Required action:** Complete the API exposure and function-owner review, expand negative tests, and run a separate disposable Supabase/PostgREST integration test before any UI connection.
 
 ## Additional tests to add to the permission plan
 
@@ -78,4 +78,4 @@ The repository currently has no Supabase CLI project configuration or deployed A
 
 ## Release decision
 
-**Do not execute this SQL or connect the admin UI to a database yet.** First resolve helper-function API exposure and ownership, then perform SQL parsing/runtime and RLS integration tests in a disposable environment. This note is a design review aid, not certification of security.
+**Do not connect the admin UI to a database or deploy this design yet.** CI now confirms SQL execution and selected RLS role-isolation cases in disposable PostgreSQL 16. Still resolve API schema exposure and SECURITY DEFINER ownership, then test against a disposable Supabase/PostgREST environment. This note is a design review aid, not certification of security.
