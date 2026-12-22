@@ -19,9 +19,9 @@
 
 ### 1. Helper functions are callable by authenticated clients
 
-The draft explicitly grants EXECUTE on `current_admin_role()`, `is_active_admin()`, `is_founder_admin()`, `is_team_member(uuid)`, and `can_access_enquiry(uuid, uuid)` to the `authenticated` role. These functions are used by RLS policies, but because they are in the `public` schema they may also be exposed as callable RPC endpoints in a Supabase/PostgREST configuration that exposes that schema.
+The earlier draft placed policy helpers in `public` and granted authenticated EXECUTE, creating a possible RPC exposure. The current draft moves these helpers into a separate `private` schema, revokes PUBLIC/anon schema access, and grants authenticated USAGE/EXECUTE only so RLS policies can evaluate them. This reduces accidental PostgREST exposure only if the deployed API's exposed-schema list excludes `private`.
 
-**Required action:** Decide whether helper functions should live in a non-API-exposed schema with tightly controlled schema/function privileges, or whether the API exposure configuration explicitly excludes them. Verify with actual PostgREST configuration and authenticated test calls. Do not assume function EXECUTE grants are hidden from clients.
+**Required action:** Explicitly confirm `private` is not in the PostgREST exposed schemas. Test authenticated direct RPC calls and verify they fail, while RLS policies still evaluate correctly. Do not assume the schema is hidden without checking API configuration.
 
 ### 2. SECURITY DEFINER ownership must be explicit and verified
 
@@ -39,7 +39,7 @@ Functions such as `is_team_member(target_team)` and `can_access_enquiry(target_t
 
 The SQL does not define the Supabase project's exposed schemas, API settings, or all database-wide default privileges. Table-level REVOKE statements do not prove that no other inherited or default privilege exists.
 
-**Required action:** Inspect schema USAGE, function EXECUTE, default privileges, PUBLIC grants, and PostgREST exposed schemas in the disposable environment before enabling any client access.
+**Required action:** Inspect schema USAGE, function EXECUTE, default privileges, PUBLIC grants, and PostgREST exposed schemas in the disposable environment before enabling any client access. Confirm only the intended private schema is excluded from the API.
 
 ### 5. Runtime behavior is still unknown
 
