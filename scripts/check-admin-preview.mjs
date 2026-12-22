@@ -43,6 +43,20 @@ for (const formId of expectedForms) {
 }
 
 assert.equal(/\.innerHTML\s*=/.test(html), false, "Avoid direct innerHTML assignments");
+
+// CSV exports must neutralize spreadsheet formula-leading values before quoting.
+for (const helper of ["reportCsvCell", "csvCell", "customerCsvCell"]) {
+  assert.match(html, new RegExp("function\\s+" + helper + "\\s*\\(value\\)"), "Missing CSV safety helper: " + helper);
+  const helperStart = html.indexOf("function " + helper + "(value)");
+  const helperEnd = html.indexOf("\\n", helperStart);
+  const helperSource = html.slice(helperStart, helperEnd < 0 ? undefined : helperEnd);
+  assert.match(helperSource, /\^\[=\+\\-@\\t\\r\]/, helper + " must detect spreadsheet formula-leading characters");
+  assert.match(helperSource, /s\s*=\s*["']'["']\s*\+\s*s/, helper + " must prefix a neutralizing apostrophe");
+}
+assert.match(html, /row\.map\(reportCsvCell\)/, "Report CSV must use its safety helper");
+assert.match(html, /row\.map\(csvCell\)/, "Billing CSV must use its safety helper");
+assert.match(html, /row\.map\(customerCsvCell\)/, "Customer CSV must use its safety helper");
+
 assert.match(html, /Prototype notice/i, "Prototype notice must remain visible");
 assert.match(html, /Do not enter passwords, personal information/i, "Sensitive-data warning must remain visible");
 
