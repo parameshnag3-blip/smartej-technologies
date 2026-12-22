@@ -64,6 +64,18 @@ The source-level review cannot establish SQL syntax validity, policy recursion b
 - SEC-28: Inspect function owners, SECURITY DEFINER attributes, schema CREATE privileges, and effective grants; fail review if ownership is broader than approved.
 - SEC-29: Inspect PostgREST exposed schemas and database default privileges; verify private helper schema is not API exposed.
 
+
+### 6. Pin PostgREST exposure and schema ownership before provisioning
+
+The repository currently has no Supabase CLI project configuration or deployed API settings to prove which schemas PostgREST exposes. The SQL alone cannot enforce that the `private` schema is excluded from the API.
+
+**Required action before any project is connected:**
+- Configure the API exposed-schema allowlist explicitly (for example, only `public` and any required built-in API schema); do not include `private`.
+- Verify the live API settings match the checked-in deployment configuration.
+- Ensure untrusted roles have no `CREATE` privilege on `private` or any schema used by SECURITY DEFINER functions.
+- Review the owner of each SECURITY DEFINER function. Do not leave ownership to an assumed default migration role; document the intended no-login, least-privilege owner and prove it cannot write or administer unrelated objects.
+- Inspect effective privileges and test policy evaluation under the actual authenticated role in a disposable database.
+
 ## Release decision
 
 **Do not execute this SQL or connect the admin UI to a database yet.** First resolve helper-function API exposure and ownership, then perform SQL parsing/runtime and RLS integration tests in a disposable environment. This note is a design review aid, not certification of security.
