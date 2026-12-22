@@ -455,7 +455,7 @@
  let events=seed.map(x=>({...x}));
  try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length<=200&&parsed.every(x=>x&&typeof x.id==='string'&&x.id.length<=80&&typeof x.time==='string'&&x.time.length<=80&&typeof x.actor==='string'&&x.actor.length<=60&&types.includes(x.type)&&outcomes.includes(x.outcome)&&typeof x.detail==='string'&&x.detail.length<=120))events=parsed;}}
  catch(e){feedback.textContent='Saved demo events could not be read; sample events are shown.';}
- function persist(){try{localStorage.setItem(key,JSON.stringify(events));feedback.textContent='Demo event saved in this browser only. It is not a secure or tamper-proof audit record.';}catch(e){feedback.textContent='Browser storage unavailable; event may not persist after refresh.';}}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(events));feedback.textContent='Demo event saved in this browser only. It is not a secure or tamper-proof audit record.';return true;}catch(e){feedback.textContent='Browser storage unavailable; event was not saved.';return false;}}
  function render(){
   rows.replaceChildren();
   if(!events.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No demo events recorded.';tr.append(td);rows.append(tr);return;}
@@ -474,9 +474,10 @@
   e.preventDefault();
   const a=actor.value.trim(),d=detail.value.trim();
   if(!a||!d){(!a?actor:detail).focus();return;}
-  events.unshift({id:'AUD-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),time:new Date().toLocaleString(),actor:a,type:type.value,outcome:outcome.value,detail:d});
-  if(events.length>200)events.length=200;
-  persist();form.reset();render();actor.focus();
+  const previous=events;
+  events=[{id:'AUD-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),time:new Date().toLocaleString(),actor:a,type:type.value,outcome:outcome.value,detail:d},...events].slice(0,200);
+  if(!persist()){events=previous;render();return;}
+  form.reset();render();actor.focus();
  });
  render();
 })();
