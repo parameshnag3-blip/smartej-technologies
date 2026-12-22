@@ -42,7 +42,7 @@ for (let i = 1; i <= 29; i++) {
 }
 assert.ok(planText.includes("not been run against postgresql"), "Plan must disclose SQL is unexecuted");
 assert.ok(sql.includes("design only"), "SQL must retain design-only warning");
-assert.ok(sql.includes("create schema if not exists private;") && sql.includes("revoke all on schema private from public, anon;") && sql.includes("grant usage on schema private to authenticated;"),
+assert.ok(sql.includes("create schema if not exists private;") && sql.includes("revoke all on schema private from public, anon, authenticated;") && sql.includes("grant usage on schema private to authenticated;"),
   "Private helper schema must have restricted schema privileges");
 assert.ok(sql.includes("private.can_access_enquiry(") && !sql.includes("function public.can_access_enquiry("),
   "Policy helper must not be created in the exposed public schema");
