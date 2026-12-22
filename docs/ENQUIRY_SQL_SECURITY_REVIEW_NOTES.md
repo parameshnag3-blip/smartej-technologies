@@ -15,11 +15,20 @@
 - Analyst and auditor direct access to raw enquiry and audit data is denied in this draft.
 - Enquiry team assignment is mandatory and the comments require trusted server-side intake routing.
 
+## Remediation applied in the draft
+
+- Moved all five RLS helper functions from `public` into a dedicated `private` schema.
+- Revoked `PUBLIC` and `anon` privileges on that schema; granted `authenticated` schema USAGE and function EXECUTE for policy evaluation.
+- Updated RLS policies to call the private-schema helpers.
+- Updated static checks and the permission test plan to expect direct API/RPC calls to be denied.
+
+This is a source-level mitigation only. It is effective against PostgREST RPC exposure only when the deployed API exposed-schema list excludes `private`.
+
 ## Issues to resolve before any database execution
 
-### 1. Helper functions are callable by authenticated clients
+### 1. Verify private schema is not API-exposed
 
-The earlier draft placed policy helpers in `public` and granted authenticated EXECUTE, creating a possible RPC exposure. The current draft moves these helpers into a separate `private` schema, revokes PUBLIC/anon schema access, and grants authenticated USAGE/EXECUTE only so RLS policies can evaluate them. This reduces accidental PostgREST exposure only if the deployed API's exposed-schema list excludes `private`.
+The current draft moves policy helpers into a separate `private` schema, revokes PUBLIC/anon schema access, and grants authenticated USAGE/EXECUTE only so RLS policies can evaluate them. This reduces accidental PostgREST exposure only if the deployed API's exposed-schema list excludes `private`.
 
 **Required action:** Explicitly confirm `private` is not in the PostgREST exposed schemas. Test authenticated direct RPC calls and verify they fail, while RLS policies still evaluate correctly. Do not assume the schema is hidden without checking API configuration.
 
