@@ -7,7 +7,7 @@
 
 ## 1. Security assumptions to validate
 
-- Authentication identity comes only from the verified server session (`auth.uid())); never trust a user ID or role supplied by the browser.
+- Authentication identity comes only from the verified server session (`auth.uid()`); never trust a user ID or role supplied by the browser.
 - Profile role and active status are provisioned by a trusted administrative process. A user cannot promote, reactivate, or reassign themselves.
 - Team membership is active and checked on every scoped read/write.
 - Enquiry agents can access only enquiries assigned to them and belonging to a team they actively belong to.
