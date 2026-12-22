@@ -35,6 +35,8 @@ const expectedForms = [
   "productForm",
   "teamForm",
   "auditForm",
+  "customerForm",
+  "billingForm",
 ];
 for (const formId of expectedForms) {
   assert.match(html, new RegExp(String.raw`<form[^>]*\bid="${formId}"`), "Missing form: " + formId);
