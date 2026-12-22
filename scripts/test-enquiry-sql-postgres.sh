@@ -19,7 +19,9 @@ language sql
 stable
 as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-$$;
+$;
+grant usage on schema auth to authenticated;
+grant execute on function auth.uid() to authenticated;
 SQL
 
 psql -v ON_ERROR_STOP=1 -f supabase/poc_schema_design.sql
