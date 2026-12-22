@@ -117,7 +117,7 @@ This plan does **not** claim the current schema is safe or tested. The schema re
 1. No trusted write RPC/API exists yet for creating enquiries, assigning owners, adding notes, changing status, or recording audit events.
 2. No redacted team-scoped reporting projection exists for analysts or auditors.
 3. No public intake endpoint, rate limiting, spam protection, or abuse monitoring exists.
-4. No automated RLS integration tests have run.
+4. Selected automated RLS integration tests run in isolated PostgreSQL 16 CI; not all 29 negative cases or Supabase/PostgREST API cases are covered.
 5. No MFA, backup/restore test, retention policy, or production monitoring has been configured.
 
 **Release gate:** Keep the admin preview non-production and use synthetic data only until schema review, automated permission tests, manual mobile/desktop testing, and an explicit deployment approval are complete.
