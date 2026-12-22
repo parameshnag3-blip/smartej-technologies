@@ -24,6 +24,9 @@ SQL
 
 psql -v ON_ERROR_STOP=1 -f supabase/poc_schema_design.sql
 
+# Compile the separate trusted-write draft in the same disposable PostgreSQL instance.
+psql -v ON_ERROR_STOP=1 -f supabase/enquiry_write_functions_draft.sql
+
 psql -v ON_ERROR_STOP=1 <<'SQL'
 do $$
 declare
@@ -139,10 +142,70 @@ values ('00000000-0000-4000-8000-000000000001',
         'ci_fixture', 'enquiry', '20000000-0000-4000-8000-000000000001');
 SQL
 
+# Exercise note creation, status transition, scope denial, and stale-version rejection.
 psql -v ON_ERROR_STOP=1 <<'SQL'
 begin;
 set local role authenticated;
-do $$
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', true);
+do $
+declare
+  note_id uuid;
+  next_version integer;
+  audit_actor uuid;
+begin
+  note_id := private.add_enquiry_note(
+    '20000000-0000-4000-8000-000000000001',
+    'Synthetic CI note added by assigned agent'
+  );
+  if note_id is null then raise exception 'Note function returned no ID'; end if;
+
+  next_version := private.transition_enquiry_status(
+    '20000000-0000-4000-8000-000000000001',
+    'open',
+    null,
+    1
+  );
+  if next_version <> 2 then raise exception 'Expected version 2, got %', next_version; end if;
+
+  select actor_user_id into audit_actor
+  from public.audit_events
+  where entity_id = '20000000-0000-4000-8000-000000000001'
+    and event_type = 'enquiry.status_changed'
+  order by id desc limit 1;
+  if audit_actor <> auth.uid() then
+    raise exception 'Audit actor was not derived from authenticated identity';
+  end if;
+
+  begin
+    perform private.transition_enquiry_status(
+      '20000000-0000-4000-8000-000000000001',
+      'in_progress',
+      null,
+      1
+    );
+    raise exception 'Expected stale_version rejection';
+  exception when sqlstate '40001' then
+    null;
+  end;
+
+  begin
+    perform private.add_enquiry_note(
+      '20000000-0000-4000-8000-000000000002',
+      'Agent 1 must not note Agent 2 enquiry'
+    );
+    raise exception 'Expected out-of-scope rejection';
+  exception when sqlstate 'P0002' then
+    null;
+  end;
+end
+$;
+commit;
+SQL
+
+psql -v ON_ERROR_STOP=1 <<'SQL'
+begin;
+set local role authenticated;
+do $
 declare
   visible_count integer;
   actor uuid;
@@ -154,7 +217,7 @@ begin
   select count(*) into visible_count from public.teams;
   if visible_count <> 2 then raise exception 'Founder expected 2 teams, got %', visible_count; end if;
   select count(*) into visible_count from public.audit_events;
-  if visible_count <> 1 then raise exception 'Founder expected 1 audit event, got %', visible_count; end if;
+  if visible_count <> 3 then raise exception 'Founder expected 3 audit events after write tests, got %', visible_count; end if;
 
   -- Red operations admin: both red enquiries, no blue data.
   perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
@@ -174,7 +237,7 @@ begin
     raise exception 'Agent 1 assignment boundary failed';
   end if;
   select count(*) into visible_count from public.enquiry_notes;
-  if visible_count <> 1 then raise exception 'Agent 1 expected 1 note, got %', visible_count; end if;
+  if visible_count <> 2 then raise exception 'Agent 1 expected 2 notes after write test, got %', visible_count; end if;
 
   -- Agent 2: separate assignment boundary.
   perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000004', true);
