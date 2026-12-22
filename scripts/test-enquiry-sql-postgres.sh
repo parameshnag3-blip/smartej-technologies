@@ -288,7 +288,6 @@ SQL
 
 # Negative authorization and transition tests. These run only against disposable CI fixtures.
 psql -v ON_ERROR_STOP=1 <<'SQL'
--- Seed a resolved enquiry using the privileged test setup role.
 insert into public.enquiries
   (id, team_id, assigned_to, category, subject, message, status, resolution_reason)
 values
@@ -302,10 +301,7 @@ psql -v ON_ERROR_STOP=1 <<'SQL'
 begin;
 set local role authenticated;
 do $$
-declare
-  actor uuid;
 begin
-  -- Assigned agent cannot resolve without a non-empty reason.
   perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', true);
   begin
     perform private.transition_enquiry_status(
@@ -316,7 +312,6 @@ begin
     if sqlerrm <> 'invalid_transition' then raise; end if;
   end;
 
-  -- Assigned agent cannot reopen a resolved enquiry, even with a reason.
   begin
     perform private.transition_enquiry_status(
       '20000000-0000-4000-8000-000000000004', 'open', 'Agent cannot reopen', 1
@@ -326,7 +321,6 @@ begin
     if sqlerrm <> 'invalid_transition' then raise; end if;
   end;
 
-  -- An inactive account cannot add notes.
   perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000008', true);
   begin
     perform private.add_enquiry_note(
@@ -337,7 +331,6 @@ begin
     if sqlerrm <> 'forbidden' then raise; end if;
   end;
 
-  -- Analyst role cannot use the mutation function.
   perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000006', true);
   begin
     perform private.add_enquiry_note(
@@ -350,14 +343,14 @@ begin
 end
 $$;
 rollback;
+SQL
 
-
--- Missing verified identity must be rejected before any mutation.
+# Missing verified identity must be rejected before any mutation.
 psql -v ON_ERROR_STOP=1 <<'SQL'
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '', true);
-do $
+do $$
 begin
   begin
     perform private.add_enquiry_note(
@@ -369,21 +362,21 @@ begin
     if sqlerrm <> 'authentication_required' then raise; end if;
   end;
 end
-$;
+$$;
 rollback;
 SQL
 
-# Force the audit insert to fail and prove the business update rolls back too.
+# Force audit insertion to fail; the enquiry update must roll back atomically.
 psql -v ON_ERROR_STOP=1 <<'SQL'
 create or replace function public.ci_reject_reopen_audit()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 begin
   if new.event_type = 'enquiry.reopened' then
     raise exception using errcode = 'P0001', message = 'ci_forced_audit_failure';
   end if;
   return new;
 end
-$;
+$$;
 create trigger ci_reject_reopen_audit
 before insert on public.audit_events
 for each row execute function public.ci_reject_reopen_audit();
@@ -393,7 +386,7 @@ psql -v ON_ERROR_STOP=1 <<'SQL'
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
-do $
+do $$
 declare
   current_status public.enquiry_status;
   current_version integer;
@@ -418,15 +411,12 @@ begin
     raise exception 'Business update was not rolled back with audit failure';
   end if;
 end
-$;
+$$;
 rollback;
 SQL
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
 drop trigger ci_reject_reopen_audit on public.audit_events;
 drop function public.ci_reject_reopen_audit();
-select 'Unauthenticated identity and audit atomicity checks passed.' as result;
-SQL
-
-select 'Negative enquiry authorization and transition checks passed.' as result;
+select 'Enquiry negative authorization, missing identity, and audit atomicity checks passed.' as result;
 SQL
