@@ -57,7 +57,7 @@ assert.match(html, /row\.map\(customerCsvCell\)/, "Customer CSV must use its saf
   const runCsvCell = new Function("value", helperSource + "\\nreturn " + helper + "(value);");
   for (const prefix of ["=", "+", "-", "@", "\\t", "\\r"]) {
     const payload = prefix + "1+1";
-    assert.equal(runCsvCell(payload), "'" + payload, helper + " must neutralize " + JSON.stringify(prefix) + " prefix");
+    assert.equal(runCsvCell(payload), '"\'' + payload + '"', helper + " must neutralize " + JSON.stringify(prefix) + " prefix");
   }
   assert.equal(runCsvCell("ordinary text"), '"ordinary text"', helper + " must preserve ordinary text");
   assert.equal(runCsvCell('quoted "text"'), '"quoted ""text"""', helper + " must escape CSV quotes");
