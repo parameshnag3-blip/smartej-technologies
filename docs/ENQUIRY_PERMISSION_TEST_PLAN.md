@@ -74,7 +74,7 @@ The current SQL policy grants founder access to all teams and records. Validate 
 | SEC-05 | Agent queries unassigned enquiry in own team | Zero rows |
 | SEC-06 | Analyst queries raw enquiries, notes, profiles, memberships, or audit | Denied |
 | SEC-07 | Auditor queries raw enquiries, notes, profiles, memberships, or audit | Denied |
-| SEC-08 | Agent invokes helper function directly | Allowed only as explicitly granted helper execution; must reveal no data beyond function boolean/role result and must not permit mutation |
+| SEC-08 | Agent attempts helper function through public API/RPC | Denied because private schema must not be API-exposed; RLS can still invoke approved helpers |
 | SEC-09 | User attempts to update own profile role or active flag | Denied (no client write grant) |
 | SEC-10 | User attempts to add self to another team | Denied (no client write grant) |
 | SEC-11 | User attempts direct insert/update/delete on enquiries | Denied (no client write grant) |
@@ -91,9 +91,9 @@ The current SQL policy grants founder access to all teams and records. Validate 
 | SEC-22 | User tries to access a team after membership is deactivated | Access removed on next query |
 | SEC-23 | Founder role is deactivated | Founder access removed on next query |
 | SEC-24 | User tries to create an audit event with another actor identity | Denied; future audit writer must set actor from verified session |
-| SEC-25 | Authenticated client calls each helper function through API/RPC | Exposure must match approved API design; helpers should not be unintentionally public RPCs |
-| SEC-26 | Client guesses team UUIDs through is_team_member | No sensitive membership enumeration |
-| SEC-27 | Client guesses team/assignee UUID pairs through can_access_enquiry | No unintended authorization oracle |
+| SEC-25 | Authenticated client calls private helper through public API/RPC | Denied; private schema must be excluded from PostgREST exposed schemas |
+| SEC-26 | Client attempts to call is_team_member with guessed team UUIDs through API | Denied; no helper RPC surface |
+| SEC-27 | Client attempts to call can_access_enquiry with guessed identifiers through API | Denied; no helper RPC surface |
 | SEC-28 | Reviewer inspects SECURITY DEFINER owners and effective privileges | Only approved least-privilege ownership and grants are accepted |
 | SEC-29 | Reviewer inspects exposed API schemas and database default privileges | Private helper schema is not API-exposed; no unintended inherited grants |
 
