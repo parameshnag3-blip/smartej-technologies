@@ -37,7 +37,7 @@ const expectedForms = [
   "auditForm",
 ];
 for (const formId of expectedForms) {
-  assert.match(html, new RegExp('<form[^>]*\bid="' + formId + '"'), "Missing form: " + formId);
+  assert.match(html, new RegExp(String.raw`<form[^>]*\bid="${formId}"`), "Missing form: " + formId);
 }
 
 assert.equal(/\.innerHTML\s*=/.test(html), false, "Avoid direct innerHTML assignments");
