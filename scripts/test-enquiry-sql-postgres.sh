@@ -285,3 +285,71 @@ commit;
 
 select 'PostgreSQL RLS integration checks passed for founder, operations, agents, analyst, auditor, inactive and unassigned users.' as result;
 SQL
+
+# Negative authorization and transition tests. These run only against disposable CI fixtures.
+psql -v ON_ERROR_STOP=1 <<'SQL'
+-- Seed a resolved enquiry using the privileged test setup role.
+insert into public.enquiries
+  (id, team_id, assigned_to, category, subject, message, status, resolution_reason)
+values
+  ('20000000-0000-4000-8000-000000000004',
+   '10000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000003',
+   'general', 'CI Resolved', 'Synthetic CI fixture', 'resolved', 'Fixture resolution');
+SQL
+
+psql -v ON_ERROR_STOP=1 <<'SQL'
+begin;
+set local role authenticated;
+do $$
+declare
+  actor uuid;
+begin
+  -- Assigned agent cannot resolve without a non-empty reason.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', true);
+  begin
+    perform private.transition_enquiry_status(
+      '20000000-0000-4000-8000-000000000001', 'resolved', '   ', 2
+    );
+    raise exception 'Expected resolution reason validation rejection';
+  exception when sqlstate '22023' then
+    if sqlerrm <> 'invalid_transition' then raise; end if;
+  end;
+
+  -- Assigned agent cannot reopen a resolved enquiry, even with a reason.
+  begin
+    perform private.transition_enquiry_status(
+      '20000000-0000-4000-8000-000000000004', 'open', 'Agent cannot reopen', 1
+    );
+    raise exception 'Expected agent reopen rejection';
+  exception when sqlstate '22023' then
+    if sqlerrm <> 'invalid_transition' then raise; end if;
+  end;
+
+  -- An inactive account cannot add notes.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000008', true);
+  begin
+    perform private.add_enquiry_note(
+      '20000000-0000-4000-8000-000000000001', 'Inactive actor must be denied'
+    );
+    raise exception 'Expected inactive actor rejection';
+  exception when sqlstate '42501' then
+    if sqlerrm <> 'forbidden' then raise; end if;
+  end;
+
+  -- Analyst role cannot use the mutation function.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000006', true);
+  begin
+    perform private.add_enquiry_note(
+      '20000000-0000-4000-8000-000000000001', 'Analyst must be denied'
+    );
+    raise exception 'Expected analyst scope rejection';
+  exception when sqlstate 'P0002' then
+    if sqlerrm <> 'not_found_or_out_of_scope' then raise; end if;
+  end;
+end
+$$;
+rollback;
+
+select 'Negative enquiry authorization and transition checks passed.' as result;
+SQL
