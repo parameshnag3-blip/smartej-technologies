@@ -44,6 +44,8 @@ jobs:
           PY
       - name: Validate Admin Dashboard preview structure and script syntax
         run: node scripts/check-admin-preview.mjs
+      - name: Validate Enquiry SQL draft safeguards (static only)
+        run: node scripts/check-enquiry-security-draft.mjs
       - name: Check JavaScript syntax
         run: |
           for file in assets/js/*.js; do
