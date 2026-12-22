@@ -22,11 +22,11 @@ assert.ok(!sql.includes("grant insert on public.enquiries") &&
           !sql.includes("grant delete on public.enquiries"),
           "No direct client write grants may be added in this draft");
 
-const helperBlocks = sql.split("create or replace function public.").slice(1);
+const helperBlocks = sql.split("create or replace function private.").slice(1);
 const securityDefinerBlocks = helperBlocks.filter((block) =>
   block.split("$$;")[0].includes("security definer")
 );
-assert.ok(securityDefinerBlocks.length >= 5, "Expected security helper functions");
+assert.ok(securityDefinerBlocks.length >= 5, "Expected private SECURITY DEFINER helper functions");
 for (const block of securityDefinerBlocks) {
   assert.ok(block.split("$$;")[0].includes("set search_path = ''"),
     "Every SECURITY DEFINER helper must pin an empty search_path");
@@ -42,9 +42,9 @@ for (let i = 1; i <= 29; i++) {
 }
 assert.ok(planText.includes("not been run against postgresql"), "Plan must disclose SQL is unexecuted");
 assert.ok(sql.includes("design only"), "SQL must retain design-only warning");
-assert.ok(sql.includes("auditor and read_only_analyst deliberately receive no direct access"),
+assert.ok(sql.includes("create schema if not exists private;") && sql.includes("revoke all on schema private from public, anon;") && sql.includes("grant usage on schema private to authenticated;"),\n  "Private helper schema must have restricted schema privileges");\nassert.ok(sql.includes("private.can_access_enquiry(") && !sql.includes("function public.can_access_enquiry("),\n  "Policy helper must not be created in the exposed public schema");\nassert.ok(sql.includes("auditor and read_only_analyst deliberately receive no direct access"),
   "Analyst/auditor restriction must remain documented");
 
 console.log("Enquiry PoC static safeguard checks passed.");
-console.log("Tables checked:", exposedTables.length, "| SECURITY DEFINER helpers:", securityDefinerBlocks.length, "| negative tests:", 24);
+console.log("Tables checked:", exposedTables.length, "| SECURITY DEFINER helpers:", securityDefinerBlocks.length, "| negative tests:", 29);
 console.log("Reminder: static source checks only; no SQL parser, PostgreSQL runtime, or RLS integration test was run.");
