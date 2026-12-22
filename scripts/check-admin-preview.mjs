@@ -50,18 +50,18 @@ for (const helper of ["reportCsvCell", "csvCell", "customerCsvCell"]) {
   assert.ok(helperSource, "Missing CSV safety helper: " + helper);
   assert.match(helperSource, /if\(\/\^\[=\+\\-@\\t\\r\]\/\.test\(s\)\)/, helper + " must detect spreadsheet formula-leading characters");
   assert.match(helperSource, /s\s*=\s*["']'["']\s*\+\s*s/, helper + " must prefix a neutralizing apostrophe");
+
+  const runCsvCell = new Function("value", helperSource + "\nreturn " + helper + "(value);");
+  for (const prefix of ["=", "+", "-", "@", "\t", "\r"]) {
+    const payload = prefix + "1+1";
+    assert.equal(runCsvCell(payload), '"' + "'" + payload + '"', helper + " must neutralize " + JSON.stringify(prefix) + " prefix");
+  }
+  assert.equal(runCsvCell("ordinary text"), '"ordinary text"', helper + " must preserve ordinary text");
+  assert.equal(runCsvCell('quoted "text"'), '"quoted ""text"""', helper + " must escape CSV quotes");
 }
 assert.match(html, /row\.map\(reportCsvCell\)/, "Report CSV must use its safety helper");
 assert.match(html, /row\.map\(csvCell\)/, "Billing CSV must use its safety helper");
 assert.match(html, /row\.map\(customerCsvCell\)/, "Customer CSV must use its safety helper");
-  const runCsvCell = new Function("value", helperSource + "\\nreturn " + helper + "(value);");
-  for (const prefix of ["=", "+", "-", "@", "\\t", "\\r"]) {
-    const payload = prefix + "1+1";
-    assert.equal(runCsvCell(payload), '"\'' + payload + '"', helper + " must neutralize " + JSON.stringify(prefix) + " prefix");
-  }
-  assert.equal(runCsvCell("ordinary text"), '"ordinary text"', helper + " must preserve ordinary text");
-  assert.equal(runCsvCell('quoted "text"'), '"quoted ""text"""', helper + " must escape CSV quotes");
-
 
 assert.match(html, /Prototype notice/i, "Prototype notice must remain visible");
 assert.match(html, /Do not enter passwords, personal information/i, "Sensitive-data warning must remain visible");
