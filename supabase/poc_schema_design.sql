@@ -105,7 +105,9 @@ create index audit_events_created_idx on public.audit_events(created_at desc);
 -- Authenticated needs schema USAGE/EXECUTE for RLS evaluation, but API clients
 -- must not be able to address these helpers through public RPC endpoints.
 create schema if not exists private;
-revoke all on schema private from public, anon;
+-- Explicitly remove both CREATE and USAGE from client roles first; then grant
+-- only USAGE to authenticated so RLS can resolve policy helpers.
+revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to authenticated;
 
 -- Security helper functions. Fixed search_path limits object-shadowing risk.
