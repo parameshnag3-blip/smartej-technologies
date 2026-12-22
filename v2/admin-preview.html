@@ -167,6 +167,9 @@
 <div class="card metric"><div class="metrichead">Enquiries</div><div class="value" id="reportEnquiries">—</div><div class="sub">Demo enquiries</div></div>
 <div class="card metric"><div class="metrichead">Support tickets</div><div class="value" id="reportTickets">—</div><div class="sub">Demo support tickets</div></div>
 <div class="card metric"><div class="metrichead">Team entries</div><div class="value" id="reportTeam">—</div><div class="sub">Demo roster</div></div>
+<div class="card metric"><div class="metrichead">Customer aliases</div><div class="value" id="reportCustomers">—</div><div class="sub">Fictional customer records</div></div>
+<div class="card metric"><div class="metrichead">Demo invoices</div><div class="value" id="reportBilling">—</div><div class="sub">Fictional invoice records</div></div>
+<div class="card metric"><div class="metrichead">Audit events</div><div class="value" id="reportAudit">—</div><div class="sub">Browser-only demo events</div></div>
 </div>
 <div class="section">
 <div class="panel"><div class="panelhead"><h2>Enquiry status summary</h2><span class="muted">Local sample records</span></div><div class="tablewrap"><table><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody id="reportEnquiryRows"></tbody></table></div></div>
@@ -486,12 +489,16 @@
 (function(){
  const $=id=>document.getElementById(id);
  const configs=[
-  {key:'smartej_admin_product_demo_v1',count:'reportProducts',rows:null,statuses:null},
+  {key:'smartej_admin_product_demo_v1',count:'reportProducts'},
   {key:'smartej_admin_enquiry_demo_v1',count:'reportEnquiries',rows:'reportEnquiryRows',statuses:['New','In review','Responded','Closed'],field:'stage'},
   {key:'smartej_admin_support_demo_v1',count:'reportTickets',rows:'reportSupportRows',statuses:['New','In progress','Waiting','Resolved'],field:'status'},
-  {key:'smartej_admin_team_demo_v1',count:'reportTeam',rows:null,statuses:null}
+  {key:'smartej_admin_team_demo_v1',count:'reportTeam'},
+  {key:'smartej_admin_customer_demo_v1',count:'reportCustomers'},
+  {key:'smartej_admin_billing_demo_v1',count:'reportBilling'},
+  {key:'smartej_admin_audit_demo_v1',count:'reportAudit'}
  ];
- function read(key){try{const value=localStorage.getItem(key);if(!value)return [];const parsed=JSON.parse(value);return Array.isArray(parsed)&&parsed.length<=500?parsed:[];}catch(e){return [];}}
+ let readErrors=0;
+ function read(key){try{const value=localStorage.getItem(key);if(value===null||value==='')return [];const parsed=JSON.parse(value);if(!Array.isArray(parsed)||parsed.length>500)throw new Error('Invalid demo data');return parsed;}catch(e){readErrors++;return [];}}
  function fillStatus(target,items,statuses,field){
   const body=$(target);body.replaceChildren();
   statuses.forEach(status=>{
@@ -501,15 +508,19 @@
   });
  }
  function refresh(){
+  readErrors=0;
   const data=configs.map(c=>read(c.key));
   configs.forEach((c,i)=>{$(c.count).textContent=String(data[i].length);if(c.rows)fillStatus(c.rows,data[i],c.statuses,c.field);});
   $('reportUpdated').textContent='Last refreshed on this device: '+new Date().toLocaleString();
-  $('reportFeedback').textContent='Counts refreshed from browser-local demo storage. No server data was requested.';
+  $('reportFeedback').textContent=readErrors?'Some browser demo data could not be read; affected counts may be incomplete. Check the relevant module before relying on this summary.':'Counts refreshed from browser-local demo storage. No server data was requested.';
  }
  $('refreshReports').addEventListener('click',refresh);
  $('exportReports').addEventListener('click',()=>{
-  const products=read(configs[0].key),enquiries=read(configs[1].key),tickets=read(configs[2].key),team=read(configs[3].key);
-  const rows=[['Metric','Count'],['Catalogue entries',products.length],['Enquiries',enquiries.length],['Support tickets',tickets.length],['Team entries',team.length]];
+  readErrors=0;
+  const data=configs.map(c=>read(c.key));
+  const [products,enquiries,tickets,team,customers,billing,audit]=data;
+  if(readErrors){$('reportFeedback').textContent='CSV not created: some browser demo data could not be read. Refresh and check the affected module first.';return;}
+  const rows=[['Metric','Count'],['Catalogue entries',products.length],['Enquiries',enquiries.length],['Support tickets',tickets.length],['Team entries',team.length],['Customer aliases',customers.length],['Demo invoices',billing.length],['Audit events',audit.length]];
   [['Enquiry status','stage',enquiries,['New','In review','Responded','Closed']],['Support status','status',tickets,['New','In progress','Waiting','Resolved']]].forEach(([label,field,items,statuses])=>statuses.forEach(s=>rows.push([label+' - '+s,items.filter(x=>x&&x[field]===s).length])));
   const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
