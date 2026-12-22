@@ -91,6 +91,11 @@ The current SQL policy grants founder access to all teams and records. Validate 
 | SEC-22 | User tries to access a team after membership is deactivated | Access removed on next query |
 | SEC-23 | Founder role is deactivated | Founder access removed on next query |
 | SEC-24 | User tries to create an audit event with another actor identity | Denied; future audit writer must set actor from verified session |
+| SEC-25 | Authenticated client calls each helper function through API/RPC | Exposure must match approved API design; helpers should not be unintentionally public RPCs |
+| SEC-26 | Client guesses team UUIDs through is_team_member | No sensitive membership enumeration |
+| SEC-27 | Client guesses team/assignee UUID pairs through can_access_enquiry | No unintended authorization oracle |
+| SEC-28 | Reviewer inspects SECURITY DEFINER owners and effective privileges | Only approved least-privilege ownership and grants are accepted |
+| SEC-29 | Reviewer inspects exposed API schemas and database default privileges | Private helper schema is not API-exposed; no unintended inherited grants |
 
 ## 6. SQL review checklist before any execution
 
