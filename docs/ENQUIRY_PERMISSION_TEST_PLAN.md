@@ -1,6 +1,6 @@
 # Enquiry Management — Permission Test Plan (DESIGN ONLY)
 
-**Status:** Draft; not executed.  
+**Status:** Draft; selected synthetic PostgreSQL 16 integration cases run in GitHub Actions. Supabase/PostgREST API checks remain unexecuted.  
 **Scope:** Review companion to `supabase/poc_schema_design.sql`.  
 **Data:** Synthetic identities and fictional enquiries only. Never use real customer or employee data.  
 **Execution gate:** Do not create a Supabase project, run SQL, connect authentication, or incur cost without separate explicit approval.
@@ -112,7 +112,7 @@ The current SQL policy grants founder access to all teams and records. Validate 
 
 ## 7. Important implementation gaps
 
-This plan does **not** claim the current schema is safe or tested. The schema is a draft and has not been run against PostgreSQL. In particular:
+This plan does **not** claim the current schema is safe or tested. The schema remains a draft. CI executes it in a disposable PostgreSQL 16 service with fictional fixtures; this is not a deployed or Supabase-connected database. In particular:
 
 1. No trusted write RPC/API exists yet for creating enquiries, assigning owners, adding notes, changing status, or recording audit events.
 2. No redacted team-scoped reporting projection exists for analysts or auditors.
@@ -121,3 +121,15 @@ This plan does **not** claim the current schema is safe or tested. The schema is
 5. No MFA, backup/restore test, retention policy, or production monitoring has been configured.
 
 **Release gate:** Keep the admin preview non-production and use synthetic data only until schema review, automated permission tests, manual mobile/desktop testing, and an explicit deployment approval are complete.
+
+
+## 8. Verified CI coverage (2026-12-22)
+
+GitHub Actions run #361 completed successfully against commit `d1fb468820e7814ae22a395765f4ce3e9ac17067`. The workflow output confirms:
+
+- SQL schema execution and privilege smoke checks passed in an isolated PostgreSQL 16 service.
+- Selected RLS integration checks passed for founder, operations, agents, analyst, auditor, inactive, and unassigned synthetic identities.
+- Tested visibility boundaries include founder-wide access, team-scoped operations access, agent assignment scoping, and denial for analyst/auditor/inactive/unassigned users.
+- Direct client write privileges tested by the script remain denied.
+
+This does not mean every SEC-01–SEC-29 case has been automated. In particular, SEC-25–SEC-27 require a real disposable PostgREST/Supabase API surface; SEC-28–SEC-29 require environment-specific ownership, effective-grant, default-privilege, and exposed-schema inspection. These remain unchecked until such an environment is separately approved and provisioned.
