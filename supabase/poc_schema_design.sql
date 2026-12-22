@@ -101,8 +101,15 @@ create table public.audit_events (
 );
 create index audit_events_created_idx on public.audit_events(created_at desc);
 
+-- Private policy-helper schema: keep it OUTSIDE Supabase/PostgREST exposed schemas.
+-- Authenticated needs schema USAGE/EXECUTE for RLS evaluation, but API clients
+-- must not be able to address these helpers through public RPC endpoints.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
 -- Security helper functions. Fixed search_path limits object-shadowing risk.
-create or replace function public.current_admin_role()
+create or replace function private.current_admin_role()
 returns public.admin_role
 language sql
 stable
@@ -115,7 +122,7 @@ as $$
     and p.active = true
 $$;
 
-create or replace function public.is_active_admin()
+create or replace function private.is_active_admin()
 returns boolean
 language sql
 stable
@@ -128,7 +135,7 @@ as $$
   )
 $$;
 
-create or replace function public.is_founder_admin()
+create or replace function private.is_founder_admin()
 returns boolean
 language sql
 stable
@@ -143,7 +150,7 @@ as $$
   )
 $$;
 
-create or replace function public.is_team_member(target_team uuid)
+create or replace function private.is_team_member(target_team uuid)
 returns boolean
 language sql
 stable
@@ -161,7 +168,7 @@ as $$
   )
 $$;
 
-create or replace function public.can_access_enquiry(target_team uuid, target_assignee uuid)
+create or replace function private.can_access_enquiry(target_team uuid, target_assignee uuid)
 returns boolean
 language sql
 stable
@@ -169,31 +176,31 @@ security definer
 set search_path = ''
 as $$
   select
-    public.is_founder_admin()
+    private.is_founder_admin()
     or (
-      public.current_admin_role() = 'operations_admin'
-      and public.is_team_member(target_team)
+      private.current_admin_role() = 'operations_admin'
+      and private.is_team_member(target_team)
     )
     or (
-      public.current_admin_role() = 'enquiry_agent'
+      private.current_admin_role() = 'enquiry_agent'
       and target_assignee = (select auth.uid())
-      and public.is_team_member(target_team)
+      and private.is_team_member(target_team)
     )
 $$;
 
 -- Restrict direct invocation of SECURITY DEFINER helpers. These functions are
 -- policy helpers, not public APIs. The migration owner must be a dedicated,
 -- least-privileged no-login role; review owner privileges before execution.
-revoke all on function public.current_admin_role() from public, anon, authenticated;
-revoke all on function public.is_active_admin() from public, anon, authenticated;
-revoke all on function public.is_founder_admin() from public, anon, authenticated;
-revoke all on function public.is_team_member(uuid) from public, anon, authenticated;
-revoke all on function public.can_access_enquiry(uuid, uuid) from public, anon, authenticated;
-grant execute on function public.current_admin_role() to authenticated;
-grant execute on function public.is_active_admin() to authenticated;
-grant execute on function public.is_founder_admin() to authenticated;
-grant execute on function public.is_team_member(uuid) to authenticated;
-grant execute on function public.can_access_enquiry(uuid, uuid) to authenticated;
+revoke all on function private.current_admin_role() from public, anon, authenticated;
+revoke all on function private.is_active_admin() from public, anon, authenticated;
+revoke all on function private.is_founder_admin() from public, anon, authenticated;
+revoke all on function private.is_team_member(uuid) from public, anon, authenticated;
+revoke all on function private.can_access_enquiry(uuid, uuid) from public, anon, authenticated;
+grant execute on function private.current_admin_role() to authenticated;
+grant execute on function private.is_active_admin() to authenticated;
+grant execute on function private.is_founder_admin() to authenticated;
+grant execute on function private.is_team_member(uuid) to authenticated;
+grant execute on function private.can_access_enquiry(uuid, uuid) to authenticated;
 
 -- Trigger function is not a client-facing RPC.
 revoke all on function public.set_enquiry_updated_at() from public, anon, authenticated;
@@ -219,29 +226,29 @@ grant select on public.enquiries, public.enquiry_notes, public.audit_events to a
 
 create policy "active users read own profile"
 on public.profiles for select to authenticated
-using (public.is_active_admin() and (user_id = (select auth.uid()) or public.is_founder_admin()));
+using (private.is_active_admin() and (user_id = (select auth.uid()) or private.is_founder_admin()));
 
 create policy "active users read teams in scope"
 on public.teams for select to authenticated
 using (
-  public.is_active_admin()
-  and (public.is_founder_admin() or public.is_team_member(id))
+  private.is_active_admin()
+  and (private.is_founder_admin() or private.is_team_member(id))
 );
 
 create policy "users read team memberships in scope"
 on public.team_members for select to authenticated
 using (
-  public.is_active_admin()
+  private.is_active_admin()
   and (
     (user_id = (select auth.uid()) and active = true)
-    or public.is_founder_admin()
-    or public.is_team_member(team_id)
+    or private.is_founder_admin()
+    or private.is_team_member(team_id)
   )
 );
 
 create policy "scoped enquiry read"
 on public.enquiries for select to authenticated
-using (public.can_access_enquiry(team_id, assigned_to));
+using (private.can_access_enquiry(team_id, assigned_to));
 
 create policy "scoped internal note read"
 on public.enquiry_notes for select to authenticated
@@ -249,13 +256,13 @@ using (
   exists (
     select 1 from public.enquiries e
     where e.id = enquiry_id
-      and public.can_access_enquiry(e.team_id, e.assigned_to)
+      and private.can_access_enquiry(e.team_id, e.assigned_to)
   )
 );
 
 create policy "founder reads audit events"
 on public.audit_events for select to authenticated
-using (public.is_active_admin() and public.is_founder_admin());
+using (private.is_active_admin() and private.is_founder_admin());
 
 -- Auditor and read_only_analyst deliberately receive no direct access to
 -- enquiries, notes, memberships, or audit_events in this draft. Add a separate
