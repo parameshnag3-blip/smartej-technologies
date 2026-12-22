@@ -420,3 +420,38 @@ drop trigger ci_reject_reopen_audit on public.audit_events;
 drop function public.ci_reject_reopen_audit();
 select 'Enquiry negative authorization, missing identity, and audit atomicity checks passed.' as result;
 SQL
+
+# Trusted-write assignment boundary: another agent and another team must not mutate.
+psql -v ON_ERROR_STOP=1 <<'SQL'
+begin;
+set local role authenticated;
+do $$
+begin
+  -- Agent 2 is in Team Red but is not assigned to Red enquiry 1.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000004', true);
+  begin
+    perform private.transition_enquiry_status(
+      '20000000-0000-4000-8000-000000000001', 'open', null, 1
+    );
+    raise exception 'Expected unassigned same-team agent denial';
+  exception when sqlstate 'P0002' then
+    if sqlerrm <> 'not_found_or_out_of_scope' then raise; end if;
+  end;
+
+  -- Blue operations admin must not mutate a Team Red enquiry.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000005', true);
+  begin
+    perform private.add_enquiry_note(
+      '20000000-0000-4000-8000-000000000001',
+      'Cross-team note must be denied'
+    );
+    raise exception 'Expected cross-team operations denial';
+  exception when sqlstate 'P0002' then
+    if sqlerrm <> 'not_found_or_out_of_scope' then raise; end if;
+  end;
+end
+$$;
+rollback;
+SQL
+
+select 'Trusted-write assignment and cross-team denial checks passed.' as result;
