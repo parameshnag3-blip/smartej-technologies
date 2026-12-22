@@ -42,6 +42,8 @@ jobs:
                   subprocess.run(["node", "--check", handle.name], check=True)
           print(f"Validated {len(scripts)} inline Business Suite script(s)")
           PY
+      - name: Validate Admin Dashboard preview structure and script syntax
+        run: node scripts/check-admin-preview.mjs
       - name: Check JavaScript syntax
         run: |
           for file in assets/js/*.js; do
