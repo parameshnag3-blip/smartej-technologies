@@ -58,7 +58,7 @@ jobs:
         run: node scripts/check-admin-preview.mjs
       - name: Validate Enquiry SQL draft safeguards (static only)
         run: node scripts/check-enquiry-security-draft.mjs
-      - name: Execute Enquiry SQL draft in isolated PostgreSQL (smoke test only)
+      - name: Execute Enquiry SQL draft and selected RLS integration tests in isolated PostgreSQL
         env:
           PGHOST: 127.0.0.1
           PGPORT: 5432
