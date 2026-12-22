@@ -44,14 +44,14 @@ assert.equal(/\.innerHTML\s*=/.test(html), false, "Avoid direct innerHTML assign
 assert.match(html, /Prototype notice/i, "Prototype notice must remain visible");
 assert.match(html, /Do not enter passwords, personal information/i, "Sensitive-data warning must remain visible");
 
-assert.match(html, /<html[^>]*\\blang=["']en["']/i, "Document language must be declared");
+assert.match(html, /<html[^>]*\blang=["']en["']/i, "Document language must be declared");
 assert.match(html, /name=["']viewport["']/i, "Mobile viewport metadata must be present");
-assert.equal((html.match(/<main\\b/gi) || []).length, 1, "Expected one main landmark");
-assert.equal((html.match(/<nav\\b/gi) || []).length, 1, "Expected one navigation landmark");
-assert.equal((html.match(/<header\\b/gi) || []).length, 1, "Expected one page header landmark");
+assert.equal((html.match(/<main\b/gi) || []).length, 1, "Expected one main landmark");
+assert.equal((html.match(/<nav\b/gi) || []).length, 1, "Expected one navigation landmark");
+assert.equal((html.match(/<header\b/gi) || []).length, 1, "Expected one page header landmark");
 assert.match(html, /type=["']search["'][^>]*aria-label=["'][^"']+["']/i, "Dashboard search must have an accessible name");
 assert.match(html, /id=["']clearSearch["'][^>]*aria-label=["']Clear search["']/i, "Search clear button must have an accessible name");
-assert.match(html, /:focus-visible\\s*\\{/, "Visible keyboard focus styling must be present");
+assert.match(html, /:focus-visible\s*\{/, "Visible keyboard focus styling must be present");
 assert.match(html, /class=["'][^"']*tablewrap[^"']*["']/i, "Scrollable table wrapper must be present");
 
 console.log("Admin preview source checks passed.");
