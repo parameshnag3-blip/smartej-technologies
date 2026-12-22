@@ -406,7 +406,7 @@
  let people=seed.map(x=>({...x}));
  try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.length<=500&&parsed.every(x=>x&&typeof x.id==='string'&&x.id.length<=80&&typeof x.label==='string'&&x.label.length<=80&&Object.prototype.hasOwnProperty.call(roles,x.role)))people=parsed;}}
  catch(e){feedback.textContent='Saved demo data could not be read; sample entries are shown.';}
- function persist(){try{localStorage.setItem(key,JSON.stringify(people));feedback.textContent='Roster saved in this browser only. No real account or permission changed.';}catch(e){feedback.textContent='Browser storage unavailable; changes may not persist after refresh.';}}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(people));feedback.textContent='Roster saved in this browser only. No real account or permission changed.';return true;}catch(e){feedback.textContent='Browser storage unavailable; changes were not saved.';return false;}}
  function render(){
   rows.replaceChildren();
   if(!people.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No demo team entries. Add one above.';tr.append(td);rows.append(tr);return;}
@@ -420,11 +420,11 @@
     const next=window.prompt('Enter a demo role: '+Object.keys(roles).join(', '),p.role);
     if(next===null)return;
     if(!Object.prototype.hasOwnProperty.call(roles,next)){feedback.textContent='Role not recognised. Choose one of the listed demo roles.';return;}
-    p.role=next;persist();render();
+    const previous=p.role;p.role=next;if(!persist())p.role=previous;render();
    });
    const del=document.createElement('button');del.type='button';del.className='row-btn danger';del.textContent='Remove';del.addEventListener('click',()=>{
     if(!window.confirm('Remove “'+p.label+'” from this browser-only demo roster?'))return;
-    people=people.filter(x=>x.id!==p.id);persist();render();
+    const previous=people;people=people.filter(x=>x.id!==p.id);if(!persist())people=previous;render();
    });
    wrap.append(change,del);actions.append(wrap);tr.append(label,roleCell,scope,actions);rows.append(tr);
   });
@@ -434,7 +434,7 @@
   if(people.length>=500){feedback.textContent='Demo limit reached: at most 500 team entries can be stored in this browser.';return;}
   if(people.some(p=>p.label.toLocaleLowerCase()===value.toLocaleLowerCase())){feedback.textContent='That demo member label already exists.';member.focus();return;}
   people.push({id:'TEAM-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),label:value,role:role.value});
-  persist();form.reset();render();member.focus();
+  if(persist()){form.reset();render();member.focus();}else people.pop();
  });
  render();
 })();
