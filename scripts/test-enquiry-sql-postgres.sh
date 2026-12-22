@@ -69,3 +69,154 @@ $$;
 
 select 'PostgreSQL schema execution and privilege smoke checks passed.' as result;
 SQL
+
+
+# Seed fictional identities and records, then exercise the actual RLS policies
+# under the authenticated database role. All fixtures are disposable CI data.
+psql -v ON_ERROR_STOP=1 <<'SQL'
+insert into auth.users (id) values
+  ('00000000-0000-4000-8000-000000000001'),
+  ('00000000-0000-4000-8000-000000000002'),
+  ('00000000-0000-4000-8000-000000000003'),
+  ('00000000-0000-4000-8000-000000000004'),
+  ('00000000-0000-4000-8000-000000000005'),
+  ('00000000-0000-4000-8000-000000000006'),
+  ('00000000-0000-4000-8000-000000000007'),
+  ('00000000-0000-4000-8000-000000000008'),
+  ('00000000-0000-4000-8000-000000000009');
+
+insert into public.profiles (user_id, display_name, role, active) values
+  ('00000000-0000-4000-8000-000000000001', 'CI Founder', 'founder_admin', true),
+  ('00000000-0000-4000-8000-000000000002', 'CI Red Ops', 'operations_admin', true),
+  ('00000000-0000-4000-8000-000000000003', 'CI Red Agent 1', 'enquiry_agent', true),
+  ('00000000-0000-4000-8000-000000000004', 'CI Red Agent 2', 'enquiry_agent', true),
+  ('00000000-0000-4000-8000-000000000005', 'CI Blue Ops', 'operations_admin', true),
+  ('00000000-0000-4000-8000-000000000006', 'CI Analyst', 'read_only_analyst', true),
+  ('00000000-0000-4000-8000-000000000007', 'CI Auditor', 'auditor', true),
+  ('00000000-0000-4000-8000-000000000008', 'CI Inactive', 'enquiry_agent', false),
+  ('00000000-0000-4000-8000-000000000009', 'CI No Team', 'enquiry_agent', true);
+
+insert into public.teams (id, name) values
+  ('10000000-0000-4000-8000-000000000001', 'CI Team Red'),
+  ('10000000-0000-4000-8000-000000000002', 'CI Team Blue');
+
+insert into public.team_members (team_id, user_id) values
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001'),
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002'),
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000003'),
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004'),
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000006'),
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000007'),
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000008'),
+  ('10000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000005');
+
+insert into public.enquiries
+  (id, team_id, assigned_to, category, subject, message, status, resolution_reason)
+values
+  ('20000000-0000-4000-8000-000000000001',
+   '10000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000003',
+   'general', 'CI Red 1', 'Synthetic CI fixture', 'new', null),
+  ('20000000-0000-4000-8000-000000000002',
+   '10000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000004',
+   'general', 'CI Red 2', 'Synthetic CI fixture', 'in_progress', null),
+  ('20000000-0000-4000-8000-000000000003',
+   '10000000-0000-4000-8000-000000000002',
+   '00000000-0000-4000-8000-000000000005',
+   'general', 'CI Blue 1', 'Synthetic CI fixture', 'open', null);
+
+insert into public.enquiry_notes (enquiry_id, author_user_id, note) values
+  ('20000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000003', 'Synthetic red note'),
+  ('20000000-0000-4000-8000-000000000002',
+   '00000000-0000-4000-8000-000000000004', 'Synthetic red note'),
+  ('20000000-0000-4000-8000-000000000003',
+   '00000000-0000-4000-8000-000000000005', 'Synthetic blue note');
+
+insert into public.audit_events (actor_user_id, event_type, entity_type, entity_id)
+values ('00000000-0000-4000-8000-000000000001',
+        'ci_fixture', 'enquiry', '20000000-0000-4000-8000-000000000001');
+SQL
+
+psql -v ON_ERROR_STOP=1 <<'SQL'
+begin;
+set local role authenticated;
+do $$
+declare
+  visible_count integer;
+  actor uuid;
+begin
+  -- Founder: all teams, enquiries, notes and raw audit events.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
+  select count(*) into visible_count from public.enquiries;
+  if visible_count <> 3 then raise exception 'Founder expected 3 enquiries, got %', visible_count; end if;
+  select count(*) into visible_count from public.teams;
+  if visible_count <> 2 then raise exception 'Founder expected 2 teams, got %', visible_count; end if;
+  select count(*) into visible_count from public.audit_events;
+  if visible_count <> 1 then raise exception 'Founder expected 1 audit event, got %', visible_count; end if;
+
+  -- Red operations admin: both red enquiries, no blue data.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+  select count(*) into visible_count from public.enquiries;
+  if visible_count <> 2 then raise exception 'Red ops expected 2 enquiries, got %', visible_count; end if;
+  select count(*) into visible_count from public.teams;
+  if visible_count <> 1 then raise exception 'Red ops expected 1 team, got %', visible_count; end if;
+  select count(*) into visible_count from public.audit_events;
+  if visible_count <> 0 then raise exception 'Red ops must not read audit events'; end if;
+
+  -- Agent 1: own assigned enquiry only; cannot see another agent's record.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', true);
+  select count(*) into visible_count from public.enquiries;
+  if visible_count <> 1 then raise exception 'Agent 1 expected 1 enquiry, got %', visible_count; end if;
+  if not exists (select 1 from public.enquiries where id = '20000000-0000-4000-8000-000000000001')
+     or exists (select 1 from public.enquiries where id = '20000000-0000-4000-8000-000000000002') then
+    raise exception 'Agent 1 assignment boundary failed';
+  end if;
+  select count(*) into visible_count from public.enquiry_notes;
+  if visible_count <> 1 then raise exception 'Agent 1 expected 1 note, got %', visible_count; end if;
+
+  -- Agent 2: separate assignment boundary.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000004', true);
+  select count(*) into visible_count from public.enquiries;
+  if visible_count <> 1 then raise exception 'Agent 2 expected 1 enquiry, got %', visible_count; end if;
+  if exists (select 1 from public.enquiries where id = '20000000-0000-4000-8000-000000000001') then
+    raise exception 'Agent 2 can see Agent 1 enquiry';
+  end if;
+
+  -- Blue operations admin: blue only.
+  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000005', true);
+  select count(*) into visible_count from public.enquiries;
+  if visible_count <> 1 or not exists (
+    select 1 from public.enquiries where id = '20000000-0000-4000-8000-000000000003'
+  ) then raise exception 'Blue ops team isolation failed'; end if;
+
+  -- Analyst and auditor have no direct raw-table access through RLS.
+  foreach actor in array array[
+    '00000000-0000-4000-8000-000000000006'::uuid,
+    '00000000-0000-4000-8000-000000000007'::uuid,
+    '00000000-0000-4000-8000-000000000008'::uuid,
+    '00000000-0000-4000-8000-000000000009'::uuid
+  ] loop
+    perform set_config('request.jwt.claim.sub', actor::text, true);
+    select count(*) into visible_count from public.enquiries;
+    if visible_count <> 0 then raise exception 'Restricted actor % can read enquiries', actor; end if;
+    select count(*) into visible_count from public.enquiry_notes;
+    if visible_count <> 0 then raise exception 'Restricted actor % can read notes', actor; end if;
+    select count(*) into visible_count from public.audit_events;
+    if visible_count <> 0 then raise exception 'Restricted actor % can read audit events', actor; end if;
+  end loop;
+
+  -- Client roles must not have direct write privileges.
+  if has_table_privilege('authenticated', 'public.enquiries', 'INSERT')
+     or has_table_privilege('authenticated', 'public.enquiries', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.enquiries', 'DELETE')
+     or has_table_privilege('authenticated', 'public.profiles', 'UPDATE') then
+    raise exception 'Authenticated unexpectedly has direct write privileges';
+  end if;
+end
+$$;
+commit;
+
+select 'PostgreSQL RLS integration checks passed for founder, operations, agents, analyst, auditor, inactive and unassigned users.' as result;
+SQL
