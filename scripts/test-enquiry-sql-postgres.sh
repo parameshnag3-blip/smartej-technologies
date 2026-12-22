@@ -147,7 +147,7 @@ psql -v ON_ERROR_STOP=1 <<'SQL'
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000003', true);
-do $
+do $$
 declare
   note_id uuid;
   next_version integer;
@@ -198,14 +198,14 @@ begin
     null;
   end;
 end
-$;
+$$;
 commit;
 SQL
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
 begin;
 set local role authenticated;
-do $
+do $$
 declare
   visible_count integer;
   actor uuid;
