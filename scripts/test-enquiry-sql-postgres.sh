@@ -351,5 +351,82 @@ end
 $$;
 rollback;
 
+
+-- Missing verified identity must be rejected before any mutation.
+psql -v ON_ERROR_STOP=1 <<'SQL'
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '', true);
+do $
+begin
+  begin
+    perform private.add_enquiry_note(
+      '20000000-0000-4000-8000-000000000001',
+      'Unauthenticated caller must be denied'
+    );
+    raise exception 'Expected authentication_required rejection';
+  exception when sqlstate '28000' then
+    if sqlerrm <> 'authentication_required' then raise; end if;
+  end;
+end
+$;
+rollback;
+SQL
+
+# Force the audit insert to fail and prove the business update rolls back too.
+psql -v ON_ERROR_STOP=1 <<'SQL'
+create or replace function public.ci_reject_reopen_audit()
+returns trigger language plpgsql as $
+begin
+  if new.event_type = 'enquiry.reopened' then
+    raise exception using errcode = 'P0001', message = 'ci_forced_audit_failure';
+  end if;
+  return new;
+end
+$;
+create trigger ci_reject_reopen_audit
+before insert on public.audit_events
+for each row execute function public.ci_reject_reopen_audit();
+SQL
+
+psql -v ON_ERROR_STOP=1 <<'SQL'
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
+do $
+declare
+  current_status public.enquiry_status;
+  current_version integer;
+begin
+  begin
+    perform private.transition_enquiry_status(
+      '20000000-0000-4000-8000-000000000004',
+      'open',
+      'CI rollback verification',
+      1
+    );
+    raise exception 'Expected forced audit failure';
+  exception when sqlstate 'P0001' then
+    if sqlerrm <> 'ci_forced_audit_failure' then raise; end if;
+  end;
+
+  select status, version into current_status, current_version
+  from public.enquiries
+  where id = '20000000-0000-4000-8000-000000000004';
+
+  if current_status <> 'resolved' or current_version <> 1 then
+    raise exception 'Business update was not rolled back with audit failure';
+  end if;
+end
+$;
+rollback;
+SQL
+
+psql -v ON_ERROR_STOP=1 <<'SQL'
+drop trigger ci_reject_reopen_audit on public.audit_events;
+drop function public.ci_reject_reopen_audit();
+select 'Unauthenticated identity and audit atomicity checks passed.' as result;
+SQL
+
 select 'Negative enquiry authorization and transition checks passed.' as result;
 SQL
