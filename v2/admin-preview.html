@@ -637,7 +637,8 @@
  });
  $('exportCustomers').addEventListener('click',()=>{
   const data=[['Reference','Fictional alias','Service category','Relationship stage'],...customers.map(x=>[x.id,x.alias,x.service,x.stage])];
-  const csv='\ufeff'+data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  function customerCsvCell(value){let s=String(value??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+  const csv='\ufeff'+data.map(row=>row.map(customerCsvCell).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='smartej-demo-customer-register.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   feedback.textContent='Fictional customer alias CSV prepared from this browser only.';
