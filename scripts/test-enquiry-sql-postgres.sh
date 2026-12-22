@@ -452,6 +452,5 @@ begin
 end
 $$;
 rollback;
-SQL
-
 select 'Trusted-write assignment and cross-team denial checks passed.' as result;
+SQL
