@@ -36,7 +36,7 @@ for (const role of ["founder_admin", "operations_admin", "enquiry_agent", "read_
   assert.ok(sql.includes(role), "SQL must explicitly document role: " + role);
   assert.ok(planText.includes(role), "Permission plan must cover role: " + role);
 }
-for (let i = 1; i <= 24; i++) {
+for (let i = 1; i <= 29; i++) {
   const id = "sec-" + String(i).padStart(2, "0");
   assert.ok(planText.includes(id), "Missing negative test case " + id);
 }
