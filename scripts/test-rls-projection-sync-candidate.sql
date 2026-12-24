@@ -65,10 +65,13 @@ BEGIN
     DELETE FROM private.user_access WHERE user_id = OLD.user_id;
     RETURN OLD;
   END IF;
-  INSERT INTO private.user_access(user_id, role, active)
-  VALUES (NEW.user_id, NEW.role, NEW.active)
-  ON CONFLICT (user_id) DO UPDATE
-    SET role = EXCLUDED.role, active = EXCLUDED.active;
+  UPDATE private.user_access
+     SET role = NEW.role, active = NEW.active
+   WHERE user_id = NEW.user_id;
+  IF NOT FOUND THEN
+    INSERT INTO private.user_access(user_id, role, active)
+    VALUES (NEW.user_id, NEW.role, NEW.active);
+  END IF;
   RETURN NEW;
 END;
 $$;
