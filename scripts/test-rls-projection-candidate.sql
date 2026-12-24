@@ -15,7 +15,7 @@ CREATE ROLE smartej_policy_owner NOLOGIN;
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
 GRANT USAGE ON SCHEMA auth TO authenticated, smartej_policy_owner;
-GRANT USAGE ON SCHEMA private TO authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated, smartej_policy_owner;
 GRANT USAGE, CREATE ON SCHEMA private TO smartej_policy_owner;
 
 CREATE FUNCTION auth.uid()
@@ -60,10 +60,9 @@ CREATE TABLE private.team_access (
 );
 
 REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
-GRANT USAGE ON SCHEMA private TO authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated, smartej_policy_owner;
 REVOKE ALL ON private.user_access, private.team_access FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON private.user_access, private.team_access TO smartej_policy_owner;
-REVOKE CREATE ON SCHEMA private FROM smartej_policy_owner;
 
 -- Helpers read only the projection, avoiding RLS recursion into profiles/team_members.
 CREATE FUNCTION private.current_admin_role()
