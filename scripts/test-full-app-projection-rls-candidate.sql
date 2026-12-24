@@ -199,5 +199,45 @@ BEGIN
 END $$;
 ROLLBACK;
 
-SELECT 'PASS: projection-backed full-app owner gate and initial role matrix.' AS result;
+-- Anonymous and client write-boundary checks. These assert effective ACLs
+-- without attempting unauthorized statements that would abort the fixture.
+DO $
+DECLARE t text;
+BEGIN
+ FOREACH t IN ARRAY ARRAY[
+   'public.teams','public.profiles','public.team_members',
+   'public.enquiries','public.enquiry_notes','public.audit_events'
+ ] LOOP
+   IF has_table_privilege('anon',t,'SELECT')
+      OR has_table_privilege('anon',t,'INSERT')
+      OR has_table_privilege('anon',t,'UPDATE')
+      OR has_table_privilege('anon',t,'DELETE') THEN
+     RAISE EXCEPTION 'FAIL: anon has unexpected table privilege on %',t;
+   END IF;
+   IF has_table_privilege('authenticated',t,'INSERT')
+      OR has_table_privilege('authenticated',t,'UPDATE')
+      OR has_table_privilege('authenticated',t,'DELETE') THEN
+     RAISE EXCEPTION 'FAIL: authenticated has unexpected write privilege on %',t;
+   END IF;
+ END LOOP;
+ IF has_schema_privilege('anon','private','USAGE')
+    OR has_schema_privilege('anon','private','CREATE') THEN
+   RAISE EXCEPTION 'FAIL: anon has private schema access';
+ END IF;
+ IF has_function_privilege('anon','private.current_admin_role()','EXECUTE')
+    OR has_function_privilege('anon','private.is_active_admin()','EXECUTE')
+    OR has_function_privilege('anon','private.is_founder_admin()','EXECUTE')
+    OR has_function_privilege('anon','private.is_team_member(uuid)','EXECUTE')
+    OR has_function_privilege('anon','private.can_access_enquiry(uuid,uuid)','EXECUTE') THEN
+   RAISE EXCEPTION 'FAIL: anon can execute private policy helpers';
+ END IF;
+ IF has_table_privilege('authenticated','private.user_access','SELECT')
+    OR has_table_privilege('authenticated','private.team_access','SELECT')
+    OR has_table_privilege('authenticated','private.user_access','INSERT')
+    OR has_table_privilege('authenticated','private.team_access','INSERT') THEN
+   RAISE EXCEPTION 'FAIL: authenticated has direct projection privileges';
+ END IF;
+END $;
+
+SELECT 'PASS: projection-backed full-app owner gate and role matrix plus anon/write ACL checks.' AS result;
 SELECT 'LIMITATION: synthetic read-only authorization candidate; no trusted projection sync, concurrent-session, write RPC, PostgREST, or production assurance.' AS limitation;
