@@ -46,6 +46,10 @@ GRANT USAGE ON SCHEMA private TO authenticated, smartej_policy_owner, smartej_ba
 REVOKE ALL ON private.user_access, private.team_access FROM PUBLIC, anon, authenticated, smartej_policy_owner;
 GRANT SELECT ON private.user_access, private.team_access TO smartej_policy_owner;
 GRANT INSERT, UPDATE, DELETE ON private.user_access, private.team_access TO smartej_backend_writer;
+-- PostgreSQL requires SELECT on columns read by conflict/DELETE predicates.
+-- Expose only the key columns needed for synchronization, never role/active facts.
+GRANT SELECT (user_id) ON private.user_access TO smartej_backend_writer;
+GRANT SELECT (team_id, user_id) ON private.team_access TO smartej_backend_writer;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles, public.team_members TO smartej_backend_writer;
 REVOKE ALL ON public.profiles, public.team_members FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.profiles, public.team_members TO authenticated;
@@ -117,9 +121,13 @@ BEGIN
      OR has_table_privilege('smartej_policy_owner','private.team_access','DELETE') THEN
     RAISE EXCEPTION 'FAIL: helper owner has projection write privileges';
   END IF;
-  IF has_table_privilege('smartej_backend_writer','private.user_access','SELECT')
-     OR has_table_privilege('smartej_backend_writer','private.team_access','SELECT') THEN
-    RAISE EXCEPTION 'FAIL: writer should not need projection read privileges in this fixture';
+  IF has_column_privilege('smartej_backend_writer','private.user_access','role','SELECT')
+     OR has_column_privilege('smartej_backend_writer','private.user_access','active','SELECT') THEN
+    RAISE EXCEPTION 'FAIL: writer can read profile authorization facts';
+  END IF;
+  IF has_column_privilege('smartej_backend_writer','private.team_access','team_id','SELECT') = false
+     OR has_column_privilege('smartej_backend_writer','private.team_access','user_id','SELECT') = false THEN
+    RAISE EXCEPTION 'FAIL: writer lacks only the key-column reads needed for sync';
   END IF;
   IF pg_has_role('smartej_policy_owner','smartej_backend_writer','MEMBER')
      OR pg_has_role('smartej_backend_writer','smartej_policy_owner','MEMBER') THEN
