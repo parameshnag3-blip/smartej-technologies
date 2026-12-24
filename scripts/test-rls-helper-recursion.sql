@@ -4,7 +4,6 @@
 
 \set ON_ERROR_STOP on
 
-CREATE ROLE authenticated NOLOGIN;
 CREATE ROLE smartej_rls_helper_owner NOLOGIN BYPASSRLS;
 
 CREATE SCHEMA auth;
