@@ -9,8 +9,12 @@ This document records a safe, evidence-based triage plan for the currently open 
 ## Verified repository state (2026-12-24)
 - 24 open pull requests were returned by the GitHub API.
 - `main` is the base branch for all 24 open PRs.
-- `release-2027-01-01` is 7 commits ahead of `main`, 0 commits behind at the time checked.
-- The release branch comparison shows 4 changed paths: `docs/ADMIN_INVITATION_AND_FOUNDER_BOOTSTRAP.md`, `scripts/check_v1_homepage.py`, `supabase/migrations/202612240001_admin_foundation.sql`, and `v2/products.html`.
+- `release-2027-01-01` is 8 commits ahead of `main`, 0 commits behind at the time checked (comparison performed 2026-12-24).
+- The release branch comparison shows 5 changed paths: `docs/ADMIN_INVITATION_AND_FOUNDER_BOOTSTRAP.md`, `docs/RELEASE_PR_CONSOLIDATION_PLAN.md`, `scripts/check_v1_homepage.py`, `supabase/migrations/202612240001_admin_foundation.sql`, and `v2/products.html`.
+- The GitHub API returned 24 open PRs in this audit; all are still open and none was merged as part of this review.
+- PR #65 has 5 changed files. Its `Static site checks` workflow completed successfully; this is automated validation only, not Android/browser QA or database security validation.
+- PR #62's `Static site checks` workflow also completed successfully. Its 32-file scope remains a mixed preview/documentation/SQL draft and needs separate review.
+- PR #63 and #64 are related but distinct checklist documents (`PHASE1_RELEASE_READINESS.md` and `PRODUCTION_LAUNCH_READINESS.md`); compare content before selecting a canonical checklist.
 - PR #65 is a draft release PR. It is not merged. No deployment or production release is confirmed by this audit.
 - A successful static check is not a substitute for Android device QA, accessibility review, security review, or production service validation.
 
@@ -49,7 +53,7 @@ This document records a safe, evidence-based triage plan for the currently open 
 3. PRs #42–#47 are largely related design/specification work for the same future admin backend. Consolidate duplicate requirements and ensure the SQL/API/security contracts agree before implementation.
 4. PRs #48–#53 are SMARTEJ AI planning, research and a static demo. They should not be confused with the SMARTEJ TECHNOLOGIES website release or described as production AI.
 5. PRs #63 and #64 are overlapping release-readiness documentation. Select one canonical checklist after line-by-line comparison.
-6. The release branch is ahead of main by 7 commits. Review those commits and the PR #65 diff before considering any merge. Do not assume every open PR is already included in the release branch.
+6. The release branch is ahead of main by 8 commits and contains 5 changed paths. Review those commits and the PR #65 diff before considering any merge. Do not assume every open PR is already included in the release branch.
 
 ## Recommended release sequence
 
@@ -57,6 +61,7 @@ This document records a safe, evidence-based triage plan for the currently open 
 - Keep `main` unchanged until the final review.
 - Confirm current branch protection and required checks before any merge.
 - Inspect the complete PR #65 diff and its commit history.
+- Confirm the PR #65 and PR #62 static workflow results; retain manual QA as NOT TESTED until evidence is recorded.
 - Run repository static checks against the exact release candidate commit.
 - Verify no secrets, real customer data, paid API calls, or unexpected third-party scripts were introduced.
 
@@ -84,4 +89,4 @@ This document records a safe, evidence-based triage plan for the currently open 
 - Maintain the ₹0 constraint. Stop and ask before any action that may incur a charge.
 
 ## Current decision
-Proceed with read-only diff review and non-production checks first. Keep PR #65 in draft until all required release gates are evidenced. The 2027-01-01 date is a target, not a guarantee.
+Audit correction applied: the earlier 7-commit/4-path figures were stale; the current comparison is 8 commits ahead and 5 changed paths. PR #65 and PR #62 automated static checks passed, but Android/mobile QA, accessibility QA, full browser interaction QA, and live PostgreSQL/RLS testing remain NOT TESTED. Keep PR #65 in draft until all required release gates are evidenced. No PR was merged and no deployment or paid service was activated. The 2027-01-01 date is a target, not a guarantee.
