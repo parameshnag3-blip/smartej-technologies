@@ -11,7 +11,9 @@ const start = html.indexOf("function validateBackupData(d){");
 const end = html.indexOf("\n$('backupJson').onclick", start);
 assert.ok(start >= 0 && end > start, "Backup validator must exist");
 const validatorSource = html.slice(start, end);
-const validISODate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
+const dateMatch = html.match(/function validISODate\(v\)\{[^\n]+\}/);
+assert.ok(dateMatch, "Production date validator must exist");
+const validISODate = new Function(dateMatch[0] + "\nreturn validISODate;")();
 const validateBackupData = new Function("validISODate", validatorSource + "\nreturn validateBackupData;")(validISODate);
 
 const empty = () => ({invoices:[],stock:[],transactions:[],customers:[]});
