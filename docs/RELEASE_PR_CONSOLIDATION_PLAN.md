@@ -1,0 +1,87 @@
+# SMARTEJ TECHNOLOGIES — Release PR Consolidation Plan
+Date: 2026-12-24
+Target: 2027-01-01
+Repository: parameshnag3-blip/smartej-technologies
+
+## Purpose
+This document records a safe, evidence-based triage plan for the currently open pull requests. It is a planning artifact only. It does not merge PRs, deploy the site, provision services, or authorize paid usage.
+
+## Verified repository state (2026-12-24)
+- 24 open pull requests were returned by the GitHub API.
+- `main` is the base branch for all 24 open PRs.
+- `release-2027-01-01` is 7 commits ahead of `main`, 0 commits behind at the time checked.
+- The release branch comparison shows 4 changed paths: `docs/ADMIN_INVITATION_AND_FOUNDER_BOOTSTRAP.md`, `scripts/check_v1_homepage.py`, `supabase/migrations/202612240001_admin_foundation.sql`, and `v2/products.html`.
+- PR #65 is a draft release PR. It is not merged. No deployment or production release is confirmed by this audit.
+- A successful static check is not a substitute for Android device QA, accessibility review, security review, or production service validation.
+
+## Open PR inventory and triage
+
+| PR | Scope | Triage | Release handling |
+|---|---|---|---|
+| #65 | Release branch; Business Suite data-safety changes | Release candidate | Keep draft until release gates pass. Review full diff and run checks. |
+| #64 | Production launch readiness checklist | Documentation | Compare with #63 and consolidate duplicate checklist content; keep one canonical checklist. |
+| #63 | Phase 1 release readiness checklist | Documentation | Compare with #64; do not merge both blindly. |
+| #62 | Admin preview consolidation, admin/enquiry backend drafts, SQL/RLS fixtures and checks | Mixed code + draft backend/security docs | Highest-risk PR. Review SQL, tests and browser-only UI separately; do not treat draft SQL as deployed backend. |
+| #61 | Browser-only Reports & Analytics demo | Admin UI | Same `v2/admin-preview.html` file family as #54–#60; review as a sequence/combined final state, not independent isolated merges. |
+| #60 | Browser-only Audit Log demo | Admin UI | Same-file overlap; consolidate with #54–#61. |
+| #59 | Browser-only Team & Roles demo | Admin UI | Same-file overlap; consolidate with #54–#61. |
+| #58 | Browser-only Content Management demo | Admin UI | Same-file overlap; consolidate with #54–#61. |
+| #57 | Browser-only Support Management demo | Admin UI | Same-file overlap; consolidate with #54–#61. |
+| #56 | Browser-only Enquiry Management demo | Admin UI | Same-file overlap; consolidate with #54–#61. |
+| #55 | Browser-only Product Catalogue demo | Admin UI | Same-file overlap; consolidate with #54–#61. |
+| #54 | Interactive Admin Dashboard preview | Admin UI | Same-file overlap; consolidate with #54–#61. |
+| #53 | SMARTEJ AI zero-cost mobile demo prototype shell | Prototype | Separate product prototype; static demo only, not live AI. Requires Android/manual QA. |
+| #52 | SMARTEJ AI mobile-first prototype plan | Documentation | Keep as product planning reference; not a release blocker for public site. |
+| #51 | SMARTEJ AI 90-prompt language evaluation set | Research | Keep as test asset; review quality before relying on its scores. |
+| #50 | SMARTEJ AI zero-budget provider evaluation | Research | Revalidate pricing/terms before any provider integration. |
+| #49 | SMARTEJ AI UI/UX specification | Product design | Planning artifact; do not represent as implemented features. |
+| #48 | SMARTEJ AI product vision and MVP requirements | Product requirements | Planning artifact; separate from the January public-site release. |
+| #47 | Admin API implementation/security test plan | Documentation | Merge only after consistency review with #42–#46 and #62. |
+| #46 | Product catalogue backend/admin dashboard specification | Documentation | Reconcile with #47 and #62; not implemented backend. |
+| #45 | Enquiry schema/API/security test plan | Documentation | Reconcile with #42–#47 and #62. |
+| #44 | Admin login UI and enquiry backend design | Documentation | Reconcile with #43, #45 and #47. |
+| #43 | Secure admin authentication/login design | Documentation | Reconcile with #42, #44 and #47. |
+| #42 | Draft admin foundation SQL migration | Draft SQL | Security review and disposable-database testing required; never apply to a live database without separate approval. |
+
+## Key overlap and risk findings
+1. PRs #54–#61 modify the same `v2/admin-preview.html` file. They must be evaluated as a coherent cumulative UI change. Avoid merging each branch independently without checking the resulting final file and conflicts.
+2. PR #62 is a broad mixed-scope PR touching the admin preview, security scripts, SQL drafts and many architecture documents. Split conceptual review into: browser demo, SQL/RLS draft, and documentation/test assets.
+3. PRs #42–#47 are largely related design/specification work for the same future admin backend. Consolidate duplicate requirements and ensure the SQL/API/security contracts agree before implementation.
+4. PRs #48–#53 are SMARTEJ AI planning, research and a static demo. They should not be confused with the SMARTEJ TECHNOLOGIES website release or described as production AI.
+5. PRs #63 and #64 are overlapping release-readiness documentation. Select one canonical checklist after line-by-line comparison.
+6. The release branch is ahead of main by 7 commits. Review those commits and the PR #65 diff before considering any merge. Do not assume every open PR is already included in the release branch.
+
+## Recommended release sequence
+
+### Gate A — Protect and verify
+- Keep `main` unchanged until the final review.
+- Confirm current branch protection and required checks before any merge.
+- Inspect the complete PR #65 diff and its commit history.
+- Run repository static checks against the exact release candidate commit.
+- Verify no secrets, real customer data, paid API calls, or unexpected third-party scripts were introduced.
+
+### Gate B — Resolve documentation and code overlap
+- Compare #63 against #64 and nominate one canonical launch checklist.
+- Compare #54–#61 cumulatively and nominate one coherent admin preview candidate.
+- Review #62's code and SQL independently; do not treat the draft schema or preview as a live admin service.
+- Reconcile #42–#47 backend/security documents into one consistent technical baseline.
+
+### Gate C — Manual QA
+- Test the public website and Business Suite on a real Android device.
+- Check navigation, page layout, GST calculations, invoice save/reload, stock, income/expense, customer records, JSON backup/restore, CSV export, screen rotation and browser storage persistence.
+- Check Odia/Hindi/English rendering and key workflows.
+- Record actual pass/fail results; do not mark untested checks as passed.
+
+### Gate D — Release decision
+- Release only features that passed the relevant checks.
+- Label browser-only previews and local-storage-only features honestly.
+- Do not claim secure login, cloud backup, live AI, payment processing, GST filing integration, or production admin backend unless implemented and independently tested.
+- Prepare rollback instructions and confirm GitHub Pages deployment status after an approved release action.
+
+## Explicit boundaries
+- No PR merge, branch deletion, deployment, database provisioning, paid subscription, paid API, external account creation, permission change, or production data migration is authorized by this plan.
+- Obtain separate explicit founder approval for each consequential action, with the exact target and scope stated.
+- Maintain the ₹0 constraint. Stop and ask before any action that may incur a charge.
+
+## Current decision
+Proceed with read-only diff review and non-production checks first. Keep PR #65 in draft until all required release gates are evidenced. The 2027-01-01 date is a target, not a guarantee.
