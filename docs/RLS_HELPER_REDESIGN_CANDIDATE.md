@@ -177,3 +177,12 @@ Current CI evidence remains split: the isolated projection sync, projection
 owner, helper pattern, PostgREST negative exposure, and static checks pass;
 the full-app owner gate fails. The full app is therefore NOT security-approved.
 No source schema or production design was changed in this investigation.
+
+
+### Latest full-app candidate CI — 2026-12-24 (commit 686db6a)
+
+The new full-application projection-backed candidate workflow passed in disposable PostgreSQL 16 CI. The standalone SECURITY DEFINER owner verification, transactional projection-sync candidate, projection helper candidate, private projection owner candidate, and PostgREST negative-exposure test also passed for this commit. Static site checks were still in progress when inspected.
+
+The separate legacy full-application RLS workflow still failed its explicit owner gate. Its diagnostic output confirms that the six-identity role matrix ran, but one or more existing SECURITY DEFINER helpers in the original source design remain owned by a superuser or BYPASSRLS role. This is an intentional fail-closed result, not a successful full-app security test.
+
+The passing projection-backed candidate is a separate synthetic candidate fixture. It does not replace or silently modify the original source design, and its current scope does not prove trusted projection synchronization integration, concurrent-session correctness, complete notes/audit behavior, PostgREST deployment configuration, or production security. Keep both results distinct. Do not weaken the legacy owner gate, merge, deploy, or connect real data on the basis of the candidate pass.
