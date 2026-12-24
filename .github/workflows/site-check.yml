@@ -58,6 +58,8 @@ jobs:
         run: node scripts/check-admin-preview.mjs
       - name: Test Business Suite GST calculator validation
         run: node scripts/test-gst-calculator.mjs
+      - name: Test Business Suite stock input validation
+        run: node scripts/test-stock-validation.mjs
       - name: Validate Enquiry SQL draft safeguards (static only)
         run: node scripts/check-enquiry-security-draft.mjs
       - name: Execute Enquiry SQL draft and selected RLS integration tests in isolated PostgreSQL
