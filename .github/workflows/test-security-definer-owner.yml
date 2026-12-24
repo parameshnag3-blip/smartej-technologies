@@ -1,0 +1,61 @@
+name: SECURITY DEFINER owner verification
+
+on:
+  pull_request:
+    paths:
+      - "scripts/test-security-definer-owner.sql"
+      - ".github/workflows/test-security-definer-owner.yml"
+  push:
+    branches:
+      - "feature/admin-dashboard-consolidated-preview"
+    paths:
+      - "scripts/test-security-definer-owner.sql"
+      - ".github/workflows/test-security-definer-owner.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-16-owner-check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: smartej_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d smartej_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create isolated synthetic Supabase-like roles and fixture
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d smartej_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE smartej_security_owner NOLOGIN;
+          CREATE SCHEMA private;
+          GRANT USAGE ON SCHEMA private TO authenticated;
+          CREATE FUNCTION private.owner_check_fixture()
+          RETURNS integer
+          LANGUAGE sql
+          SECURITY DEFINER
+          SET search_path = ''
+          AS $$ SELECT 1 $$;
+          ALTER FUNCTION private.owner_check_fixture() OWNER TO smartej_security_owner;
+          SQL
+      - name: Run read-only owner verification against PostgreSQL 16
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d smartej_test -v ON_ERROR_STOP=1 \
+            -f scripts/test-security-definer-owner.sql
