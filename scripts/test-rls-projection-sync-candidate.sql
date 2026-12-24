@@ -233,13 +233,13 @@ UPDATE public.profiles
    SET user_id='00000000-0000-4000-8000-000000000004'
  WHERE user_id='00000000-0000-4000-8000-000000000003';
 RESET ROLE;
-DO $
+DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM private.user_access WHERE user_id='00000000-0000-4000-8000-000000000003')
      OR NOT EXISTS (SELECT 1 FROM private.user_access WHERE user_id='00000000-0000-4000-8000-000000000004') THEN
     RAISE EXCEPTION 'FAIL: profile primary-key update left a stale/missing projection key';
   END IF;
-END $;
+END $$;
 
 -- Profile deletion removes both authorization projection rows in the same transaction.
 SET ROLE smartej_backend_writer;
