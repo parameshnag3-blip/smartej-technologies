@@ -201,7 +201,7 @@ ROLLBACK;
 
 -- Anonymous and client write-boundary checks. These assert effective ACLs
 -- without attempting unauthorized statements that would abort the fixture.
-DO $
+DO $acl$
 DECLARE t text;
 BEGIN
  FOREACH t IN ARRAY ARRAY[
@@ -237,7 +237,7 @@ BEGIN
     OR has_table_privilege('authenticated','private.team_access','INSERT') THEN
    RAISE EXCEPTION 'FAIL: authenticated has direct projection privileges';
  END IF;
-END $;
+END $acl$;
 
 SELECT 'PASS: projection-backed full-app owner gate and role matrix plus anon/write ACL checks.' AS result;
 SELECT 'LIMITATION: synthetic read-only authorization candidate; no trusted projection sync, concurrent-session, write RPC, PostgREST, or production assurance.' AS limitation;
