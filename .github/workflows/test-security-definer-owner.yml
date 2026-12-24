@@ -11,6 +11,7 @@ on:
       - "feature/admin-dashboard-consolidated-preview"
     paths:
       - "scripts/test-security-definer-owner.sql"
+      - "scripts/test-rls-helper-recursion.sql"
       - ".github/workflows/test-security-definer-owner.yml"
   workflow_dispatch:
 
