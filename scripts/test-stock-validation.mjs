@@ -29,6 +29,6 @@ for (const [patch,label] of [
 const existing = [{id:7,sku:"W-01"}];
 assert.match(validateStockInput({...base,stock:existing}), /SKU already/, "duplicate SKU must be rejected");
 assert.equal(validateStockInput({...base,stock:existing,editId:"7"}), "", "editing the same SKU record must be allowed");
-assert.equal(validateStockInput({...base,sku:" w-01 ",stock:existing}), "", "SKU comparison must ignore case and surrounding spaces when same key?");
+assert.match(validateStockInput({...base,sku:" w-01 ",stock:existing}), /SKU already/, "SKU comparison must ignore case and surrounding spaces");
 
 console.log("Stock validation tests passed: 13 scenarios.");
