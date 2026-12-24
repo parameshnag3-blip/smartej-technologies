@@ -69,10 +69,10 @@ BEGIN
   IF TG_OP = 'UPDATE' AND NEW.user_id IS DISTINCT FROM OLD.user_id THEN
     DELETE FROM private.team_access WHERE user_id = OLD.user_id;
     DELETE FROM private.user_access WHERE user_id = OLD.user_id;
+    -- The old key was deleted above; a plain INSERT avoids requiring
+    -- the writer to SELECT protected role/active projection columns.
     INSERT INTO private.user_access(user_id, role, active)
-    VALUES (NEW.user_id, NEW.role, NEW.active)
-    ON CONFLICT (user_id) DO UPDATE
-      SET role = EXCLUDED.role, active = EXCLUDED.active;
+    VALUES (NEW.user_id, NEW.role, NEW.active);
     RETURN NEW;
   END IF;
   UPDATE private.user_access
