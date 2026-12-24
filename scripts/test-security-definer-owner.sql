@@ -96,7 +96,7 @@ BEGIN
   END IF;
 
   RAISE NOTICE 'PASS: mandatory owner, function, membership, relation ownership, and client CREATE assertions';
-END
+END;
 $verify$;
 
 \echo '1) SECURITY DEFINER function owners and role attributes'
