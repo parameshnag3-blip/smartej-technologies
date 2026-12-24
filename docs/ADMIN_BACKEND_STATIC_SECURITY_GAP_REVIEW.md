@@ -99,3 +99,24 @@ This review creates no cloud account, database, credential, billing arrangement 
 - [ ] Null-team and intake queue rules are explicit.
 - [ ] Synthetic role matrix and cross-team negative tests pass.
 - [ ] Backup restore and incident response are evidenced.
+
+
+## Follow-up source review — 2026-12-24
+
+The earlier critical Auditor finding above is **partially remediated in the current SQL draft** (`supabase/poc_schema_design.sql`): the current `private.can_access_enquiry()` allows only founder, in-team operations, and assigned in-team enquiry agents; the direct enquiry and internal-note policies use that helper. The draft explicitly states that `auditor` and `read_only_analyst` receive no direct access to enquiries, notes, memberships, or audit events. This is a source-level design correction only; it is not a migration execution or runtime proof. A separate team-scoped redacted reporting projection remains unimplemented.
+
+The prior statement that Auditor can read every raw enquiry and internal note is therefore stale for the current branch version of the SQL draft and should not be treated as a current source finding. Keep the broader auditor-related gates open until tests verify raw table denial and any future redacted view's field allowlist/team scope.
+
+### Remaining source/design blockers
+
+1. **RLS helper recursion remains unresolved in the application SQL draft.** Its SECURITY DEFINER helpers still query `public.profiles` and `public.team_members`; the isolated authorization-projection candidate test is a separate proposed pattern and has not been integrated into the application schema or given a trusted transactional synchronization mechanism.
+2. **Function owner/effective privilege model remains unproven.** The SQL draft does not provision or assign all helpers to a reviewed least-privilege owner. Synthetic owner checks do not establish migration ownership or complete effective ACLs in a target environment.
+3. **PostgREST configuration remains unverified for any real target.** Keep `private` excluded from exposed schemas and verify all helper RPC denial paths against the actual intended configuration before API connection.
+4. **Audit-event policy is founder-only in the current SQL draft.** Any future auditor reporting must use a dedicated redacted, team-scoped projection; do not grant direct access to raw metadata.
+5. **Trigger ownership and execution context still need review.** `public.set_enquiry_updated_at()` has client EXECUTE revoked, but owner, migration role, and trigger behavior must be checked in the full disposable schema.
+
+### New evidence and limits
+
+The synthetic RLS projection candidate and owner/PostgREST CI fixtures passed for candidate commit `9d75b6ea53a019e54e0104e2df0fbb591bd048d5` (runs `51628984443`, `51628991467`, `51628991516`, and `51628991598`). These tests do not run the full current application SQL draft, prove source-to-projection synchronization, or verify a live Supabase/PostgREST environment. No production approval is implied.
+
+**Updated decision:** The raw Auditor direct-access issue is corrected in the current draft source, but backend provisioning, API connection, production migration, merge, and deployment remain blocked pending the remaining security findings, full-schema synthetic tests, independent review, and separate Founder approval.
