@@ -1,11 +1,103 @@
 -- SMARTEJ TECHNOLOGIES
--- Read-only verification for SECURITY DEFINER function ownership.
+-- Read-only SECURITY DEFINER owner verification for PostgreSQL 16+.
 -- Run only in a disposable/review environment before any production migration.
 -- This script does not create roles, change ownership, or modify grants.
 --
 -- Expected dedicated owner: smartej_security_owner
--- Required human review: membership/SET ROLE paths, effective grants,
--- default privileges, table ownership, PostgREST exposure, and runtime RLS.
+-- A failed assertion raises an error and, with ON_ERROR_STOP, exits psql non-zero.
+-- Manual review is still required for effective grants, PostgREST exposure,
+-- default privileges, nested calls, and runtime RLS.
+
+\set ON_ERROR_STOP on
+
+\echo '0) Mandatory assertions (script stops on failure)'
+DO $verify$
+DECLARE
+  expected_owner CONSTANT text := 'smartej_security_owner';
+  security_definer_count integer;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = expected_owner) THEN
+    RAISE EXCEPTION 'FAIL: required role % does not exist', expected_owner;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'private') THEN
+    RAISE EXCEPTION 'FAIL: required private schema does not exist';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon')
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    RAISE EXCEPTION 'FAIL: expected Supabase roles anon and authenticated must exist';
+  END IF;
+
+  SELECT count(*) INTO security_definer_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'private' AND p.prosecdef;
+
+  IF security_definer_count = 0 THEN
+    RAISE EXCEPTION 'FAIL: no SECURITY DEFINER functions found in private schema';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    JOIN pg_roles r ON r.oid = p.proowner
+    WHERE n.nspname = 'private'
+      AND p.prosecdef
+      AND (
+        r.rolname <> expected_owner
+        OR r.rolcanlogin
+        OR r.rolsuper
+        OR r.rolcreatedb
+        OR r.rolcreaterole
+        OR r.rolreplication
+        OR r.rolbypassrls
+      )
+  ) THEN
+    RAISE EXCEPTION 'FAIL: one or more SECURITY DEFINER functions have an unexpected or privileged owner';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_roles r
+    WHERE r.rolname = expected_owner
+      AND (
+        r.rolcanlogin OR r.rolsuper OR r.rolcreatedb
+        OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls
+      )
+  ) THEN
+    RAISE EXCEPTION 'FAIL: dedicated owner role has a prohibited role attribute';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_auth_members m
+    JOIN pg_roles member ON member.oid = m.member
+    JOIN pg_roles granted ON granted.oid = m.roleid
+    WHERE member.rolname = expected_owner
+       OR granted.rolname = expected_owner
+  ) THEN
+    RAISE EXCEPTION 'FAIL: role membership involving the dedicated owner exists; review and remove unintended membership paths';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_roles r ON r.oid = c.relowner
+    WHERE r.rolname = expected_owner
+      AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+  ) THEN
+    RAISE EXCEPTION 'FAIL: dedicated function owner owns relations; review and remove relation ownership';
+  END IF;
+
+  IF has_schema_privilege('anon', 'private', 'CREATE')
+     OR has_schema_privilege('authenticated', 'private', 'CREATE') THEN
+    RAISE EXCEPTION 'FAIL: anon or authenticated can CREATE in private schema';
+  END IF;
+
+  RAISE NOTICE 'PASS: mandatory owner, function, membership, relation ownership, and client CREATE assertions';
+END
+$verify$;
 
 \echo '1) SECURITY DEFINER function owners and role attributes'
 SELECT
@@ -18,64 +110,21 @@ SELECT
   r.rolcreaterole AS owner_can_createrole,
   r.rolreplication AS owner_can_replicate,
   r.rolbypassrls AS owner_bypasses_rls,
-  CASE
-    WHEN pg_get_userbyid(p.proowner) <> 'smartej_security_owner'
-      THEN 'FAIL: unexpected owner'
-    WHEN r.rolcanlogin OR r.rolsuper OR r.rolcreatedb
-      OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls
-      THEN 'FAIL: owner has prohibited role attribute'
-    ELSE 'PASS: basic owner attributes'
-  END AS basic_owner_check
+  'PASS: basic owner attributes' AS basic_owner_check
 FROM pg_proc p
 JOIN pg_namespace n ON n.oid = p.pronamespace
 JOIN pg_roles r ON r.oid = p.proowner
-WHERE n.nspname = 'private'
-  AND p.prosecdef
+WHERE n.nspname = 'private' AND p.prosecdef
 ORDER BY p.proname;
 
-\echo '2) Expected owner role exists and has safe attributes'
+\echo '2) Dedicated owner role'
 SELECT
-  rolname,
-  rolcanlogin,
-  rolsuper,
-  rolcreatedb,
-  rolcreaterole,
-  rolreplication,
-  rolbypassrls,
-  CASE
-    WHEN rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole
-      OR rolreplication OR rolbypassrls
-      THEN 'FAIL: unsafe role attributes'
-    ELSE 'PASS: basic role attributes only'
-  END AS role_check
+  rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+  rolreplication, rolbypassrls
 FROM pg_roles
 WHERE rolname = 'smartej_security_owner';
 
-\echo '3) Membership paths requiring manual review'
--- Any membership involving the owner can create privilege/SET ROLE paths.
-SELECT
-  member.rolname AS member_role,
-  granted.rolname AS granted_role,
-  m.admin_option
-FROM pg_auth_members m
-JOIN pg_roles member ON member.oid = m.member
-JOIN pg_roles granted ON granted.oid = m.roleid
-WHERE member.rolname = 'smartej_security_owner'
-   OR granted.rolname = 'smartej_security_owner'
-ORDER BY member.rolname, granted.rolname;
-
-\echo '4) Does the function owner own application tables?'
-SELECT
-  r.rolname AS owner_role,
-  c.oid::regclass AS owned_relation,
-  c.relkind
-FROM pg_class c
-JOIN pg_roles r ON r.oid = c.relowner
-WHERE r.rolname = 'smartej_security_owner'
-  AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
-ORDER BY c.oid::regclass::text;
-
-\echo '5) Private schema ownership and client CREATE privileges'
+\echo '3) Private schema ownership and client privileges'
 SELECT
   n.nspname,
   pg_get_userbyid(n.nspowner) AS schema_owner,
@@ -86,30 +135,30 @@ SELECT
 FROM pg_namespace n
 WHERE n.nspname = 'private';
 
-\echo '6) Default privileges in private schema (review output; do not infer safety from absence)'
+\echo '4) Default privileges in private schema (manual review required)'
 SELECT
   pg_get_userbyid(d.defaclrole) AS creator_role,
   n.nspname AS schema_name,
   d.defaclobjtype,
   d.defaclacl
 FROM pg_default_acl d
-LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace
+JOIN pg_namespace n ON n.oid = d.defaclnamespace
 WHERE n.nspname = 'private'
 ORDER BY creator_role, d.defaclobjtype;
 
-\echo '7) Explicit review reminders'
+\echo '5) Effective privileges requiring manual review'
 SELECT
   'REVIEW_REQUIRED' AS status,
-  'Verify effective grants and nested helper EXECUTE privileges for the owner.' AS item
+  'Inspect effective table/sequence privileges and narrowly scoped SELECT/EXECUTE grants required by each function.' AS item
+UNION ALL SELECT
+  'REVIEW_REQUIRED',
+  'Inspect function bodies and nested SECURITY DEFINER calls; verify search_path is empty and all object names are schema-qualified.'
 UNION ALL SELECT
   'REVIEW_REQUIRED',
   'Verify PostgREST exposed schemas exclude private and direct RPC is not exposed.'
 UNION ALL SELECT
   'REVIEW_REQUIRED',
-  'Verify function owner is not a table owner and has only narrowly scoped required privileges.'
-UNION ALL SELECT
-  'REVIEW_REQUIRED',
-  'Verify membership and SET ROLE paths, including indirect memberships, against the deployed PostgreSQL version.'
+  'Review default privileges for every role that can create objects in private; this script reports current private-schema defaults only.'
 UNION ALL SELECT
   'REVIEW_REQUIRED',
   'Run Supabase Auth/PostgREST negative authorization tests and runtime RLS tests before production.';
