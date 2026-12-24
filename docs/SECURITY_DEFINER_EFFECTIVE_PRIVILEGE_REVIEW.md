@@ -44,3 +44,18 @@ The trigger function `public.set_enquiry_updated_at()` has client EXECUTE revoke
 ## Release decision
 
 **NOT APPROVED for production migration or API connection.** Resolve findings 1–5, add full-schema PostgreSQL 16 tests, execute negative authorization and recursion tests, verify PostgREST schema exposure, and obtain a separate explicit approval before provisioning or deployment.
+
+
+## Follow-up synthetic candidate evidence (2026-12-24)
+
+A separate authorization-projection candidate fixture was added in `scripts/test-rls-projection-candidate.sql`. For commit `9d75b6ea53a019e54e0104e2df0fbb591bd048d5`, the following isolated CI jobs completed successfully:
+
+- RLS projection candidate test: run `51628984443` — success.
+- SECURITY DEFINER owner verification: run `51628991467` — success.
+- Static site checks: run `51628991418` — success.
+- PostgREST API exposure negative test: run `51628991516` — success.
+- Additional RLS projection candidate test: run `51628991598` — success.
+
+The candidate fixture uses a dedicated `NOLOGIN`, non-`BYPASSRLS` helper owner with SELECT-only access to minimal private authorization projection tables. It checks sample founder, operations, assigned-agent, and inactive-user visibility boundaries, plus direct client projection/source-write denials. This is useful synthetic evidence for a proposed pattern only. It does not implement or verify trusted source-to-projection synchronization, the full application schema and write RPCs, all analyst/auditor/unauthenticated cases, production migration ownership, effective privileges across every object, or an actual Supabase/PostgREST environment.
+
+The disposable PostgREST negative test passed for the fixture only; actual target exposed-schema configuration remains unverified. Findings 1–5 and the production release decision below therefore remain unchanged.
