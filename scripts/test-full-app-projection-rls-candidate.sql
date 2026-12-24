@@ -8,7 +8,7 @@ CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE SET search_path=''
 AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-GRANT USAGE ON SCHEMA auth TO authenticated;
+GRANT USAGE ON SCHEMA auth TO authenticated, smartej_policy_owner;
 GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated, smartej_policy_owner;
 
 \i supabase/poc_schema_design.sql
