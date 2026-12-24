@@ -1,0 +1,46 @@
+name: Private projection owner candidate (disposable)
+
+on:
+  pull_request:
+    paths:
+      - "scripts/test-rls-projection-candidate.sql"
+      - ".github/workflows/rls-private-projection-owner-candidate.yml"
+  push:
+    branches:
+      - "feature/admin-dashboard-consolidated-preview"
+    paths:
+      - "scripts/test-rls-projection-candidate.sql"
+      - ".github/workflows/rls-private-projection-owner-candidate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  projection-owner-candidate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable_only
+          POSTGRES_DB: smartej_candidate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d smartej_candidate"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Run private projection and least-privilege owner candidate
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: disposable_only
+          PGDATABASE: smartej_candidate
+        run: psql -v ON_ERROR_STOP=1 -f scripts/test-rls-projection-candidate.sql
