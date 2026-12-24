@@ -186,3 +186,62 @@ The new full-application projection-backed candidate workflow passed in disposab
 The separate legacy full-application RLS workflow still failed its explicit owner gate. Its diagnostic output confirms that the six-identity role matrix ran, but one or more existing SECURITY DEFINER helpers in the original source design remain owned by a superuser or BYPASSRLS role. This is an intentional fail-closed result, not a successful full-app security test.
 
 The passing projection-backed candidate is a separate synthetic candidate fixture. It does not replace or silently modify the original source design, and its current scope does not prove trusted projection synchronization integration, concurrent-session correctness, complete notes/audit behavior, PostgREST deployment configuration, or production security. Keep both results distinct. Do not weaken the legacy owner gate, merge, deploy, or connect real data on the basis of the candidate pass.
+
+
+### Consolidated verification — 2026-12-24 (commit 7cc811c)
+
+Current branch-head CI was re-queried after the expanded role-matrix change.
+For commit `7cc811cd4a755b988889bedf5342b18938ac3546`:
+
+- Static site checks: PASS.
+- Transactional projection-sync disposable fixture: PASS.
+- SECURITY DEFINER owner verification: PASS.
+- Standalone RLS projection candidate: PASS.
+- Full-application projection-backed candidate: PASS.
+- Private projection-owner candidate: PASS.
+- PostgREST API exposure negative fixture: PASS.
+- Legacy full-application SQL/RLS workflow: FAIL-CLOSED.
+
+The full-application candidate's role matrix now asserts visibility of
+`teams`, `profiles`, and `team_members` for Founder, Operations Admin,
+and Assigned Agent in addition to enquiry/note visibility. The fixture already
+includes Auditor, Analyst, and Inactive identities with raw-data denial checks.
+These are synthetic PostgreSQL 16 assertions only.
+
+The legacy full-app failure was re-inspected from its job log. Its role matrix
+runs diagnostically, then the explicit owner gate stops the job because the
+five original SECURITY DEFINER helpers in `private` are owned by the
+disposable bootstrap superuser. This is not a defect to suppress: the original
+helper design reads RLS-protected source tables and cannot be made safe by a
+simple owner reassignment. Keep this workflow failing closed until the
+underlying application SQL is safely redesigned and retested.
+
+### Remaining work before any release decision
+
+1. **Database integration:** implement a trusted, least-privilege projection
+   synchronization design in the full application fixture, not just the
+   standalone synthetic sync fixture.
+2. **Concurrency and consistency:** add two-session race tests for membership
+   changes, profile deactivation/role changes, delete-vs-update, missing or
+   stale projection rows, and reconciliation.
+3. **Write-path authorization:** test all enquiry/note/status mutation paths,
+   invalid transitions, stale versions, audit atomicity, and rollback under
+   the projection-backed full-app design.
+4. **API boundary:** run the exact schema against a disposable PostgREST
+   service and verify exposed schemas, direct table access, helper-function
+   RPC denial/allow-list, and anonymous access.
+5. **Privileges:** inspect effective/inherited/default ACLs, function owners,
+   EXECUTE grants, schema usage, sequence privileges, trigger invocation, and
+   every role's least-privilege boundary.
+6. **Browser QA:** manually test the static preview in Android Chrome using
+   fictional sample data, including navigation, search, forms, export, backup,
+   restore, and corrupted-localStorage recovery.
+7. **Independent review:** obtain independent database/security review,
+   privacy/retention decisions, and backup/restore evidence before real data.
+8. **Release controls:** only after all above gates and separate founder
+   approval may any merge, deployment, production database, paid service, or
+   real customer/financial data be considered.
+
+No item above is represented as completed merely because a candidate fixture
+passes. No merge, deployment, production database, paid service, or real data
+was used or changed.
