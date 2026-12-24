@@ -64,6 +64,8 @@ jobs:
         run: node scripts/test-backup-validation.mjs
       - name: Test Business Suite customer validation
         run: node scripts/test-customer-validation.mjs
+      - name: Test Business Suite invoice validation
+        run: node scripts/test-invoice-validation.mjs
       - name: Validate Enquiry SQL draft safeguards (static only)
         run: node scripts/check-enquiry-security-draft.mjs
       - name: Execute Enquiry SQL draft and selected RLS integration tests in isolated PostgreSQL
