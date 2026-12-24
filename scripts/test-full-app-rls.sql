@@ -53,10 +53,13 @@ BEGIN
   END LOOP;
   IF EXISTS (
     SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    JOIN pg_roles owner_role ON owner_role.oid=p.proowner
     WHERE n.nspname='private' AND p.prosecdef
-      AND (SELECT rolsuper FROM pg_roles WHERE rolname=(SELECT rolname FROM pg_roles WHERE oid=p.proowner))
+      AND (owner_role.rolsuper OR owner_role.rolbypassrls)
   ) THEN
-    RAISE EXCEPTION 'SECURITY DEFINER helper is owned by a superuser; least-privilege owner gate failed';
+    RAISE NOTICE 'BLOCKER: one or more SECURITY DEFINER helpers have a superuser/BYPASSRLS owner. Role-matrix results below are diagnostic only, not security approval.';
+  ELSE
+    RAISE NOTICE 'PASS: SECURITY DEFINER helper owners are non-superuser and do not have BYPASSRLS.';
   END IF;
 END
 $checks$;
@@ -69,6 +72,10 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
   SELECT count(*) INTO n FROM public.enquiries;
   IF n <> 1 THEN RAISE EXCEPTION 'Founder expected 1 enquiry, got %',n; END IF;
+
+  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+  SELECT count(*) INTO n FROM public.enquiries;
+  IF n <> 1 THEN RAISE EXCEPTION 'Operations admin expected 1 team enquiry, got %',n; END IF;
 
   PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
   SELECT count(*) INTO n FROM public.enquiries;
@@ -89,4 +96,17 @@ END
 $matrix$;
 ROLLBACK;
 
-SELECT 'PASS: full application SQL loaded; RLS, owner and basic role matrix assertions completed.' AS result;
+DO $owner_gate$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    JOIN pg_roles owner_role ON owner_role.oid=p.proowner
+    WHERE n.nspname='private' AND p.prosecdef
+      AND (owner_role.rolsuper OR owner_role.rolbypassrls)
+  ) THEN
+    RAISE EXCEPTION 'BLOCKED: role matrix completed diagnostically, but SECURITY DEFINER owner gate failed. Fix ownership and RLS-safe helper design before treating results as security evidence.';
+  END IF;
+END
+$owner_gate$;
+
+SELECT 'PASS: full application SQL loaded; RLS, owner and role matrix assertions completed.' AS result;
