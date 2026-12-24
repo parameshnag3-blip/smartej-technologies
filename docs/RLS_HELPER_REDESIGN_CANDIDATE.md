@@ -121,3 +121,26 @@ This is a narrow disposable-test permission adjustment, not production
 approval. Re-run the PostgreSQL 16 workflow and inspect every subsequent
 failure before changing the fixture. The fixture still does not establish
 concurrent-session safety, full application RLS, or production suitability.
+
+
+### Follow-up disposable CI results — 2026-12-24
+
+After replacing the profile projection upsert with UPDATE-then-INSERT, the
+transactional sync candidate passed PostgreSQL 16 CI run
+`51632357467`. The same commit also passed the standalone projection-owner
+candidate (`51632357585`), the existing projection helper candidate
+(`51632357439`), the PostgREST negative exposure test (`51632357449`),
+and static-site validation (`51632357452`).
+
+The full-application RLS workflow still fails closed in run
+`51632357523`. Its exact blocker remains the SECURITY DEFINER owner gate:
+one or more current functions in the `private` schema are owned by a
+superuser or a `BYPASSRLS` role. Role-matrix output is diagnostic only and
+must not be represented as passing security evidence.
+
+The sync fixture's passing scope is limited to its synthetic PostgreSQL 16
+schema and the tested insert/update/delete, profile active/role changes,
+membership changes, and rollback probe. It does not prove concurrent-session
+correctness, full-app role authorization, or production readiness. Keep the
+full-app gate fail-closed and do not merge or deploy based on these candidate
+results.
