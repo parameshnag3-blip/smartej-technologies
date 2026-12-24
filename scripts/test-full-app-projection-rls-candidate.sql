@@ -150,16 +150,34 @@ BEGIN
  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
  SELECT count(*) INTO n FROM public.enquiries;
  IF n<>2 THEN RAISE EXCEPTION 'Founder expected 2 enquiries, got %',n; END IF;
+ SELECT count(*) INTO n FROM public.teams;
+ IF n<>2 THEN RAISE EXCEPTION 'Founder expected 2 teams, got %',n; END IF;
+ SELECT count(*) INTO n FROM public.profiles;
+ IF n<>6 THEN RAISE EXCEPTION 'Founder expected 6 profiles, got %',n; END IF;
+ SELECT count(*) INTO n FROM public.team_members;
+ IF n<>3 THEN RAISE EXCEPTION 'Founder expected 3 memberships, got %',n; END IF;
  SELECT count(*) INTO n FROM public.audit_events;
  IF n<>0 THEN RAISE EXCEPTION 'Founder fixture expected 0 audit rows, got %',n; END IF;
 
  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
  SELECT count(*) INTO n FROM public.enquiries;
  IF n<>1 THEN RAISE EXCEPTION 'Operations expected only Team A enquiry, got %',n; END IF;
+ SELECT count(*) INTO n FROM public.teams;
+ IF n<>1 THEN RAISE EXCEPTION 'Operations expected only Team A, got % teams',n; END IF;
+ SELECT count(*) INTO n FROM public.profiles;
+ IF n<>1 THEN RAISE EXCEPTION 'Operations expected only own profile, got %',n; END IF;
+ SELECT count(*) INTO n FROM public.team_members;
+ IF n<>3 THEN RAISE EXCEPTION 'Operations expected Team A memberships, got %',n; END IF;
 
  PERFORM set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
  SELECT count(*) INTO n FROM public.enquiries;
  IF n<>1 THEN RAISE EXCEPTION 'Assigned agent expected own assigned enquiry, got %',n; END IF;
+ SELECT count(*) INTO n FROM public.teams;
+ IF n<>1 THEN RAISE EXCEPTION 'Assigned agent expected Team A only, got % teams',n; END IF;
+ SELECT count(*) INTO n FROM public.profiles;
+ IF n<>1 THEN RAISE EXCEPTION 'Assigned agent expected own profile, got %',n; END IF;
+ SELECT count(*) INTO n FROM public.team_members;
+ IF n<>3 THEN RAISE EXCEPTION 'Assigned agent expected Team A memberships, got %',n; END IF;
  SELECT count(*) INTO n FROM public.enquiry_notes;
  IF n<>1 THEN RAISE EXCEPTION 'Assigned agent expected scoped note, got %',n; END IF;
 
