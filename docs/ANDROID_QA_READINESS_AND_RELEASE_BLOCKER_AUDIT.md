@@ -67,3 +67,14 @@ A limited demonstration may use fictional data only, with the prototype limitati
 - No production database, real data, production migration, merge, or deployment as part of this audit.
 - This document does not approve production security, legal compliance, statutory GST, or accounting correctness.
 - Any production provisioning, paid service, migration, merge, or deployment requires separate explicit founder approval.
+
+
+## CI evidence refresh — 2026-12-24
+
+The 69 Business Suite validation scenarios (GST, stock, backup/restore, customer, invoice, and income/expense transaction suites) were included in the successful static validation workflow for code candidate commit `9d75b6ea53a019e54e0104e2df0fbb591bd048d5` (run `51628991418`). The following isolated security checks on that same candidate also completed successfully:
+
+- Disposable PostgreSQL RLS projection candidate: `51628984443` and `51628991598`.
+- SECURITY DEFINER owner verification: `51628991467`.
+- Disposable PostgREST negative-route test: `51628991516`.
+
+**Scope:** These are CI checks against the candidate commit and synthetic fixtures. Later commits `aeef4456dcc517b15b603ce522db9701f2fd1d7b` and `b00d792952ba86c525d195e5c76a5d1e6e48600d` only update security-evidence documentation; no workflow runs were returned for those documentation-only commits. This evidence does not establish Android/desktop runtime QA, full-schema security, actual Supabase configuration, or production readiness. RB-07 and the production blockers remain open.
