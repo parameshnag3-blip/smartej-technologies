@@ -152,6 +152,10 @@ with check (
    or public.has_admin_role('product_manager'))
   and (created_by is null or created_by = (select auth.uid()))
   and (updated_by is null or updated_by = (select auth.uid()))
+  and (
+    public.has_admin_role('founder_super_admin')
+    or (visibility = 'private' and release_state in ('draft', 'review'))
+  )
 );
 
 create policy products_delete_founder_only
