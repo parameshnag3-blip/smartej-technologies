@@ -137,6 +137,9 @@ AS $$
 $$;
 ALTER FUNCTION private.can_access_enquiry(uuid, uuid) OWNER TO smartej_policy_owner;
 
+-- Function ownership is now assigned; remove the temporary deployment privilege.
+REVOKE CREATE ON SCHEMA private FROM smartej_policy_owner;
+
 -- EXECUTE is needed by authenticated when policies invoke these functions.
 -- This does not authorize PostgREST exposure: private MUST remain unexposed.
 REVOKE ALL ON FUNCTION private.current_admin_role() FROM PUBLIC, anon, authenticated;
