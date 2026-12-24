@@ -7,10 +7,12 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const html = readFileSync("v2/products.html", "utf8");
-const match = html.match(/function validateBackupData\(d\)\{[\s\S]*?\n?\}/);
-assert.ok(match, "Backup validator must exist");
+const start = html.indexOf("function validateBackupData(d){");
+const end = html.indexOf("\n$('backupJson').onclick", start);
+assert.ok(start >= 0 && end > start, "Backup validator must exist");
+const validatorSource = html.slice(start, end);
 const validISODate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
-const validateBackupData = new Function("validISODate", match[0] + "\nreturn validateBackupData;")(validISODate);
+const validateBackupData = new Function("validISODate", validatorSource + "\nreturn validateBackupData;")(validISODate);
 
 const empty = () => ({invoices:[],stock:[],transactions:[],customers:[]});
 const validStock = {id:1,name:"Widget",sku:"W-01",qty:5,cost:2,low:1};
