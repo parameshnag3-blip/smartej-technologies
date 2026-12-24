@@ -245,3 +245,32 @@ underlying application SQL is safely redesigned and retested.
 No item above is represented as completed merely because a candidate fixture
 passes. No merge, deployment, production database, paid service, or real data
 was used or changed.
+
+
+
+### Latest CI verification — 2026-12-24 (commit 2537b5c)
+
+The SQL delimiter defect in the projection-backed full-app candidate's
+anonymous/client ACL assertion block was corrected in commit
+`2537b5cdeb88b2cade4d89de7a5cefdc72569d6d`. The workflow results for that
+commit were re-queried:
+
+- Static site checks: PASS.
+- SECURITY DEFINER owner verification: PASS.
+- Standalone RLS projection candidate: PASS.
+- Projection-backed full-app candidate, including anonymous table denial,
+  authenticated no-direct-write checks, private-schema/helper restrictions,
+  and private projection direct-access denial: PASS.
+- Private projection-owner candidate: PASS.
+- Transactional projection-sync candidate: PASS.
+- PostgREST negative exposure fixture: PASS; public endpoint works while
+  private RPC and private schema routes are denied.
+- Legacy full-application SQL/RLS workflow: FAIL-CLOSED at the explicit
+  SECURITY DEFINER owner gate. The log confirms the diagnostic role matrix
+  ran, but original private helpers still have a superuser/BYPASSRLS owner.
+
+The candidate passes are isolated synthetic PostgreSQL/PostgREST fixture
+results. They are not evidence that the current application schema is safe
+or that a deployed Supabase/PostgREST project is correctly configured.
+The legacy owner gate remains intentionally blocking. No merge, deployment,
+production database, paid service, or real customer data was used.
