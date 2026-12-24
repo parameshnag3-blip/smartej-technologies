@@ -15,7 +15,7 @@ CREATE SCHEMA auth;
 CREATE SCHEMA private;
 GRANT USAGE ON SCHEMA auth TO authenticated, smartej_policy_owner;
 GRANT USAGE ON SCHEMA private TO authenticated;
-GRANT CREATE ON SCHEMA private TO smartej_policy_owner;
+GRANT USAGE, CREATE ON SCHEMA private TO smartej_policy_owner;
 
 CREATE FUNCTION auth.uid()
 RETURNS uuid
