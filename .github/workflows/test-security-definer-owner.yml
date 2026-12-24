@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "scripts/test-security-definer-owner.sql"
+      - "scripts/test-rls-helper-recursion.sql"
       - ".github/workflows/test-security-definer-owner.yml"
   push:
     branches:
@@ -53,6 +54,12 @@ jobs:
           AS $$ SELECT 1 $$;
           ALTER FUNCTION private.owner_check_fixture() OWNER TO smartej_security_owner;
           SQL
+      - name: Test isolated RLS helper recursion pattern
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d smartej_test -v ON_ERROR_STOP=1 \
+            -f scripts/test-rls-helper-recursion.sql
       - name: Run read-only owner verification against PostgreSQL 16
         env:
           PGPASSWORD: postgres
