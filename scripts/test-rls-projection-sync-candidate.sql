@@ -65,6 +65,16 @@ BEGIN
     DELETE FROM private.user_access WHERE user_id = OLD.user_id;
     RETURN OLD;
   END IF;
+  -- If the source primary key changes, move both projection keys atomically.
+  IF TG_OP = 'UPDATE' AND NEW.user_id IS DISTINCT FROM OLD.user_id THEN
+    DELETE FROM private.team_access WHERE user_id = OLD.user_id;
+    DELETE FROM private.user_access WHERE user_id = OLD.user_id;
+    INSERT INTO private.user_access(user_id, role, active)
+    VALUES (NEW.user_id, NEW.role, NEW.active)
+    ON CONFLICT (user_id) DO UPDATE
+      SET role = EXCLUDED.role, active = EXCLUDED.active;
+    RETURN NEW;
+  END IF;
   UPDATE private.user_access
      SET role = NEW.role, active = NEW.active
    WHERE user_id = NEW.user_id;
@@ -147,7 +157,8 @@ END $$;
 SET ROLE smartej_backend_writer;
 INSERT INTO public.profiles VALUES
 ('00000000-0000-4000-8000-000000000001','founder_admin',true),
-('00000000-0000-4000-8000-000000000002','enquiry_agent',true);
+('00000000-0000-4000-8000-000000000002','enquiry_agent',true),
+('00000000-0000-4000-8000-000000000003','enquiry_agent',true);
 INSERT INTO public.team_members VALUES
 ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001',true),
 ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',true);
@@ -155,7 +166,7 @@ RESET ROLE;
 
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM private.user_access) <> 2 THEN RAISE EXCEPTION 'FAIL: profile INSERT did not sync'; END IF;
+  IF (SELECT count(*) FROM private.user_access) <> 3 THEN RAISE EXCEPTION 'FAIL: profile INSERT did not sync'; END IF;
   IF (SELECT count(*) FROM private.team_access) <> 2 THEN RAISE EXCEPTION 'FAIL: membership INSERT did not sync'; END IF;
 END $$;
 
@@ -216,6 +227,20 @@ BEGIN
   END IF;
 END $$;
 
+-- Primary-key update without memberships must not leave a stale projection key.
+SET ROLE smartej_backend_writer;
+UPDATE public.profiles
+   SET user_id='00000000-0000-4000-8000-000000000004'
+ WHERE user_id='00000000-0000-4000-8000-000000000003';
+RESET ROLE;
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM private.user_access WHERE user_id='00000000-0000-4000-8000-000000000003')
+     OR NOT EXISTS (SELECT 1 FROM private.user_access WHERE user_id='00000000-0000-4000-8000-000000000004') THEN
+    RAISE EXCEPTION 'FAIL: profile primary-key update left a stale/missing projection key';
+  END IF;
+END $;
+
 -- Profile deletion removes both authorization projection rows in the same transaction.
 SET ROLE smartej_backend_writer;
 DELETE FROM public.profiles WHERE user_id='00000000-0000-4000-8000-000000000002';
@@ -228,5 +253,5 @@ BEGIN
   END IF;
 END $$;
 
-SELECT 'PASS: disposable transactional projection sync, role separation, mutation and rollback checks.' AS result;
+SELECT 'PASS: disposable transactional projection sync, role separation, primary-key mutation and rollback checks.' AS result;
 SELECT 'LIMITATION: synthetic schema only; no concurrent-session test, full application RLS, Supabase/PostgREST integration, provider grants, or production assurance.' AS limitation;
