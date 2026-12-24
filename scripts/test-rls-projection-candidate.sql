@@ -1,7 +1,8 @@
 -- SMARTEJ TECHNOLOGIES — RLS authorization-projection candidate test
 -- DISPOSABLE PostgreSQL 16 ONLY. Synthetic fixtures. Never run on production.
 -- This tests the proposed helper pattern, not the complete application schema.
--- Run as a disposable database administrator:
+-- Run in a FRESH disposable PostgreSQL 16 database as a disposable database administrator.
+-- The script creates cluster roles and schemas; do not reuse a database containing them.
 --   psql -v ON_ERROR_STOP=1 -f scripts/test-rls-projection-candidate.sql
 
 \set ON_ERROR_STOP on
@@ -218,6 +219,21 @@ BEGIN
   IF NOT has_table_privilege('smartej_policy_owner','private.user_access','SELECT')
      OR NOT has_table_privilege('smartej_policy_owner','private.team_access','SELECT') THEN
     RAISE EXCEPTION 'FAIL: expected projection SELECT privileges missing';
+  END IF;
+  IF has_table_privilege('smartej_policy_owner','private.user_access','INSERT')
+     OR has_table_privilege('smartej_policy_owner','private.user_access','UPDATE')
+     OR has_table_privilege('smartej_policy_owner','private.user_access','DELETE')
+     OR has_table_privilege('smartej_policy_owner','private.team_access','INSERT')
+     OR has_table_privilege('smartej_policy_owner','private.team_access','UPDATE')
+     OR has_table_privilege('smartej_policy_owner','private.team_access','DELETE') THEN
+    RAISE EXCEPTION 'FAIL: helper owner has projection write privileges';
+  END IF;
+  IF has_schema_privilege('smartej_policy_owner','private','CREATE') THEN
+    RAISE EXCEPTION 'FAIL: helper owner must not retain CREATE on private schema';
+  END IF;
+  IF pg_has_role('smartej_policy_owner','authenticated','MEMBER')
+     OR pg_has_role('smartej_policy_owner','anon','MEMBER') THEN
+    RAISE EXCEPTION 'FAIL: helper owner unexpectedly inherits client roles';
   END IF;
 END
 $assert_owner$;
