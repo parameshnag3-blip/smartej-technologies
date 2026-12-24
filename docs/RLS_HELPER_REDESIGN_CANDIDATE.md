@@ -100,3 +100,24 @@ results are diagnostic only. Do not weaken or remove that gate.
 
 No production database, cloud service, customer data, merge, or deployment was
 used or changed by these tests.
+
+
+### Transactional sync permission finding — 2026-12-24
+
+The first disposable PostgreSQL 16 run of
+`scripts/test-rls-projection-sync-candidate.sql` failed on the profile
+projection upsert with `permission denied for table user_access`. The
+trigger was running as the trusted fixture writer, which had projection
+INSERT/UPDATE/DELETE but no SELECT privileges. PostgreSQL also requires
+SELECT on columns read by conflict handling and DELETE predicates.
+
+The candidate fixture now grants the writer only key-column reads:
+`user_access.user_id` and `team_access.team_id,user_id`. It explicitly
+asserts that the writer cannot SELECT the authorization facts
+`user_access.role` or `user_access.active`. The helper owner remains
+read-only and separate; client roles still have no projection access.
+
+This is a narrow disposable-test permission adjustment, not production
+approval. Re-run the PostgreSQL 16 workflow and inspect every subsequent
+failure before changing the fixture. The fixture still does not establish
+concurrent-session safety, full application RLS, or production suitability.
