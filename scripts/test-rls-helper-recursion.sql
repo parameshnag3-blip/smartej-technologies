@@ -11,6 +11,7 @@ CREATE SCHEMA auth;
 CREATE SCHEMA private;
 GRANT USAGE ON SCHEMA auth TO authenticated;
 GRANT USAGE ON SCHEMA private TO authenticated;
+GRANT CREATE ON SCHEMA private TO smartej_rls_helper_owner;
 
 CREATE FUNCTION auth.uid()
 RETURNS uuid
@@ -56,6 +57,7 @@ AS $$
   )
 $$;
 ALTER FUNCTION private.is_active_admin() OWNER TO smartej_rls_helper_owner;
+REVOKE CREATE ON SCHEMA private FROM smartej_rls_helper_owner;
 REVOKE ALL ON FUNCTION private.is_active_admin() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION private.is_active_admin() TO authenticated;
 
