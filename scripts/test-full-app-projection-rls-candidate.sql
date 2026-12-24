@@ -1,6 +1,6 @@
 -- Full-app projection-backed RLS candidate. Disposable PostgreSQL 16 only.
 -- Synthetic fixture; never execute against production or shared databases.
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
 CREATE ROLE smartej_policy_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
@@ -11,7 +11,7 @@ AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 GRANT USAGE ON SCHEMA auth TO authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated, smartej_policy_owner;
 
-\\i supabase/poc_schema_design.sql
+\i supabase/poc_schema_design.sql
 
 -- Seed the source-of-truth fixture as disposable administrator.
 INSERT INTO auth.users(id) VALUES
