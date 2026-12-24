@@ -144,3 +144,36 @@ membership changes, and rollback probe. It does not prove concurrent-session
 correctness, full-app role authorization, or production readiness. Keep the
 full-app gate fail-closed and do not merge or deploy based on these candidate
 results.
+
+
+### Full-application owner-gate investigation — 2026-12-24
+
+Inspected the current full-app disposable SQL and the source design. The
+owner-gate failure is expected from the current design: all five
+`private.*` SECURITY DEFINER policy helpers are created by the disposable
+database administrator (the workflow's bootstrap superuser), and they query
+`public.profiles` / `public.team_members` directly. Simply changing their
+owner to a non-BYPASSRLS role is not a safe one-line fix: those source tables'
+own RLS policies call the same helpers, so direct source-table reads by the
+helper owner can re-enter the policy graph and recurse.
+
+Do not solve this by granting BYPASSRLS, keeping a superuser owner, disabling
+RLS, or weakening the fail-closed owner gate. The next implementation unit is
+a new full-application disposable candidate that:
+1. Creates the authorization projection and a distinct NOLOGIN,
+   NOSUPERUSER, NOBYPASSRLS helper owner before helper functions are finalized.
+2. Gives that owner SELECT only on the minimum projection columns/tables and
+   no source/business-table access, writes, ownership, privileged membership,
+   or retained CREATE.
+3. Reworks the policy helpers to read only those projections, then assigns
+   function ownership to the restricted helper owner.
+4. Seeds or transactionally synchronizes the synthetic source/projection
+   fixture, then re-runs all six identities plus cross-team, cross-assignee,
+   notes, teams, profiles, memberships, and audit visibility assertions.
+5. Keeps PostgREST negative exposure and transactional-sync checks as
+   separate required gates.
+
+Current CI evidence remains split: the isolated projection sync, projection
+owner, helper pattern, PostgREST negative exposure, and static checks pass;
+the full-app owner gate fails. The full app is therefore NOT security-approved.
+No source schema or production design was changed in this investigation.
