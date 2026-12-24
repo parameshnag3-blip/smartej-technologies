@@ -14,6 +14,7 @@ class HomeParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids = set()
+        self.all_ids = []
         self.nav_hash_links = []
         self.h1 = 0
         self.products = []
@@ -24,6 +25,7 @@ class HomeParser(HTMLParser):
         a = dict(attrs)
         if a.get("id"):
             self.ids.add(a["id"])
+            self.all_ids.append(a["id"])
         if tag == "h1":
             self.h1 += 1
         if tag == "a" and a.get("href", "").startswith("#"):
@@ -62,6 +64,9 @@ require('document.execCommand("copy")' in js, "legacy clipboard fallback is miss
 require("localStorage.setItem(\"smartej-language\"" in js, "language preference persistence is missing")
 require('window.location.href=target' in js, "language selector navigation is missing")
 require("form.reset()" in js, "contact form should clear after a successful share/copy")
+require(len(p.all_ids) == len(set(p.all_ids)), "homepage contains duplicate HTML IDs")
+require("e.key===\"Escape\"" in js and "setMenuOpen(false,true)" in js, "Escape should close mobile navigation and restore focus")
+require("window.addEventListener(\"resize\"" in js and "window.innerWidth>700" in js, "mobile navigation should reset when returning to desktop width")
 require("this website does not store submissions" in html.lower(), "contact form privacy disclosure is missing")
 require("In development" in html and "Research stage" in html, "product readiness labels are missing")
 
