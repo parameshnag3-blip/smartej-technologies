@@ -8,7 +8,7 @@ CREATE ROLE smartej_rls_helper_owner NOLOGIN BYPASSRLS;
 
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
-GRANT USAGE ON SCHEMA auth TO authenticated;
+GRANT USAGE ON SCHEMA auth TO authenticated, smartej_rls_helper_owner;
 GRANT USAGE ON SCHEMA private TO authenticated;
 GRANT CREATE ON SCHEMA private TO smartej_rls_helper_owner;
 
@@ -20,7 +20,7 @@ SET search_path = ''
 AS $$
   SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
-GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
+GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated, smartej_rls_helper_owner;
 
 CREATE TABLE public.profiles (
   user_id uuid PRIMARY KEY,
