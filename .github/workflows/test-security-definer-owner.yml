@@ -37,7 +37,7 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: Create isolated synthetic Supabase-like roles and fixture
+      - name: Create isolated synthetic owner-check fixture
         env:
           PGPASSWORD: postgres
         run: |
@@ -55,11 +55,15 @@ jobs:
           AS $$ SELECT 1 $$;
           ALTER FUNCTION private.owner_check_fixture() OWNER TO smartej_security_owner;
           SQL
+      - name: Create separate disposable RLS test database
+        env:
+          PGPASSWORD: postgres
+        run: createdb -h localhost -U postgres smartej_rls_test
       - name: Test isolated RLS helper recursion pattern
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h localhost -U postgres -d smartej_test -v ON_ERROR_STOP=1 \
+          psql -h localhost -U postgres -d smartej_rls_test -v ON_ERROR_STOP=1 \
             -f scripts/test-rls-helper-recursion.sql
       - name: Run read-only owner verification against PostgreSQL 16
         env:
