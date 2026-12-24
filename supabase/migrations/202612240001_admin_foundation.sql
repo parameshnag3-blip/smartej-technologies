@@ -106,7 +106,7 @@ revoke all on public.admin_profiles, public.admin_roles, public.admin_user_roles
 grant select on public.admin_profiles, public.admin_roles, public.admin_user_roles
   to authenticated;
 grant select, insert, update, delete on public.products to authenticated;
-grant usage, select on sequence public.audit_events_id_seq to authenticated;
+-- No sequence grants for clients; audit writes are server-only.
 -- No client grants on audit_events: trusted server-side code only.
 
 create policy admin_profiles_read_self_or_founder
