@@ -7,12 +7,14 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const html = readFileSync("v2/products.html", "utf8");
-const dateMatch = html.match(/function validISODate\\(v\\)\\{[^\\n]+\\}/);
-assert.ok(dateMatch, "Production validISODate function must exist");
+const dateStart = html.indexOf("function validISODate(v){");
+const dateEnd = html.indexOf("\n", dateStart);
+assert.ok(dateStart >= 0 && dateEnd > dateStart, "Production validISODate function must exist");
+const dateSource = html.slice(dateStart, dateEnd);
 const helperStart = html.indexOf("function validateInvoiceInput(");
 const helperEnd = html.indexOf("\n$('saveInvoice').onclick", helperStart);
 assert.ok(helperStart >= 0 && helperEnd > helperStart, "Invoice validation helper must exist");
-const source = dateMatch[0] + "\n" + html.slice(helperStart, helperEnd);
+const source = dateSource + "\n" + html.slice(helperStart, helperEnd);
 const {validISODate, validateInvoiceInput} = new Function(source + "\nreturn {validISODate,validateInvoiceInput};")();
 
 const good = {name:"Asha Stores",item:"Notebook",date:"2026-12-24",values:{qty:2,price:100,rate:18,total:236},no:"INV-100",invoices:[],editId:""};
