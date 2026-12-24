@@ -1,9 +1,21 @@
 # PostgREST API Exposure Verification Checklist
 
-**Status:** Pre-provisioning checklist; not executed against a live API.
+**Status:** Disposable CI fixture passed; actual target environment not verified.
 **Purpose:** Verify that policy helper functions in the `private` schema are not exposed as RPC endpoints.
 
-## Required API configuration
+## Latest disposable CI evidence (2026-12-24)
+
+For commit `8553e888309a1d7c440b9ea90a46584247460fde`:
+
+- Push run `51624680526` and PR run `51624687621` completed successfully.
+- Disposable PostgreSQL and PostgREST containers initialized.
+- Synthetic public endpoint returned the expected fixture response.
+- Synthetic private RPC route returned 404.
+- Synthetic private schema route returned 404.
+
+**Scope limitation:** This verifies only the fixture configuration and two negative routes. It does not verify a real Supabase project, actual production allowlist, authenticated JWT roles, all helper RPC names, or production RLS/data access. The live-environment checklist below remains open.
+
+## Required API configuration — actual target environment
 
 - [ ] Inspect the exact PostgREST/Supabase exposed-schema allowlist in the target environment.
 - [ ] Confirm `private` is absent from the exposed-schema allowlist.
@@ -12,7 +24,7 @@
 - [ ] Confirm `private` has no client `CREATE` privilege and only the grants required for RLS evaluation.
 - [ ] Review every SECURITY DEFINER function owner and effective privileges before enabling client access.
 
-## Disposable-environment API tests
+## Disposable-environment API tests — broader coverage still required
 
 Use synthetic accounts and records only. Never paste service-role keys, access tokens, customer information, or production secrets into logs or issue comments.
 
@@ -32,6 +44,6 @@ Record the environment/version, exposed-schema allowlist (with secrets omitted),
 
 ## Current repository evidence and limitation
 
-The CI workflow runs the SQL design in isolated PostgreSQL 16 and passes selected RLS integration checks for synthetic founder, operations, agent, analyst, auditor, inactive, and unassigned identities. PostgreSQL itself does not reproduce Supabase Auth/PostgREST routing. Therefore none of the API checks above are claimed complete until run against a disposable Supabase/PostgREST environment.
+The repository has passing isolated PostgreSQL 16 CI checks for synthetic role/RLS scenarios and a passing disposable PostgREST fixture for a public route plus two private-route denial checks. These tests are useful regression evidence but are not equivalent to testing the actual Supabase Auth/PostgREST configuration or the complete application schema. Keep all actual-environment checkboxes above open until that work is performed.
 
-**Release gate:** Do not connect the admin preview to a database or deploy until this checklist, function-owner review, broader permission tests, and explicit deployment approval are complete.
+**Release gate:** Do not connect the admin preview to a database or deploy until this checklist, function-owner review, broader permission tests, independent security review, and explicit deployment approval are complete.
