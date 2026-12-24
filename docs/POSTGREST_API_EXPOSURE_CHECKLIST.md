@@ -47,3 +47,8 @@ Record the environment/version, exposed-schema allowlist (with secrets omitted),
 The repository has passing isolated PostgreSQL 16 CI checks for synthetic role/RLS scenarios and a passing disposable PostgREST fixture for a public route plus two private-route denial checks. These tests are useful regression evidence but are not equivalent to testing the actual Supabase Auth/PostgREST configuration or the complete application schema. Keep all actual-environment checkboxes above open until that work is performed.
 
 **Release gate:** Do not connect the admin preview to a database or deploy until this checklist, function-owner review, broader permission tests, independent security review, and explicit deployment approval are complete.
+
+
+## Follow-up disposable CI evidence (2026-12-24)
+
+For commit `9d75b6ea53a019e54e0104e2df0fbb591bd048d5`, disposable PostgREST negative test run `51628991516` completed successfully. The run validates only its synthetic fixture routes. It does not inspect any real Supabase project's exposed-schema allowlist, authenticated JWT behavior, every helper RPC name, or production RLS/data access. All actual target-environment checkboxes above remain open.
