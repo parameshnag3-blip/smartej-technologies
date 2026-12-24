@@ -274,3 +274,12 @@ results. They are not evidence that the current application schema is safe
 or that a deployed Supabase/PostgREST project is correctly configured.
 The legacy owner gate remains intentionally blocking. No merge, deployment,
 production database, paid service, or real customer data was used.
+
+
+### Follow-up verification — 2026-12-24 (latest branch commit)
+
+The transactional projection-sync fixture received a correction to its primary-key-mutation assertion block (commit `14a65ecc0f388e90302fd756cf762dad1016452e`). The preceding run exposed a malformed dollar-quote delimiter in that assertion; the SQL file was corrected from `DO $` / `END $;` to `DO $$` / `END $$;`.
+
+**Verification status:** no GitHub Actions run was returned for the corrected commit at the time of this check, so the corrected fixture is **not yet verified as passing**. The earlier failed run must not be treated as evidence for the corrected version. The full-application RLS workflow remains intentionally fail-closed: its SECURITY DEFINER owner gate still detects privileged ownership in the legacy SQL draft. Do not weaken that gate or use the candidate fixture as production approval.
+
+No production database, paid service, customer data, merge, or deployment was used.
