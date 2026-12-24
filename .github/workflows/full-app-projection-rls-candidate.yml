@@ -1,0 +1,41 @@
+name: Full application projection RLS candidate
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/poc_schema_design.sql'
+      - 'scripts/test-full-app-projection-rls-candidate.sql'
+      - '.github/workflows/full-app-projection-rls-candidate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-app-projection-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable_only
+          POSTGRES_DB: smartej_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d smartej_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Execute projection-backed full-app candidate
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: disposable_only
+          PGDATABASE: smartej_test
+        run: psql -v ON_ERROR_STOP=1 -f scripts/test-full-app-projection-rls-candidate.sql
