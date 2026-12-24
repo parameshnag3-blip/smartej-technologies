@@ -46,3 +46,57 @@ The purpose is to remove policy-helper reads from the same RLS-protected tables 
 ## Acceptance outcome
 
 The candidate passes only if all role-boundary tests pass, the helper owner has no BYPASSRLS and no broad privileges, recursion is absent, source/projection consistency is enforced, and negative API exposure tests pass in a disposable PostgREST environment.
+
+
+## Disposable fixture result — 2026-12-24
+
+The isolated PostgreSQL 16 fixture at `scripts/test-rls-projection-candidate.sql`
+now passes in GitHub Actions (run `51630974199`). It demonstrates the following
+limited properties with synthetic identities:
+
+- A `NOLOGIN`, non-`BYPASSRLS` helper owner can read only the two authorization
+  projection tables.
+- The helper owner has no membership in client roles, no business-table reads,
+  no projection writes, and no retained `CREATE` privilege on the private schema.
+- RLS helper calls produce the expected sample visibility for founder,
+  operations, assigned agents, and an inactive identity.
+- Authenticated clients cannot directly read the projection tables or mutate
+  the source profile/team-membership tables in this fixture.
+
+This is a **pattern proof only**, not validation of the full application.
+The fixture seeds projection rows as the disposable database administrator;
+it does not implement or test a trusted synchronization mechanism.
+
+### Permission clarification
+
+The fixture grants `EXECUTE` on policy helper functions to `authenticated`
+because PostgreSQL must authorize function execution when RLS policies invoke
+them. The `private` schema must remain excluded from PostgREST's exposed
+schemas. This grant is not a substitute for API exposure testing, and the
+helpers must not be treated as general-purpose RPC endpoints.
+
+### Remaining integration work — do not skip
+
+1. Design a separate trusted projection-maintenance path. It must synchronize
+   role/active changes and team membership insert/update/delete in the same
+   transaction as the source-of-truth change.
+2. Keep projection maintenance privileges separate from helper read privileges.
+   The helper owner must remain read-only and non-`BYPASSRLS`. A writer/trigger
+   design must be independently least-privilege reviewed; do not simply grant
+   the helper owner INSERT/UPDATE/DELETE or ownership of source tables.
+3. Test rollback atomicity, concurrent membership changes, deactivation,
+   missing projection rows, duplicate/inconsistent state, and reconciliation.
+4. Extend the fixture to all six application tables and actual role matrix,
+   including analyst, auditor, anonymous, cross-team and unassigned cases.
+5. Integrate the pattern into the full application SQL only after the above
+   tests pass. Keep `scripts/test-full-app-rls.sql` fail-closed meanwhile.
+
+### Current CI interpretation
+
+The full-application PostgreSQL 16 workflow failed at its explicit owner gate
+(run `51630974201`): current `private` SECURITY DEFINER helpers are still
+owned by a superuser or `BYPASSRLS` role in the disposable load. The role-matrix
+results are diagnostic only. Do not weaken or remove that gate.
+
+No production database, cloud service, customer data, merge, or deployment was
+used or changed by these tests.
