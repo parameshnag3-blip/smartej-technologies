@@ -8,9 +8,11 @@
 
 **Decision: Do not provision or connect this schema yet.** The draft correctly blocks client-side writes to protected workflow tables, but the current read policies are too broad for Auditor access and need further hardening before any database execution.
 
-## Findings (ordered by priority)
+## Historical findings from the initial 2026-12-21 source review
 
-### Critical — Auditor can read unredacted enquiry and note content
+**Important status correction (2026-12-24):** The findings in this section describe the earlier SQL draft, not the current branch head. The current draft was re-reviewed below and the Auditor raw-table access path was removed at source level. Do not use the historical findings below as a statement of current SQL behavior; the follow-up section records current status and remaining gates.
+
+### Historical critical finding — Auditor could read unredacted enquiry and note content
 
 - `public.can_access_enquiry(team_id, assigned_to)` returns true for every active user whose role is `auditor`, without team scoping.
 - The same helper is used by the `scoped enquiry read` policy. Because the enquiry table contains submitter name, contact value and message, an Auditor can read those fields.
@@ -19,14 +21,14 @@
 
 **Required fix before execution:** Remove Auditor from the general enquiry-access helper. Provide Auditor access only through a dedicated, explicitly approved redacted view or reporting function that exposes a minimal allowlist of fields. Do not grant Auditor access to `enquiry_notes` unless separately approved. Add tests proving contact fields, message body and internal notes are inaccessible.
 
-### High — Auditor audit-event policy has no team or field scope
+### Historical high finding — Auditor audit-event policy had no team or field scope
 
 - The audit-event policy permits any active Auditor to select all audit events.
 - The audit table's `metadata` JSON can contain sensitive values unless every writer enforces a strict allowlist.
 
 **Required fix:** Scope audit records to explicitly authorized teams and expose a redacted projection. Enforce safe metadata keys and values in trusted write code; do not rely on UI hiding fields.
 
-### High — Security-definer helper functions need privilege review
+### High — Security-definer helper functions need privilege review (still open)
 
 - The schema creates multiple `SECURITY DEFINER` functions. A fixed empty `search_path` is a useful safeguard, but it is not a complete review.
 - PostgreSQL functions commonly receive EXECUTE permission for PUBLIC by default unless explicitly revoked. These helpers should not accidentally become general-purpose callable interfaces.
@@ -34,7 +36,7 @@
 
 **Required fix:** In a disposable test database, explicitly revoke default PUBLIC execution where appropriate, grant only required execution to intended roles, use a least-privileged owner, and test helper invocation as anon/authenticated users. Review with a PostgreSQL/Supabase security specialist before production.
 
-### Medium — Disabled users may still read their own profile and membership metadata
+### Historical medium finding — Disabled users could read own profile and membership metadata
 
 - The own-profile SELECT policy checks only `user_id = auth.uid()`; it does not require `active = true`.
 - The own-membership branch similarly allows a user to read their own membership row without checking active profile status.
@@ -42,21 +44,21 @@
 
 **Required fix:** Require an active profile for all ordinary authenticated read paths, including self-profile and membership metadata, and test disabled/stale sessions.
 
-### Medium — Read-only analyst role has no defined policy
+### Medium — Read-only analyst role has no defined policy (denied by default; purpose still open)
 
 - `read_only_analyst` exists in the enum but has no explicit read policy or documented field scope.
 - The role should remain denied by default until its purpose, team scope and field allowlist are approved.
 
 **Required fix:** Keep denied until the Founder approves a concrete use case and a least-privilege projection.
 
-### Medium — Team and membership directory visibility may be broader than needed
+### Medium — Team and membership directory visibility may be broader than needed (needs full-schema verification)
 
 - Active team members can read membership rows for their team; Auditor can read all teams and memberships.
 - This may expose staff directory information unnecessarily.
 
 **Required fix:** Confirm whether users need all team-member identities. Prefer self + authorized team roster only, with Auditor access through an approved aggregate/redacted view.
 
-### Medium — Workflow state model has unresolved semantics
+### Historical medium finding — Workflow state model and null-team semantics were unresolved
 
 - The SQL enum includes `closed` and `reopened`, while the workflow API draft treats Resolved -> Open as reopening and says closed/archived states await retention approval.
 - The SQL check requires a resolution reason for `closed`, but there is no explicit close transition policy.
@@ -65,7 +67,7 @@
 
 **Required fix:** Reconcile statuses and allowed transitions before migrations. Define whether `reopened` is a status or an event, prohibit unassigned/null-team records except a controlled intake queue, and set timestamps in trusted code or a reviewed trigger.
 
-### Medium — Audit integrity and operational recovery remain unproven
+### Medium — Audit integrity and operational recovery remain unproven (still open)
 
 - Client write privileges are withheld, which is a sound starting point, but table-level append-only intent is not tamper-proof against privileged owners.
 - No trusted write API/RPC, backup/restore procedure, MFA enforcement, monitoring or incident owner exists yet.
