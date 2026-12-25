@@ -26,6 +26,8 @@ assert.equal(validateBackupData(empty()), true, "empty backup should be valid");
 
 let data=empty(); data.stock=[{...validStock}];
 assert.equal(validateBackupData(data), true, "valid stock record should pass");
+data=empty(); data.stock=[{...validStock,name:"   "}];
+rejected(data,"blank stock names must be rejected");
 data=empty(); data.stock=[{...validStock,qty:-1}];
 rejected(data,"negative stock quantity must be rejected");
 data=empty(); data.stock=[{...validStock},{...validStock,id:2,sku:"w-01"}];
@@ -33,6 +35,8 @@ rejected(data,"duplicate case-insensitive SKU must be rejected");
 
 data=empty(); data.stock=[{...validStock}]; data.movements=[{...validMovement}];
 assert.equal(validateBackupData(data), true, "valid movement history should pass");
+data=empty(); data.stock=[{...validStock}]; data.movements=[{...validMovement,reason:"   "}];
+rejected(data,"blank movement reasons must be rejected");
 data=empty(); data.movements=[{...validMovement},{...validMovement}];
 rejected(data,"duplicate movement IDs must be rejected");
 data=empty(); data.movements=[{...validMovement,date:"2026-02-30"}];
@@ -42,6 +46,8 @@ const invoice={id:20,no:"INV-20",date:"2026-12-24",customer:"Buyer",item:"Widget
 const income={id:30,type:"income",amount:118,category:"Invoice sale",date:"2026-12-24",note:"Invoice INV-20"};
 data=empty(); data.invoices=[{...invoice}]; data.transactions=[{...income}];
 assert.equal(validateBackupData(data), true, "consistent invoice and income link should pass");
+data=empty(); data.invoices=[{...invoice,no:"   "}]; data.transactions=[{...income}];
+rejected(data,"blank invoice numbers must be rejected");
 data=empty(); data.invoices=[{...invoice}]; data.transactions=[{...income,amount:117}];
 rejected(data,"mismatched linked income amount must be rejected");
 data=empty(); data.invoices=[{...invoice}]; data.transactions=[];
@@ -62,12 +68,14 @@ data=empty(); data.transactions=[{...income,date:"2026-02-30"}];
 rejected(data,"invalid transaction calendar dates must be rejected");
 data=empty(); data.customers=[{id:1,name:"Asha",phone:"",email:"asha@example.com",note:""},{id:2,name:"Bina",phone:"",email:" ASHA@example.com ",note:""}];
 rejected(data,"duplicate normalized customer emails must be rejected");
+data=empty(); data.customers=[{id:1,name:"   ",phone:"",email:"",note:""}];
+rejected(data,"blank customer names must be rejected");
 data=empty(); data.movements=[{...validMovement,stockId:0}];
 rejected(data,"movement without a positive stock ID must be rejected");
 data=empty(); data.invoices=[{...invoice}]; data.transactions=[{...income,date:"2026-12-25"}];
 rejected(data,"invoice and linked income dates must match");
 
-console.log("Backup restore validation tests passed: 19 scenarios.");
+console.log("Backup restore validation tests passed: 23 scenarios.");
 
 // Source-level guardrails for the browser restore boundary. These checks do not
 // execute FileReader, confirm dialogs, localStorage, or browser download APIs.
