@@ -101,3 +101,19 @@ Each such action requires separate, explicit founder approval with its exact sco
 ## 9. Completion rule
 
 The database/security work is not complete until the relevant implementation is reviewed, the required tests pass in the intended environment, evidence is recorded, and the founder separately approves any consequential release action.
+
+
+## 10. PR #65 migration-specific findings
+
+The following items are specific to the current candidate file `supabase/migrations/202612240001_admin_foundation.sql`. They are review blockers, not claims that a vulnerability has been exploited.
+
+- [ ] **SECURITY DEFINER ownership:** identify the actual owner of `public.has_admin_role(text)` in the target environment; prove it is not an overly privileged owner and cannot be assumed by untrusted roles. Record effective privileges and default privileges.
+- [ ] **Function execution surface:** confirm `public` is an intentionally exposed schema, verify only authenticated callers can execute the helper, and prove anon/PUBLIC cannot call it through SQL or PostgREST. Confirm `search_path` remains empty and every object reference is schema-qualified.
+- [ ] **Founder bootstrap and role lifecycle:** the migration seeds role definitions but does not create a trusted first-founder bootstrap, invitation lifecycle, or complete assignment/revocation workflow. Keep all role assignments owner-controlled until a separately reviewed server-side lifecycle exists.
+- [ ] **Product attribution invariants:** the current INSERT/UPDATE policies allow `created_by` and `updated_by` to be null or the current user. Add database-enforced rules so an update cannot rewrite or clear the original creator, and ensure `updated_by` is set from trusted identity rather than accepted as arbitrary client data. Test direct SQL/API attempts.
+- [ ] **Product-manager scope:** the current product-manager predicate is global. Define whether managers are limited by product/team/tenant and implement that scope in database policy, not only in UI. Verify they cannot change protected release/visibility fields or delete records unless explicitly authorized.
+- [ ] **Audit writer:** the table has no client grants/policies, but no trusted writer function/service is implemented in this migration. Specify the sole server-side writer, actor derivation, atomicity with business changes, metadata allowlist, and append-only protections; test ordinary roles cannot write, update, truncate, or delete.
+- [ ] **Idempotency and recovery:** `CREATE TABLE IF NOT EXISTS` does not validate that an existing object has the expected definition, and policy creation is not repeat-safe. Test fresh install, interrupted install, safe rerun, rollback/recovery, and drift detection in a disposable database before any environment use.
+- [ ] **Negative authorization matrix:** test anon, authenticated without role, inactive profile, each role, suspended user, and cross-user/cross-team attempts for SELECT/INSERT/UPDATE/DELETE, including attempts to alter `created_by`, `updated_by`, `visibility`, and `release_state`.
+
+**Disposition:** PR #65 migration remains NOT APPROVED FOR EXECUTION. These checks require implementation changes and independent review; documentation or successful CI alone cannot close them.
