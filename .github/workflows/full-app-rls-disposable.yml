@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'supabase/poc_schema_design.sql'
+      - 'supabase/projection_backed_policy_helpers_draft.sql'
       - 'scripts/test-full-app-rls.sql'
       - '.github/workflows/full-app-rls-disposable.yml'
   workflow_dispatch:
