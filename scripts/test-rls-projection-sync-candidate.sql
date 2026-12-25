@@ -250,7 +250,7 @@ UPDATE public.team_members
  WHERE team_id='10000000-0000-4000-8000-000000000003'
    AND user_id='00000000-0000-4000-8000-000000000004';
 RESET ROLE;
-DO $
+DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM private.team_access
              WHERE team_id='10000000-0000-4000-8000-000000000003'
@@ -260,7 +260,7 @@ BEGIN
                       AND user_id='00000000-0000-4000-8000-000000000001') THEN
     RAISE EXCEPTION 'FAIL: membership user_id mutation left stale/missing projection key';
   END IF;
-END $;
+END $$;
 
 -- Profile deletion removes both authorization projection rows in the same transaction.
 SET ROLE smartej_backend_writer;
@@ -275,7 +275,7 @@ BEGIN
 END $$;
 
 -- Reconciliation gate: projections must match their authoritative source rows.
-DO $
+DO $$
 BEGIN
   IF EXISTS (
     (SELECT user_id, role, active FROM public.profiles
@@ -300,7 +300,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'FAIL: team authorization projection is out of sync';
   END IF;
-END $;
+END $$;
 
 SELECT 'PASS: disposable transactional projection sync, role separation, primary-key mutation and rollback checks.' AS result;
 SELECT 'LIMITATION: synthetic schema only; no concurrent-session test, full application RLS, Supabase/PostgREST integration, provider grants, or production assurance.' AS limitation;
