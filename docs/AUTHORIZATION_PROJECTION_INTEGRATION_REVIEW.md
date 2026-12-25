@@ -48,3 +48,12 @@ Reviewed commit: `152d8b64ee33cbd47b65c082be5dd088eebf6600`.
 - BLOCKED — full application SQL RLS disposable test (run `51743024631`): one or more SECURITY DEFINER helpers in the application schema still have a superuser/BYPASSRLS owner. The role-matrix results are diagnostic only and cannot be treated as security approval. The projection-backed helper fixture passing does not repair or replace the actual application schema.
 
 The founder helper fixture previously failed because it incorrectly expected the founder to have a row in `private.team_access`. The test now checks the founder's intended access bypass through `can_access_enquiry`; the corrected disposable helper suite passes.
+
+
+## CI evidence update — 2026-12-25
+
+The founder helper fixture assertion was corrected so the founder bypass check does not incorrectly require an explicit team-membership row. On commit `152d8b64ee33cbd47b65c082be5dd088eebf6600`, the following disposable checks completed successfully: projection-backed policy helper integration, projection sync candidate, full-app projection RLS candidate, PostgREST API exposure negative fixture, SECURITY DEFINER owner fixture, private projection owner candidate, and static site checks. The full-application SQL/RLS disposable test still failed its SECURITY DEFINER owner gate; this remains a release blocker and must not be weakened.
+
+A newer PR head `2b27f03a9d46458512b426ea99bd273443a9fb77` has fresh checks in progress. At the time of this note, PostgREST negative test, full-app projection RLS candidate, projection sync candidate, SECURITY DEFINER owner fixture, and static site checks completed successfully; the full-application SQL/RLS test completed with failure. Projection-backed helper integration, private projection owner candidate, and RLS projection candidate were still running. Do not infer their outcome until the runs finish.
+
+These are isolated synthetic PostgreSQL/CI fixtures, not production Supabase verification. No live database was changed, and no merge or deployment occurred.
