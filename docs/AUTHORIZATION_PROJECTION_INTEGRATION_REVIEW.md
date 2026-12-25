@@ -1,0 +1,35 @@
+# Authorization Projection Review — Integration Blockers
+
+**Status: review-only; not production approval.**  
+**Reviewed branch:** `feature/admin-dashboard-consolidated-preview`  
+**Reviewed source:** `supabase/poc_schema_design.sql`, `supabase/enquiry_write_functions_draft.sql`, and `scripts/test-rls-projection-sync-candidate.sql`.
+
+## What the current candidate demonstrates
+
+The disposable candidate exercises profile INSERT, role/active UPDATE, team membership INSERT, team reassignment, membership deactivation/reactivation/deletion, profile key movement when no membership references the old key, profile deletion after memberships are removed, and transaction rollback. It also checks that the policy helper owner is read-only and separated from the trusted backend writer.
+
+These are useful fixture-level checks only. They do not prove the application schema, actual RLS policies, Supabase Auth, PostgREST exposure, or provider grants are safe.
+
+## Findings that must be addressed before integrating projections
+
+1. **The application helpers still read source tables.** The five helpers in `poc_schema_design.sql` query `public.profiles` and/or `public.team_members`. They must be rewritten to read only `private.user_access` and `private.team_access`; merely changing their owner is not a safe fix because source-table RLS policies call the helpers.
+2. **The candidate sync functions are SECURITY INVOKER.** This is intentional and avoids another privileged SECURITY DEFINER principal, but it means the trusted provisioning transaction must execute as a role with the exact source/projection grants. The candidate's `smartej_backend_writer` is a disposable fixture role, not a deployment-ready service identity. Define and review the real provisioning boundary before integrating.
+3. **Profile deletion is constrained by the application foreign key.** `team_members.user_id` references `profiles.user_id` with `ON DELETE RESTRICT`. The candidate's profile-delete test first removes memberships. A real deprovisioning workflow must explicitly delete or deactivate all memberships and then deactivate/delete the profile in one trusted transaction; do not assume the profile trigger can clean child memberships after a DELETE that the FK rejects.
+4. **Profile primary-key mutation is not a normal identity workflow.** The candidate tests moving a profile key only when no team membership references the old key. Keep auth user IDs immutable in normal operation; if account migration is ever required, specify a separate controlled migration that updates all references and both projections atomically.
+5. **Membership synchronization needs broader edge coverage.** Add tests for changing `user_id`, duplicate/replayed writes, inactive profile + active membership, membership reactivation, profile deactivation followed by membership changes, and a reconciliation query that detects missing or orphaned projection rows.
+6. **Concurrency has not been tested.** Add two-session tests for concurrent profile role/active updates and membership updates, with explicit locking/serialization expectations. A single-session SQL script cannot establish race safety.
+7. **Actual application integration is still missing.** Add a disposable integration suite that applies the real application schema and actual RPC bodies, then tests RLS recursion, anon/authenticated isolation, cross-team access, inactive/revoked users, writer grants, audit atomicity, and stale-version transitions.
+8. **The write RPCs are not yet split-owned in the actual application draft.** Assign the two write RPCs to a separate restricted owner only after their exact required table/column privileges and nested helper execution have been verified. Do not reuse the policy helper owner or the provisioning identity.
+9. **PostgREST configuration is an external deployment gate.** Independently verify that `private` is not in exposed schemas and that no unintended RPC or table route is reachable. SQL grants alone do not prove API non-exposure.
+
+## Required integration sequence
+
+1. Keep the current fixture isolated; do not apply it to a live or shared database.
+2. Specify the trusted provisioning identity and transactional profile/membership lifecycle operations.
+3. Add projection reconciliation and the missing edge/concurrency tests.
+4. Refactor all five read helpers to use only the private projections, then verify exact grants and owner attributes.
+5. Split the two write RPCs under a separate restricted owner and test their exact DML boundary.
+6. Run disposable integration tests against the actual application schema and function bodies.
+7. Independently verify Supabase Auth, PostgREST exposed schemas, provider roles/default privileges, backup/restore, and expert review.
+
+**Release gate:** until all integration tests pass against the actual application schema and the external configuration checks are independently verified, the admin database remains a design draft. No production migration, real customer data, or paid provisioning is authorized by this review.
