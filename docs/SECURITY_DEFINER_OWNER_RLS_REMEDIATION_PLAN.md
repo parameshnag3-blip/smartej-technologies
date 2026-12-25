@@ -81,3 +81,38 @@ The current owner verifier's expectation that all seven private SECURITY DEFINER
 ### E. Current status
 
 The projection-backed five-helper candidate workflow passing is not evidence that the application schema has been migrated to that design. The current full-application SQL/RLS workflow still fails because its loaded application draft creates the five policy helpers under the superuser test session. The remediation remains design-only; no live database, customer data, cloud project, merge, or deployment is authorized by this document.
+
+
+## Verification update — 2026-12-25 (latest owner-check batch)
+
+The synthetic split-owner verifier and projection candidate checks passed on commit
+`1559d4eaa07efd35cf2b978291dd6e7195d949d1`. The full application RLS test
+still fails its owner gate: the actual five policy helpers in
+`supabase/poc_schema_design.sql` are still created without transferring them
+to the dedicated policy owner, and they still read `public.profiles` /
+`public.team_members` directly. Merely changing their owner would not be a
+safe fix because those source tables are themselves protected by policies
+that call the helpers, creating an RLS recursion / privilege-design risk.
+
+The two write RPCs in `supabase/enquiry_write_functions_draft.sql` also remain
+design-only and have not been assigned their dedicated write owner in the
+actual schema draft. The synthetic owner fixture passing proves only that the
+verifier can check the intended split; it does not prove the application SQL
+uses it.
+
+**Blocking work before this can be considered security evidence:**
+1. Implement private authorization projection tables and trusted, atomic
+   synchronization for profile activation/role changes and team membership
+   insert/update/delete, including rollback, concurrent updates, revocation,
+   and reconciliation.
+2. Refactor all five read helpers to query only those projections; ensure
+   projection tables cannot be read or modified by API client roles and that
+   policy owner has only SELECT on them.
+3. Assign the two write RPCs to a separate NOLOGIN/NOINHERIT writer role with
+   only the exact grants required by their reviewed bodies; do not grant
+   source identity/membership or projection DML.
+4. Extend disposable integration tests to exercise the actual application
+   migration and RPC bodies, not just synthetic role fixtures.
+
+Until these blockers are resolved and the actual full-app test passes, this
+schema remains an unapproved design draft. Do not apply it to production.
