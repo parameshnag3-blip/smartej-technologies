@@ -241,6 +241,27 @@ BEGIN
   END IF;
 END $$;
 
+-- Membership user_id mutation must move the projection key atomically.
+SET ROLE smartej_backend_writer;
+INSERT INTO public.team_members(team_id,user_id,active)
+VALUES ('10000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000004',true);
+UPDATE public.team_members
+   SET user_id='00000000-0000-4000-8000-000000000001'
+ WHERE team_id='10000000-0000-4000-8000-000000000003'
+   AND user_id='00000000-0000-4000-8000-000000000004';
+RESET ROLE;
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM private.team_access
+             WHERE team_id='10000000-0000-4000-8000-000000000003'
+               AND user_id='00000000-0000-4000-8000-000000000004')
+     OR NOT EXISTS (SELECT 1 FROM private.team_access
+                    WHERE team_id='10000000-0000-4000-8000-000000000003'
+                      AND user_id='00000000-0000-4000-8000-000000000001') THEN
+    RAISE EXCEPTION 'FAIL: membership user_id mutation left stale/missing projection key';
+  END IF;
+END $;
+
 -- Profile deletion removes both authorization projection rows in the same transaction.
 SET ROLE smartej_backend_writer;
 DELETE FROM public.profiles WHERE user_id='00000000-0000-4000-8000-000000000002';
@@ -252,6 +273,34 @@ BEGIN
     RAISE EXCEPTION 'FAIL: profile DELETE left stale projection rows';
   END IF;
 END $$;
+
+-- Reconciliation gate: projections must match their authoritative source rows.
+DO $
+BEGIN
+  IF EXISTS (
+    (SELECT user_id, role, active FROM public.profiles
+     EXCEPT
+     SELECT user_id, role, active FROM private.user_access)
+    UNION ALL
+    (SELECT user_id, role, active FROM private.user_access
+     EXCEPT
+     SELECT user_id, role, active FROM public.profiles)
+  ) THEN
+    RAISE EXCEPTION 'FAIL: user authorization projection is out of sync';
+  END IF;
+
+  IF EXISTS (
+    (SELECT team_id, user_id FROM public.team_members WHERE active=true
+     EXCEPT
+     SELECT team_id, user_id FROM private.team_access)
+    UNION ALL
+    (SELECT team_id, user_id FROM private.team_access
+     EXCEPT
+     SELECT team_id, user_id FROM public.team_members WHERE active=true)
+  ) THEN
+    RAISE EXCEPTION 'FAIL: team authorization projection is out of sync';
+  END IF;
+END $;
 
 SELECT 'PASS: disposable transactional projection sync, role separation, primary-key mutation and rollback checks.' AS result;
 SELECT 'LIMITATION: synthetic schema only; no concurrent-session test, full application RLS, Supabase/PostgREST integration, provider grants, or production assurance.' AS limitation;
