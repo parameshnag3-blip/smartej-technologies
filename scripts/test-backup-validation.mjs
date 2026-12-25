@@ -77,7 +77,7 @@ assert.match(html, /d\[k\]\.length\s*<=\s*10000/,
   "restore must cap each primary collection at 10,000 records");
 assert.match(html, /d\.movements\.length\s*>\s*50000/,
   "restore must cap stock movement history at 50,000 records");
-const restoreHandler = html.slice(html.indexOf("$('restoreJson').onchange="));
+assert.match(html, /parsed\\.version\\s*!==\\s*1/,\n  "restore must reject unsupported backup versions");\n\nconst restoreHandler = html.slice(html.indexOf("$('restoreJson').onchange="));
 const validateAt = restoreHandler.indexOf("validateBackupData(d)");
 const confirmAt = restoreHandler.indexOf("confirm(");
 const replaceAt = restoreHandler.indexOf("db={invoices:d.invoices");
