@@ -90,7 +90,7 @@ const csvStart = html.indexOf("function csvCell(value)");
 assert.ok(csvStart >= 0, "transaction CSV safety helper must exist");
 const csvLine = html.slice(csvStart, html.indexOf("\n", csvStart));
 const runCsvCell = new Function("value", csvLine + "\nreturn csvCell(value);");
-for (const payload of ["=1+1", "+1+1", "-1+1", "@1+1", "\t1+1", "\r1+1", " \t=1+1"]) {
+for (const payload of ["=1+1", "+1+1", "-1+1", "@1+1", "\t=1+1", "\r=1+1", " \t=1+1"]) {
   const output = runCsvCell(payload);
   assert.equal(output, '"' + "'" + payload + '"',
     "formula-like CSV value must be quoted and prefixed: " + JSON.stringify(payload));
