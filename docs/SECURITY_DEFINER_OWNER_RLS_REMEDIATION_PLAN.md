@@ -116,3 +116,39 @@ uses it.
 
 Until these blockers are resolved and the actual full-app test passes, this
 schema remains an unapproved design draft. Do not apply it to production.
+
+
+## Verification gap — write RPC bodies are not loaded by the full-app workflow (2026-12-25)
+
+A direct inspection of `.github/workflows/full-app-rls-disposable.yml` and
+`scripts/test-full-app-rls.sql` confirms that the current full-app test loads
+`supabase/poc_schema_design.sql` and
+`supabase/projection_backed_policy_helpers_draft.sql`, but does **not** load
+`supabase/enquiry_write_functions_draft.sql`. Therefore the passing full-app
+RLS workflow does not execute or validate either write RPC body, its
+SECURITY DEFINER owner, its function-level grants, its transactional audit
+behavior, or its stale-version/concurrency checks.
+
+The write RPC draft currently revokes execution from PUBLIC/anon/authenticated
+and then grants EXECUTE to `authenticated`; this grant pattern and the
+function's broad row-lock/update/audit behavior require a dedicated least-
+privilege writer-owner design and actual disposable tests before approval.
+Do not describe the existing full-app workflow as coverage of these RPCs.
+
+Required next test work:
+1. Load the write-function draft only after its dependencies and dedicated
+   writer role/grants are defined in a disposable test setup.
+2. Assert exact owner attributes and membership, function EXECUTE grants,
+   and that the writer cannot alter profiles, roles, team membership, or
+   authorization projections.
+3. Exercise unauthenticated/inactive/out-of-scope callers, allowed and
+   denied status transitions, invalid notes, stale versions, concurrent
+   transitions, and rollback atomicity between business writes and audit
+   events.
+4. Verify private schema non-exposure through the actual intended API
+   configuration; SQL EXECUTE grants alone do not establish PostgREST
+   reachability or non-reachability.
+
+This is a test-coverage finding, not a claim that either RPC has been
+exploited. The write RPCs remain draft-only and must not be applied to a live
+database.
