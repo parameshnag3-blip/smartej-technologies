@@ -136,3 +136,7 @@ All PRs remain unmerged in this work session. Production release remains HOLD / 
 
 ## Branch comparison refresh — 2026-12-25
 The latest compare against main reports 12 commits ahead, 0 behind, and 6 changed paths. The six paths are ADMIN_INVITATION_AND_FOUNDER_BOOTSTRAP.md, DATABASE_SECURITY_REMEDIATION_CHECKLIST.md, RELEASE_PR_CONSOLIDATION_PLAN.md, scripts/check_v1_homepage.py, supabase/migrations/202612240001_admin_foundation.sql, and v2/products.html. The updated consolidation-plan document is included in this count. PR #65's latest documentation commit has no workflow run returned for its exact SHA, so its CI status remains unverified.
+
+
+## Additional migration test specification
+See docs/PR65_PRE_EXECUTION_TEST_PLAN.md for the pre-execution positive/negative authorization matrix, SECURITY DEFINER ownership checks, role lifecycle, product attribution invariants, audit integrity, migration drift/recovery tests, and evidence required before reconsideration. It is a test plan only; it does not authorize environment provisioning or SQL execution.
