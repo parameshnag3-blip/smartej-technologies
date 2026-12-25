@@ -106,3 +106,21 @@ GitHub Actions returned 10 completed workflow runs for this exact commit; all 10
 - Write RPC draft boundary guardrail.
 
 This evidence applies only to the exact commit above and the synthetic/disposable test fixtures described by each workflow. It does not establish production security, live Supabase/PostgREST configuration, RPC write-function authorization/behavior, rendered browser correctness, or Android QA. The dedicated write-RPC workflow is a scope guardrail, not an RPC integration test. All manual browser/Android checks remain NOT RUN. Release remains HOLD; PR #62 remains draft and unmerged.
+
+## Latest exact-head CI result — 2026-12-25
+
+Commit: `8af13c991f768aa8edbf5d8064279f5104c2b115` (PR #62 current head at verification time).
+
+All 10 GitHub Actions workflows for this exact commit completed successfully:
+1. Static site checks.
+2. Full application SQL RLS disposable test.
+3. Full application projection RLS candidate.
+4. PostgREST API exposure negative test.
+5. SECURITY DEFINER owner verification / isolated helper-recursion check.
+6. Private projection owner candidate.
+7. Transactional projection sync candidate.
+8. RLS projection candidate test.
+9. Projection-backed RLS helper integration.
+10. Write RPC draft boundary guardrail.
+
+The run summaries and each job's step list were checked; every job concluded `success`. This remains CI evidence for synthetic/disposable fixtures only. The write-RPC job checks that the unapproved draft stays isolated; it does not validate the write RPC implementation. It does not replace live environment review, rendered browser testing, Android testing, or independent security review. Manual browser/Android cases remain NOT RUN. Release remains HOLD.
