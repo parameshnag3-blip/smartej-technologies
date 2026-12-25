@@ -47,20 +47,20 @@ jobs:
           CREATE ROLE smartej_security_owner NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
           CREATE SCHEMA private;
           GRANT USAGE ON SCHEMA private TO authenticated;
-          CREATE FUNCTION private.current_admin_role() RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $ SELECT NULL::integer $;
+          CREATE FUNCTION private.current_admin_role() RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT NULL::integer';
 ALTER FUNCTION private.current_admin_role() OWNER TO smartej_security_owner;
-CREATE FUNCTION private.is_active_admin() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $ SELECT true $;
+CREATE FUNCTION private.is_active_admin() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT true';
 ALTER FUNCTION private.is_active_admin() OWNER TO smartej_security_owner;
-CREATE FUNCTION private.is_founder_admin() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $ SELECT true $;
+CREATE FUNCTION private.is_founder_admin() RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT true';
 ALTER FUNCTION private.is_founder_admin() OWNER TO smartej_security_owner;
-CREATE FUNCTION private.is_team_member(uuid) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $ SELECT true $;
+CREATE FUNCTION private.is_team_member(uuid) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT true';
 ALTER FUNCTION private.is_team_member(uuid) OWNER TO smartej_security_owner;
-CREATE FUNCTION private.can_access_enquiry(uuid,uuid) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $ SELECT true $;
+CREATE FUNCTION private.can_access_enquiry(uuid,uuid) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT true';
 ALTER FUNCTION private.can_access_enquiry(uuid,uuid) OWNER TO smartej_security_owner;
-CREATE FUNCTION private.add_enquiry_note(uuid,text) RETURNS uuid LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $ SELECT NULL::uuid $;
+CREATE FUNCTION private.add_enquiry_note(uuid,text) RETURNS uuid LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT NULL::uuid';
 ALTER FUNCTION private.add_enquiry_note(uuid,text) OWNER TO smartej_security_owner;
 CREATE TYPE public.enquiry_status AS ENUM ('new','open','in_progress','waiting_submitter','resolved');
-CREATE FUNCTION private.transition_enquiry_status(uuid,public.enquiry_status,text,integer) RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $ SELECT 1 $;
+CREATE FUNCTION private.transition_enquiry_status(uuid,public.enquiry_status,text,integer) RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT 1';
 ALTER FUNCTION private.transition_enquiry_status(uuid,public.enquiry_status,text,integer) OWNER TO smartej_security_owner;
           SQL
       - name: Create separate disposable RLS test database
