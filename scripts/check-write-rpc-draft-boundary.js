@@ -40,5 +40,6 @@ if (!docs.includes('write RPC bodies are not loaded by the full-app workflow')) 
 }
 for (const required of ['transactional rollback', 'concurrent transitions', 'BYPASSRLS', 'PostgREST exposed schemas']) {
   if (!plan.includes(required)) throw new Error('Required security test-plan coverage missing: ' + required);
-}\nconsole.log('PASS: unreviewed write-RPC draft remains isolated and its dedicated test plan retains critical security gates.');
+}
+console.log('PASS: unreviewed write-RPC draft remains isolated and its dedicated test plan retains critical security gates.');
 console.log('LIMITATION: this is a scope guardrail only; RPC owner/grants/behavior remain unverified.');
