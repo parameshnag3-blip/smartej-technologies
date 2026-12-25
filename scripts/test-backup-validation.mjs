@@ -88,6 +88,15 @@ assert.match(html, /d\.movements\.length\s*>\s*50000/,
 assert.match(html, /parsed\.version\s*!==\s*1/,
   "restore must reject unsupported backup versions");
 
+assert.match(html, /const validStoredId=x=>Number\.isSafeInteger\(x\.id\)&&x\.id>0/,
+  "browser storage must reject non-positive or unsafe record IDs");
+assert.match(html, /storedList\(saved\.invoices,10000/,
+  "browser storage invoice hydration must be capped at 10,000 records");
+assert.match(html, /storedList\(saved\.movements,50000/,
+  "browser storage movement hydration must be capped at 50,000 records");
+assert.match(html, /Number\.isSafeInteger\(x\.stockId\)&&x\.stockId>0/,
+  "browser storage movement references must use positive safe stock IDs");
+
 const restoreHandler = html.slice(html.indexOf("$('restoreJson').onchange="));
 const validateAt = restoreHandler.indexOf("validateBackupData(d)");
 const confirmAt = restoreHandler.indexOf("confirm(");
