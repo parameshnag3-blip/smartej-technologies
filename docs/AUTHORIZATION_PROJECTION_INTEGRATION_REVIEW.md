@@ -33,3 +33,18 @@ These are useful fixture-level checks only. They do not prove the application sc
 7. Independently verify Supabase Auth, PostgREST exposed schemas, provider roles/default privileges, backup/restore, and expert review.
 
 **Release gate:** until all integration tests pass against the actual application schema and the external configuration checks are independently verified, the admin database remains a design draft. No production migration, real customer data, or paid provisioning is authorized by this review.
+
+
+## Latest disposable CI evidence — 2026-12-25
+
+Reviewed commit: `152d8b64ee33cbd47b65c082be5dd088eebf6600`.
+
+- PASS — projection-backed helper integration (run `51743024609`): helper ownership, client direct-projection denial, founder/operations/agent scope, and inactive-user fixture checks. This is synthetic PostgreSQL evidence only.
+- PASS — transactional projection sync candidate (run `51743024629`).
+- PASS — projection RLS candidate (run `51743024642`).
+- PASS — private projection owner candidate (run `51743024641`).
+- PASS — PostgREST API exposure negative fixture (run `51743024687`); this is not a check of any deployed PostgREST configuration.
+- PASS — static site checks (run `51743024692`).
+- BLOCKED — full application SQL RLS disposable test (run `51743024631`): one or more SECURITY DEFINER helpers in the application schema still have a superuser/BYPASSRLS owner. The role-matrix results are diagnostic only and cannot be treated as security approval. The projection-backed helper fixture passing does not repair or replace the actual application schema.
+
+The founder helper fixture previously failed because it incorrectly expected the founder to have a row in `private.team_access`. The test now checks the founder's intended access bypass through `can_access_enquiry`; the corrected disposable helper suite passes.
