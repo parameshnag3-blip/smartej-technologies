@@ -87,3 +87,22 @@ For each manual test, record:
 ## Current disposition
 
 Source files for eight homepage locales, privacy, terms, sitemap, static checker and shared JavaScript were retrieved during the source audit. These checks are not a runtime pass. All manual browser/Android QA remains NOT RUN until evidence is recorded. Do not merge or deploy based only on this checklist.
+
+## Latest automated evidence — 2026-12-25
+
+Candidate commit: `e8b3fabc283c3b6ec90216f41cf3e533559a8986` (PR #62 head at time of check).
+
+GitHub Actions returned 10 completed workflow runs for this exact commit; all 10 concluded `success`:
+
+- Static site checks (including HTML/local links, V1/V2 checks, Admin preview structure, Business Suite input/backup tests, selected disposable PostgreSQL checks).
+- Full application SQL RLS disposable test.
+- Full application projection RLS candidate.
+- PostgREST API exposure negative test.
+- SECURITY DEFINER owner verification and isolated RLS helper recursion pattern.
+- Private projection owner candidate.
+- Transactional projection sync candidate.
+- RLS projection candidate test.
+- Projection-backed RLS helper integration.
+- Write RPC draft boundary guardrail.
+
+This evidence applies only to the exact commit above and the synthetic/disposable test fixtures described by each workflow. It does not establish production security, live Supabase/PostgREST configuration, RPC write-function authorization/behavior, rendered browser correctness, or Android QA. The dedicated write-RPC workflow is a scope guardrail, not an RPC integration test. All manual browser/Android checks remain NOT RUN. Release remains HOLD; PR #62 remains draft and unmerged.
