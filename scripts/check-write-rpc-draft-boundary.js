@@ -7,14 +7,16 @@ const rpcPath = 'supabase/enquiry_write_functions_draft.sql';
 const fullTestPath = 'scripts/test-full-app-rls.sql';
 const workflowPath = '.github/workflows/full-app-rls-disposable.yml';
 const docsPath = 'docs/SECURITY_DEFINER_OWNER_RLS_REMEDIATION_PLAN.md';
+const planPath = 'docs/ENQUIRY_WRITE_RPC_LEAST_PRIVILEGE_TEST_PLAN.md';
 
-for (const path of [rpcPath, fullTestPath, workflowPath, docsPath]) {
+for (const path of [rpcPath, fullTestPath, workflowPath, docsPath, planPath]) {
   if (!fs.existsSync(path)) throw new Error('Required audit input missing: ' + path);
 }
 const rpc = fs.readFileSync(rpcPath, 'utf8');
 const fullTest = fs.readFileSync(fullTestPath, 'utf8');
 const workflow = fs.readFileSync(workflowPath, 'utf8');
 const docs = fs.readFileSync(docsPath, 'utf8');
+const plan = fs.readFileSync(planPath, 'utf8');
 
 for (const fn of ['private.add_enquiry_note', 'private.transition_enquiry_status']) {
   if (!rpc.includes('create or replace function ' + fn)) {
@@ -36,5 +38,5 @@ if (/enquiry_write_functions_draft\.sql/.test(workflow)) {
 if (!docs.includes('write RPC bodies are not loaded by the full-app workflow')) {
   throw new Error('Security review must document the RPC coverage gap');
 }
-console.log('PASS: unreviewed write-RPC draft remains isolated from executable full-app SQL tests.');
+for (const required of ['transactional rollback', 'concurrent transitions', 'BYPASSRLS', 'PostgREST exposed schemas']) {\n  if (!plan.includes(required)) throw new Error('Required security test-plan coverage missing: ' + required);\n}\nconsole.log('PASS: unreviewed write-RPC draft remains isolated and its dedicated test plan retains critical security gates.');
 console.log('LIMITATION: this is a scope guardrail only; RPC owner/grants/behavior remain unverified.');
