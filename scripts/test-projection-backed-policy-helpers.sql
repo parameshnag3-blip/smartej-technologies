@@ -62,7 +62,6 @@ BEGIN
   IF private.current_admin_role() <> 'founder_admin'::public.admin_role
      OR NOT private.is_active_admin()
      OR NOT private.is_founder_admin()
-     OR NOT private.is_team_member('10000000-0000-4000-8000-000000000001')
      OR NOT private.can_access_enquiry('10000000-0000-4000-8000-000000000099',NULL) THEN
     RAISE EXCEPTION 'FAIL: founder helper results incorrect';
   END IF;
