@@ -116,3 +116,19 @@ PR #66 is intentionally based on the #62 feature branch. It is not a standalone 
 - PR #65 exact-head CI was not revalidated in this refresh.
 - No merge, deployment, database provisioning/migration, paid service, or production data use occurred.
 - Android/admin browser runtime QA, independent security/privacy review, production backend/authentication, backup/restore, and accounting/GST certification remain open blockers. The 2027-01-01 target is not a readiness guarantee.
+
+
+## Evidence refresh — 2026-12-25
+
+### Exact-head CI snapshot
+- PR #62 head b26afbd98bc78833318f043bf07fd978d6627696: 10/10 workflow runs completed successfully on this recheck. These include static site checks and disposable/synthetic SQL/RLS/API guardrails. They do not establish browser runtime QA, Android QA, production database security, or production readiness.
+- PR #63 head 9ea0003e50541a9602d638f1907c465c19c9ecab: 1/1 workflow successful (previously recorded exact-head result; recheck not performed in this update).
+- PR #64 head 04fc00d172a8ec417f082dd4fd965c9ae1921395: 1/1 workflow successful (previously recorded exact-head result; recheck not performed in this update).
+- PR #65 head d03ee1eba5fbdb68c0bcabe7c84c1541c83406f6: no workflow run was returned for this exact head in the prior check; do not infer success.
+- PR #66 head fc1dfa8b34642af06d829a9d626de597e92d30d8: 10/10 workflow runs successful on the prior exact-head check; this is a documentation-only static review, not an independent security audit.
+
+### Migration review boundary
+The PR #65 migration remains a development-only candidate and has not been executed. Its current SQL includes SECURITY DEFINER role-check logic, client grants on product CRUD, RLS policies, and server-only audit-table intent. Before any database use, review must verify function owner/effective privileges, role lifecycle/bootstrap, product attribution invariants (including preventing unauthorized changes to created_by), role-specific product scope, audit writer implementation, and safe repeat/recovery behaviour. Existing PR #66 findings remain open review items; passing disposable workflows does not close them.
+
+### Current release decision
+All PRs remain unmerged in this work session. Production release remains HOLD / NOT READY until manual Android/browser QA, independent security/privacy review, and approved production architecture and operational controls are evidenced. No database migration, deployment, paid service, or live customer-data operation was performed.
