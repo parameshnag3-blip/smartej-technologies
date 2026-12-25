@@ -140,3 +140,20 @@ The latest compare against main reports 12 commits ahead, 0 behind, and 6 change
 
 ## Additional migration test specification
 See docs/PR65_PRE_EXECUTION_TEST_PLAN.md for the pre-execution positive/negative authorization matrix, SECURITY DEFINER ownership checks, role lifecycle, product attribution invariants, audit integrity, migration drift/recovery tests, and evidence required before reconsideration. It is a test plan only; it does not authorize environment provisioning or SQL execution.
+
+
+## Consolidated verification snapshot — 2026-12-25
+
+Release branch comparison immediately before this documentation refresh: 16 commits ahead of main, 0 behind, 7 changed paths. The branch includes the PR #65 migration candidate and documentation; this divergence is not approval to merge.
+
+Exact-head GitHub Actions recheck:
+- PR #62 b26afbd98bc78833318f043bf07fd978d6627696: 10/10 completed successfully.
+- PR #63 9ea0003e50541a9602d638f1907c465c19c9ecab: 1/1 completed successfully.
+- PR #64 04fc00d172a8ec417f082dd4fd965c9ae1921395: 1/1 completed successfully.
+- PR #65 67db5bbdb334f85d173db324f362c338de1aacb5: one workflow was queued/in progress at recheck; no completed result was returned.
+- PR #66 fc1dfa8b34642af06d829a9d626de597e92d30d8: 10/10 completed successfully.
+
+This documentation refresh creates a new commit on the PR #65 release branch, so the PR #65 exact-head CI result above does not apply to the resulting new SHA. Recheck CI against the new head before reporting its result. All successful CI evidence above is limited to the exact SHAs stated and does not establish manual browser/Android QA, Supabase/PostgREST production configuration, independent security review, or production readiness.
+
+## Release decision remains HOLD
+PR #65 migration is unexecuted and NOT APPROVED FOR EXECUTION. PRs remain unmerged. Browser and Android manual checks remain NOT RUN. No live database, deployment, paid service, or real customer data was used. See docs/PR65_PRE_EXECUTION_TEST_PLAN.md for the expanded pre-execution test matrix.
