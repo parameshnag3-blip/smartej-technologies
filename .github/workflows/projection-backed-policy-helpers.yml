@@ -1,0 +1,48 @@
+name: Projection-backed RLS helper integration (disposable)
+
+on:
+  pull_request:
+    paths:
+      - "supabase/projection_backed_policy_helpers_draft.sql"
+      - "scripts/test-projection-backed-policy-helpers.sql"
+      - ".github/workflows/projection-backed-policy-helpers.yml"
+  push:
+    branches:
+      - "feature/admin-dashboard-consolidated-preview"
+    paths:
+      - "supabase/projection_backed_policy_helpers_draft.sql"
+      - "scripts/test-projection-backed-policy-helpers.sql"
+      - ".github/workflows/projection-backed-policy-helpers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  projection-policy-helpers:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable_only
+          POSTGRES_DB: smartej_policy_helpers
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d smartej_policy_helpers"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Run projection-backed policy helper integration
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: disposable_only
+          PGDATABASE: smartej_policy_helpers
+        run: psql -v ON_ERROR_STOP=1 -f scripts/test-projection-backed-policy-helpers.sql
