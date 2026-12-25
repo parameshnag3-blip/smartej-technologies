@@ -133,8 +133,10 @@ The run summaries and each job's step list were checked; every job concluded `su
 ## New locale source guard — awaiting CI
 
 The locale source guard and workflow integration were added on the feature branch. Latest relevant commits:
-- Guard script: `50057383b2c9ca137790251323bf5ed6fc2a2ee0`
+- Initial guard script: `cede55549103bb7d402d12d200a995b5c3bcde51`
 - Workflow integration: `9850166fda925a4ac5ff6820c0e52ffb1dc16bf9`
-- QA matrix update: `f4143618377d2733c3778f7c226475a5b794debc`
+- Regex correction: `50057383b2c9ca137790251323bf5ed6fc2a2ee0`
+- Relative locale-link normalization: `edfd807b14463e4ed786eb1e628cf36687ef8939`
+- QA matrix refresh: `60f537030c67db3a779ddf4271d355cb5171d623`
 
-A follow-up correction to the guard script was committed as `50057383b2c9ca137790251323bf5ed6fc2a2ee0`. CI for the latest PR head has not yet been observed; do not mark this new check passed until the run completes. The guard verifies source metadata and that all eight locale destinations appear among the homepage source links; it does not verify that every localized page has a working selector or that translations are correct.
+The guard was corrected to normalize relative locale links such as `./hi/` before checking the homepage's eight locale destinations. CI for the latest PR head has not yet been observed; do not mark this new check passed until the run completes. The guard verifies source metadata and that all eight locale destinations appear among the homepage source links; it does not verify that every localized page has a working selector or that translations are correct.
