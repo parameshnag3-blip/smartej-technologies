@@ -1,0 +1,89 @@
+# SMARTEJ TECHNOLOGIES — consolidated release QA matrix
+
+Status: preparation checklist only. No manual device/browser test is marked passed unless a tester records the date, device/browser, candidate URL/commit, and observed result. Use fictional data only.
+
+## A. Eight-language homepage checks
+
+Test each route independently on desktop and Android Chrome:
+
+| Locale | Route | Source existence | Runtime check |
+|---|---|---|---|
+| English | `/` | Source found | NOT RUN |
+| Hindi | `/hi/` | Source found | NOT RUN |
+| Odia | `/or/` | Source found | NOT RUN |
+| Bengali | `/bn/` | Source found | NOT RUN |
+| Tamil | `/ta/` | Source found | NOT RUN |
+| Telugu | `/te/` | Source found | NOT RUN |
+| Marathi | `/mr/` | Source found | NOT RUN |
+| Gujarati | `/gu/` | Source found | NOT RUN |
+
+For each locale verify:
+- Correct language text, `html lang`, page title, canonical URL, and no mixed-language hero/banner.
+- Header logo/brand, Home, About, Services, Products, Contact navigation and footer links.
+- Language selector lists all eight supported languages and routes to the correct equivalent page.
+- Product cards are populated; SMARTEJ AI, SOFTWARE and BUSINESS descriptions are correct and do not imply unavailable live features.
+- Contact form behavior is transparent: confirm whether it opens a mail client or submits to a backend; do not claim server delivery if none exists.
+- Privacy and Terms links resolve.
+- No broken local assets, console errors, horizontal overflow, clipped text, or overlapping sticky header.
+
+## B. Responsive and accessibility checks
+
+Record exact device/browser and viewport. Suggested widths: 360, 390, 768, 1024, and 1440 CSS pixels.
+
+- Mobile menu opens, closes, and exposes all navigation links.
+- Language selector is usable without horizontal scrolling.
+- Buttons and links have usable touch targets and visible keyboard focus.
+- Tab order is logical; skip link works; Escape closes any modal/menu where implemented.
+- Reduced-motion preference is respected.
+- Headings are hierarchical; form controls have labels; icon-only controls have accessible names.
+- Check text contrast in rendered state; source colors alone are not a contrast pass.
+- Test browser zoom at 200% without loss of content or functionality.
+
+## C. Product and Business Suite demo checks
+
+Use fictional sample data only:
+- Product card links reach the correct page.
+- GST calculator handles zero, decimal, and invalid/empty inputs with clear validation.
+- Invoice creation, edit, delete, totals, and explicitly linked income record behavior are consistent.
+- Stock adjustments and movement history reconcile.
+- Income/expense totals and report exports match the synthetic fixture.
+- JSON backup/restore handles valid, malformed, and oversized input safely.
+- Clear browser storage and confirm the UI explains local-only storage and data-loss limitations.
+- No production customer, tax filing, payment, or statutory accounting claim is made.
+
+## D. Admin dashboard preview checks
+
+The admin console is a browser-only preview, not a secure admin product. Never enter credentials or real customer data.
+
+- Overview, Products/Catalogue, Billing, Enquiries, Customers, Operations, Support, Content, Team & Roles, Audit Log, Reports, and Quick Links load.
+- Search, filters, navigation anchors, forms, and preview interactions behave as labeled.
+- Role labels are clearly illustrative and do not imply server-enforced permissions.
+- localStorage limits, input validation, CSV export bounds, and safe text rendering are tested with synthetic data.
+- Keyboard-only navigation, focus order, screen-reader names, contrast, and mobile layout are manually checked.
+
+## E. Security and release gates
+
+- Current write RPC draft remains isolated from the full-app RLS workflow until its separate least-privilege owner and disposable PostgreSQL test harness are implemented and reviewed.
+- Do not equate static guardrail success with RPC security validation.
+- Confirm function ownership, role attributes, grants, RLS recursion behavior, transactional audit atomicity, stale-version checks, and concurrent transitions in disposable PostgreSQL only.
+- Verify actual PostgREST exposed schemas and negative API access using the intended configuration.
+- No live database, auth, payment gateway, AI model, or automated messaging is assumed.
+- Verify backup/restore, privacy/retention decisions, independent security review, and incident handling before any real customer data.
+- Check exact PR head SHA, relevant Actions runs, Pages deployment SHA, and deployed URL before release statements.
+- Release decision remains HOLD while any critical/high gate is unverified.
+
+## F. Evidence record template
+
+For each manual test, record:
+- Test ID and expected result
+- Pass / Fail / Blocked / Not Run
+- Date and timezone
+- Device, OS, browser and version
+- URL and exact Git commit SHA
+- Synthetic test data used
+- Screenshot or concise reproduction notes for failures
+- Defect link and retest result
+
+## Current disposition
+
+Source files for eight homepage locales, privacy, terms, sitemap, static checker and shared JavaScript were retrieved during the source audit. These checks are not a runtime pass. All manual browser/Android QA remains NOT RUN until evidence is recorded. Do not merge or deploy based only on this checklist.
