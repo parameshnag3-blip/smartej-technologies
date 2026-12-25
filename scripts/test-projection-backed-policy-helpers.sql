@@ -25,6 +25,8 @@ CREATE TABLE private.team_access (
 );
 
 \i supabase/projection_backed_policy_helpers_draft.sql
+GRANT USAGE ON SCHEMA auth TO authenticated, smartej_policy_owner;
+GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated, smartej_policy_owner;
 
 INSERT INTO private.user_access VALUES
  ('00000000-0000-4000-8000-000000000001','founder_admin',true),
