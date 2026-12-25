@@ -154,6 +154,12 @@ GRANT EXECUTE ON FUNCTION private.is_active_admin() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.is_founder_admin() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.is_team_member(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.can_access_enquiry(uuid, uuid) TO authenticated;
+-- SECURITY DEFINER functions execute as their owner. Grant the owner the
+-- minimum nested helper/auth UID EXECUTE rights needed by function calls.
+GRANT EXECUTE ON FUNCTION auth.uid() TO smartej_policy_owner;
+GRANT EXECUTE ON FUNCTION private.is_founder_admin() TO smartej_policy_owner;
+GRANT EXECUTE ON FUNCTION private.current_admin_role() TO smartej_policy_owner;
+GRANT EXECUTE ON FUNCTION private.is_team_member(uuid) TO smartej_policy_owner;
 
 -- Fail-closed owner/grant assertions.
 DO $$
