@@ -8,6 +8,7 @@ on:
       - '.github/workflows/full-app-rls-disposable.yml'
       - 'docs/SECURITY_DEFINER_OWNER_RLS_REMEDIATION_PLAN.md'
       - 'scripts/check-write-rpc-draft-boundary.js'
+      - 'docs/ENQUIRY_WRITE_RPC_LEAST_PRIVILEGE_TEST_PLAN.md'
   workflow_dispatch:
 
 permissions:
