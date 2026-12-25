@@ -1,6 +1,6 @@
 # SMARTEJ TECHNOLOGIES — Production Launch Readiness
 
-Last checked: 2026-12-22  
+Last checked: 2026-12-25  
 Status: **Preview / pre-production**. This checklist intentionally distinguishes working browser previews from production services.
 
 ## Current verified position
@@ -58,3 +58,19 @@ Keep preview and documentation work on free tooling where practical. Do not conn
 ## Definition of done
 
 The company platform is production-ready only when the production backend, authentication, server-side authorization, database, backups, payment flow (if applicable), monitoring, legal disclosures, and end-to-end tests are implemented and verified. A successful static-site CI run or an interactive browser preview alone does not meet this definition.
+
+
+## Related Phase 1 evidence
+
+- PR #63 `docs/PHASE1_RELEASE_READINESS.md` is the detailed acceptance checklist for the website and browser-only admin preview. This document remains the higher-level production gate; completion of PR #63 does not by itself authorize production launch.
+- PR #66 records unresolved critical/high/medium findings in the proposed admin foundation migration from PR #65. Keep that migration unexecuted until every pre-execution gate and independent review is complete.
+- Automated checks on PR branches are limited to source-level checks and disposable synthetic test environments. They do not verify the deployed site's rendered behavior, production identity configuration, real PostgREST exposure, backups, or live-data isolation.
+
+## Current stop conditions (2026-12-25)
+
+- Android/mobile and desktop browser interaction QA: **NOT TESTED**.
+- Production database, authentication, server-side authorization, backups, and payment operations: **NOT PROVISIONED / NOT VERIFIED**.
+- PR #65 admin foundation migration: **NOT APPROVED FOR EXECUTION** by the static review in PR #66.
+- Independent security/privacy review and legal/operational sign-off: **NOT COMPLETED**.
+
+A public website or browser demo may be presented only with accurate preview/demo disclosures. Do not use real customer or financial data or describe the platform as production-ready while these gates remain open.
