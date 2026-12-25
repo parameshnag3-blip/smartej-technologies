@@ -48,9 +48,8 @@ jobs:
           CREATE ROLE smartej_write_owner NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
           CREATE SCHEMA private;
           GRANT USAGE ON SCHEMA private TO authenticated;
-          CREATE SCHEMA public_data;
-          CREATE TABLE public_data.profiles(id integer);
-          CREATE TABLE public_data.team_members(id integer);
+          CREATE TABLE public.profiles(id integer);
+          CREATE TABLE public.team_members(id integer);
           CREATE TABLE private.user_access(id integer);
           CREATE TABLE private.team_access(id integer);
           CREATE FUNCTION private.current_admin_role() RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = '' AS 'SELECT NULL::integer';
