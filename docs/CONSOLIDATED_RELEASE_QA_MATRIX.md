@@ -26,7 +26,11 @@ For each locale verify:
 - Privacy and Terms links resolve.
 - No broken local assets, console errors, horizontal overflow, clipped text, or overlapping sticky header.
 
-## A2. Automated homepage locale source guard\n\nThe static workflow runs `scripts/check-homepage-locales.mjs` to verify all eight homepage route files, their expected `html lang` values, non-empty titles, canonical URLs, viewport metadata, and the presence of links to all eight locale destinations. This is source-level completeness evidence only; it does not validate translation quality, language-selector interaction, visual rendering, or mobile behavior.\n\n## B. Responsive and accessibility checks
+## A2. Automated homepage locale source guard
+
+The static workflow runs `scripts/check-homepage-locales.mjs` to verify all eight homepage route files, their expected `html lang` values, non-empty titles, canonical URLs, viewport metadata, and the presence of links to all eight locale destinations. This is source-level completeness evidence only; it does not validate translation quality, language-selector interaction, visual rendering, or mobile behavior.
+
+## B. Responsive and accessibility checks
 
 Record exact device/browser and viewport. Suggested widths: 360, 390, 768, 1024, and 1440 CSS pixels.
 
@@ -124,3 +128,13 @@ All 10 GitHub Actions workflows for this exact commit completed successfully:
 10. Write RPC draft boundary guardrail.
 
 The run summaries and each job's step list were checked; every job concluded `success`. This remains CI evidence for synthetic/disposable fixtures only. The write-RPC job checks that the unapproved draft stays isolated; it does not validate the write RPC implementation. It does not replace live environment review, rendered browser testing, Android testing, or independent security review. Manual browser/Android cases remain NOT RUN. Release remains HOLD.
+
+
+## New locale source guard — awaiting CI
+
+The locale source guard and workflow integration were added on the feature branch. Latest relevant commits:
+- Guard script: `50057383b2c9ca137790251323bf5ed6fc2a2ee0`
+- Workflow integration: `9850166fda925a4ac5ff6820c0e52ffb1dc16bf9`
+- QA matrix update: `f4143618377d2733c3778f7c226475a5b794debc`
+
+A follow-up correction to the guard script was committed as `50057383b2c9ca137790251323bf5ed6fc2a2ee0`. CI for the latest PR head has not yet been observed; do not mark this new check passed until the run completes. The guard verifies source metadata and that all eight locale destinations appear among the homepage source links; it does not verify that every localized page has a working selector or that translations are correct.
