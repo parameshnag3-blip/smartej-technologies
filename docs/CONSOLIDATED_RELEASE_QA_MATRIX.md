@@ -140,3 +140,27 @@ The locale source guard and workflow integration were added on the feature branc
 - QA matrix refresh: `60f537030c67db3a779ddf4271d355cb5171d623`
 
 The guard was corrected to normalize relative locale links such as `./hi/` before checking the homepage's eight locale destinations. CI for the latest PR head has not yet been observed; do not mark this new check passed until the run completes. The guard verifies source metadata and that all eight locale destinations appear among the homepage source links; it does not verify that every localized page has a working selector or that translations are correct.
+
+
+## Authoritative verification refresh — 2026-12-25
+
+This section supersedes earlier candidate-head notes above where the recorded SHA differs from the current PR head. The PR metadata and Actions runs were rechecked against the exact current head commits.
+
+| PR | Current head SHA | PR state | Exact-head Actions evidence | Decision |
+|---|---|---|---|---|
+| #62 | `48196dfcb9b0c7b7f72b4967e7ca15d069f8f360` | Open, Draft, unmerged; base `main` | 10/10 completed, all success | Automated checks pass; manual QA remains NOT RUN |
+| #63 | `9ea0003e50541a9602d638f1907c465c19c9ecab` | Open, Draft, unmerged; base `main` | No Actions runs returned for this exact head | Do not infer a CI pass |
+| #64 | `04fc00d172a8ec417f082dd4fd965c9ae1921395` | Open, non-draft, unmerged; base `main` | No Actions runs returned for this exact head | Do not infer a CI pass |
+| #65 | `bfea968e5f87eeea46a155f27dae902bd454dc81` | Open, Draft, unmerged; base `main` | Not revalidated in this refresh | Proposed admin SQL remains unexecuted |
+| #66 | `fc1dfa8b34642af06d829a9d626de597e92d30d8` | Open, Draft, unmerged; base PR #62 feature branch | 10/10 completed, all success | Documentation-only security review; not an independent audit |
+
+### Current PR relationships and scope
+
+- PR #62 is the consolidated admin-preview and validation candidate; it is still 291 commits ahead of `main` in the current compare result. Its breadth requires full diff review before any merge decision.
+- PR #66 is based on PR #62's feature branch, not directly on `main`. It contains only the static security-review document and must not be mistaken for an independent production security sign-off.
+- PR #63 and #64 are separate documentation branches, each two commits ahead of `main`. Their documents are complementary: Phase 1 hands-on preview QA versus broader production launch gates. Both are mergeable by GitHub's current metadata, but no merge is authorized.
+- PR #65 is a 10-commit release candidate with six current changed paths in the compare result, including an unexecuted admin foundation migration. Its migration must remain unexecuted.
+
+### Evidence boundary
+
+The 10/10 results for #62 and #66 are GitHub Actions outcomes on the exact SHAs listed above. The workflows include synthetic/disposable security fixtures and source checks. They do not establish live production configuration, real customer-data safety, actual Android/browser rendering, translation quality, statutory GST/accounting compliance, or independent security review. AND-01 through AND-15 and admin browser runtime checks remain NOT RUN. Release remains HOLD.
