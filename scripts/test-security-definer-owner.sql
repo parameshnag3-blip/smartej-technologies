@@ -142,6 +142,36 @@ BEGIN
     RAISE EXCEPTION 'FAIL: write function owner has forbidden source/projection DML privileges';
   END IF;
 
+  -- Write RPC owner receives only the exact data access needed by the two
+  -- reviewed function bodies. No profile/team membership or projection writes.
+  IF NOT has_table_privilege(write_owner,'public.profiles','SELECT')
+     OR NOT has_table_privilege(write_owner,'public.enquiries','SELECT')
+     OR NOT has_table_privilege(write_owner,'public.enquiries','UPDATE')
+     OR NOT has_table_privilege(write_owner,'public.enquiry_notes','INSERT')
+     OR NOT has_table_privilege(write_owner,'public.audit_events','INSERT')
+     OR NOT has_function_privilege(write_owner,'private.can_access_enquiry(uuid,uuid)','EXECUTE')
+     OR NOT has_function_privilege(write_owner,'auth.uid()','EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL: write owner lacks a required least-privilege grant for the reviewed RPC bodies';
+  END IF;
+
+  IF has_table_privilege(write_owner,'public.team_members','SELECT')
+     OR has_table_privilege(write_owner,'public.enquiry_notes','SELECT')
+     OR has_table_privilege(write_owner,'public.audit_events','SELECT')
+     OR has_table_privilege(write_owner,'public.enquiries','DELETE')
+     OR has_table_privilege(write_owner,'public.enquiry_notes','UPDATE')
+     OR has_table_privilege(write_owner,'public.enquiry_notes','DELETE')
+     OR has_table_privilege(write_owner,'public.audit_events','UPDATE')
+     OR has_table_privilege(write_owner,'public.audit_events','DELETE') THEN
+    RAISE EXCEPTION 'FAIL: write owner has unnecessary read/delete/update privileges';
+  END IF;
+
+  IF NOT has_table_privilege(policy_owner,'private.user_access','SELECT')
+     OR NOT has_table_privilege(policy_owner,'private.team_access','SELECT')
+     OR has_table_privilege(policy_owner,'public.profiles','SELECT')
+     OR has_table_privilege(policy_owner,'public.team_members','SELECT') THEN
+    RAISE EXCEPTION 'FAIL: policy owner must read only private authorization projections';
+  END IF;
+
   RAISE NOTICE 'PASS: split function ownership, role flags, memberships, relation ownership, and privilege boundaries';
 END;
 $verify$;
