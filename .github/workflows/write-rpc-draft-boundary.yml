@@ -1,0 +1,22 @@
+name: Write RPC draft boundary guardrail
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/enquiry_write_functions_draft.sql'
+      - 'scripts/test-full-app-rls.sql'
+      - '.github/workflows/full-app-rls-disposable.yml'
+      - 'docs/SECURITY_DEFINER_OWNER_RLS_REMEDIATION_PLAN.md'
+      - 'scripts/check-write-rpc-draft-boundary.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draft-boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify unapproved write RPC draft stays outside executable full-app test
+        run: node scripts/check-write-rpc-draft-boundary.js
