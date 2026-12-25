@@ -85,3 +85,12 @@ The 69 Business Suite validation scenarios (GST, stock, backup/restore, customer
 For PR #62 candidate commit `8af13c991f768aa8edbf5d8064279f5104c2b115`, all 10 associated GitHub Actions workflow jobs completed with conclusion `success`. This included static site checks, Business Suite validation suites, disposable PostgreSQL RLS/projection tests, PostgREST negative exposure tests, isolated owner checks, and the write-RPC draft-boundary guardrail.
 
 This updates only the automated-evidence status. It does not change any AND-01 through AND-15 result: all physical-device Android cases remain `NOT RUN` because no real Android browser session was performed. It also does not establish live production security or authorize a merge, deployment, production database, paid service, or real-data use.
+
+
+## Latest branch status — 2026-12-25
+
+PR #62 head at this refresh: `60f537030c67db3a779ddf4271d355cb5171d623`. Ten associated GitHub Actions workflows were observed in `queued` state, including the static site workflow that now invokes the eight-locale source guard. No result is recorded as passed until those runs complete.
+
+The locale guard was added in `cede55549103bb7d402d12d200a995b5c3bcde51`, connected to the static workflow in `9850166fda925a4ac5ff6820c0e52ffb1dc16bf9`, and its regex handling was corrected in `50057383b2c9ca137790251323bf5ed6fc2a2ee0`. The QA matrix documentation was normalized in `60f537030c67db3a779ddf4271d355cb5171d623`.
+
+**Manual test status is unchanged:** AND-01 through AND-15 remain NOT RUN. This requires an actual Android Chrome session and cannot be truthfully completed by source inspection or GitHub CI. PR #62 remains draft and unmerged; production release remains on HOLD.
