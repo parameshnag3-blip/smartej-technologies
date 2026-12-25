@@ -39,6 +39,27 @@ INSERT INTO public.enquiries(team_id,assigned_to,category,subject,message,status
 VALUES
 ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000003','general','Synthetic enquiry','Synthetic confidential body','new');
 
+-- Install synthetic authorization projections from the source fixture, then
+-- replace the source-table helpers with the projection-backed candidate.
+-- This validates the integrated RLS owner boundary in this disposable test;
+-- it does not implement production synchronization or provisioning.
+CREATE TABLE private.user_access (
+  user_id uuid PRIMARY KEY,
+  role public.admin_role NOT NULL,
+  active boolean NOT NULL
+);
+CREATE TABLE private.team_access (
+  team_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  PRIMARY KEY (team_id,user_id)
+);
+INSERT INTO private.user_access(user_id,role,active)
+SELECT user_id,role,active FROM public.profiles;
+INSERT INTO private.team_access(team_id,user_id)
+SELECT team_id,user_id FROM public.team_members WHERE active=true;
+\i supabase/projection_backed_policy_helpers_draft.sql
+
+
 DO $checks$
 DECLARE r record;
 BEGIN
