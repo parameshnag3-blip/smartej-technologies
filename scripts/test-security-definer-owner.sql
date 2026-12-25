@@ -20,6 +20,29 @@ BEGIN
     RAISE EXCEPTION 'FAIL: required role % does not exist', expected_owner;
   END IF;
 
+  -- Assert the exact seven SECURITY DEFINER routines defined by the current
+  -- application draft; a partial or renamed set must never pass silently.
+  IF EXISTS (
+    SELECT expected.signature
+    FROM (VALUES
+      ('private.current_admin_role()'),
+      ('private.is_active_admin()'),
+      ('private.is_founder_admin()'),
+      ('private.is_team_member(uuid)'),
+      ('private.can_access_enquiry(uuid,uuid)'),
+      ('private.add_enquiry_note(uuid,text)'),
+      ('private.transition_enquiry_status(uuid,public.enquiry_status,text,integer)')
+    ) AS expected(signature)
+    WHERE to_regprocedure(expected.signature) IS NULL
+       OR NOT EXISTS (
+         SELECT 1 FROM pg_proc p
+         WHERE p.oid = to_regprocedure(expected.signature)
+           AND p.prosecdef
+       )
+  ) THEN
+    RAISE EXCEPTION 'FAIL: one or more expected SECURITY DEFINER signatures are missing or not SECURITY DEFINER';
+  END IF;
+
   IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'private') THEN
     RAISE EXCEPTION 'FAIL: required private schema does not exist';
   END IF;
@@ -64,9 +87,10 @@ BEGIN
       AND (
         r.rolcanlogin OR r.rolsuper OR r.rolcreatedb
         OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls
+        OR r.rolinherit
       )
   ) THEN
-    RAISE EXCEPTION 'FAIL: dedicated owner role has a prohibited role attribute';
+    RAISE EXCEPTION 'FAIL: dedicated owner role must be NOLOGIN, NOINHERIT, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, and NOBYPASSRLS';
   END IF;
 
   IF EXISTS (
@@ -95,7 +119,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: anon or authenticated can CREATE in private schema';
   END IF;
 
-  RAISE NOTICE 'PASS: mandatory owner, function, membership, relation ownership, and client CREATE assertions';
+  RAISE NOTICE 'PASS: mandatory owner, NOINHERIT, exact function signatures, membership, relation ownership, and client CREATE assertions';
 END;
 $verify$;
 
