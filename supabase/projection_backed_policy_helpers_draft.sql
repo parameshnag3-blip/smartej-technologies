@@ -55,6 +55,7 @@ $$;
 
 REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA private TO authenticated, smartej_policy_owner;
+-- Temporary CREATE is required for the ownership transfer below; revoke it after.
 REVOKE ALL ON private.user_access, private.team_access
   FROM PUBLIC, anon, authenticated, smartej_policy_owner;
 GRANT SELECT ON private.user_access, private.team_access TO smartej_policy_owner;
@@ -136,11 +137,13 @@ AS $function$
 $function$;
 
 -- Assign every helper to the dedicated read-only owner.
+GRANT CREATE ON SCHEMA private TO smartej_policy_owner;
 ALTER FUNCTION private.current_admin_role() OWNER TO smartej_policy_owner;
 ALTER FUNCTION private.is_active_admin() OWNER TO smartej_policy_owner;
 ALTER FUNCTION private.is_founder_admin() OWNER TO smartej_policy_owner;
 ALTER FUNCTION private.is_team_member(uuid) OWNER TO smartej_policy_owner;
 ALTER FUNCTION private.can_access_enquiry(uuid, uuid) OWNER TO smartej_policy_owner;
+REVOKE CREATE ON SCHEMA private FROM smartej_policy_owner;
 
 -- No direct projection reads for API clients. Execute is granted only for RLS
 -- policy evaluation; private must remain excluded from PostgREST exposed schemas.
