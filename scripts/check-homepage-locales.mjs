@@ -39,8 +39,9 @@ const selectorTargets = new Set();
 for (const page of pages) {
   for (const match of page.html.matchAll(/href=[\"']([^\"']+)[\"']/gi)) {
     const href = match[1];
+    const normalized = href.startsWith("./") ? "/" + href.slice(2) : href;
     for (const locale of locales) {
-      if (href === locale.route || href === base + locale.route || href === locale.path) {
+      if (normalized === locale.route || href === base + locale.route || href === locale.path) {
         selectorTargets.add(locale.code);
       }
     }
