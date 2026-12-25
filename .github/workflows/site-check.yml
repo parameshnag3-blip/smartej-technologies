@@ -13,6 +13,18 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -42,6 +54,30 @@ jobs:
                   subprocess.run(["node", "--check", handle.name], check=True)
           print(f"Validated {len(scripts)} inline Business Suite script(s)")
           PY
+      - name: Validate Admin Dashboard preview structure and script syntax
+        run: node scripts/check-admin-preview.mjs
+      - name: Test Business Suite GST calculator validation
+        run: node scripts/test-gst-calculator.mjs
+      - name: Test Business Suite stock input validation
+        run: node scripts/test-stock-validation.mjs
+      - name: Test Business Suite backup restore validation
+        run: node scripts/test-backup-validation.mjs
+      - name: Test Business Suite customer validation
+        run: node scripts/test-customer-validation.mjs
+      - name: Test Business Suite invoice validation
+        run: node scripts/test-invoice-validation.mjs
+      - name: Test Business Suite transaction validation
+        run: node scripts/test-transaction-validation.mjs
+      - name: Validate Enquiry SQL draft safeguards (static only)
+        run: node scripts/check-enquiry-security-draft.mjs
+      - name: Execute Enquiry SQL draft and selected RLS integration tests in isolated PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: bash scripts/test-enquiry-sql-postgres.sh
       - name: Check JavaScript syntax
         run: |
           for file in assets/js/*.js; do
