@@ -3,7 +3,7 @@
 \set ON_ERROR_STOP on
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
-CREATE ROLE smartej_policy_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
+CREATE ROLE smartej_policy_owner NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE SET search_path=''
@@ -111,7 +111,8 @@ DO $$
 DECLARE fn record;
 BEGIN
  IF (SELECT rolcanlogin OR rolsuper OR rolbypassrls FROM pg_roles
-     WHERE rolname='smartej_policy_owner') THEN
+     WHERE rolname='smartej_policy_owner') OR
+    (SELECT rolinherit FROM pg_roles WHERE rolname='smartej_policy_owner') THEN
    RAISE EXCEPTION 'FAIL: helper owner role flags are unsafe';
  END IF;
  IF EXISTS(SELECT 1 FROM pg_auth_members m
