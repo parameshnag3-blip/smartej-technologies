@@ -26,7 +26,7 @@ For each locale verify:
 - Privacy and Terms links resolve.
 - No broken local assets, console errors, horizontal overflow, clipped text, or overlapping sticky header.
 
-## B. Responsive and accessibility checks
+## A2. Automated homepage locale source guard\n\nThe static workflow runs `scripts/check-homepage-locales.mjs` to verify all eight homepage route files, their expected `html lang` values, non-empty titles, canonical URLs, viewport metadata, and the presence of links to all eight locale destinations. This is source-level completeness evidence only; it does not validate translation quality, language-selector interaction, visual rendering, or mobile behavior.\n\n## B. Responsive and accessibility checks
 
 Record exact device/browser and viewport. Suggested widths: 360, 390, 768, 1024, and 1440 CSS pixels.
 
