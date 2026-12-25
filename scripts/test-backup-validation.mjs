@@ -90,14 +90,12 @@ const csvStart = html.indexOf("function csvCell(value)");
 assert.ok(csvStart >= 0, "transaction CSV safety helper must exist");
 const csvLine = html.slice(csvStart, html.indexOf("\n", csvStart));
 const runCsvCell = new Function("value", csvLine + "\nreturn csvCell(value);");
-for (const prefix of ["=", "+", "-", "@", "\\t", "\\r", " \t="]) {
-  const payload = prefix + (prefix === " \t=" ? "1+1" : "1+1");
+for (const payload of ["=1+1", "+1+1", "-1+1", "@1+1", "\t1+1", "\r1+1", " \t=1+1"]) {
   const output = runCsvCell(payload);
-  assert.ok(output.startsWith('"'), "CSV cell must be quoted");
-  assert.ok(output.includes("'+") === false, "CSV cell output must not contain malformed prefix");
-  if (/^[\\s\\u0000-\\u001f]*[=+\\-@]/.test(payload)) {
-    assert.ok(output.startsWith('"\''), "formula-like CSV values must be prefixed with an apostrophe");
-  }
+  assert.equal(output, '"' + "'" + payload + '"',
+    "formula-like CSV value must be quoted and prefixed: " + JSON.stringify(payload));
 }
+assert.equal(runCsvCell("ordinary text"), '"ordinary text"',
+  "ordinary CSV values must remain quoted without an added apostrophe");
 assert.equal(runCsvCell('quoted "text"'), '"quoted ""text"""',
   "CSV helper must escape embedded quotes");
