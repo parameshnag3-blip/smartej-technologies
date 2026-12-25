@@ -10,7 +10,7 @@ This document records a safe, evidence-based triage plan for the currently open 
 - 24 open pull requests were returned by the GitHub API.
 - `main` is the base branch for all 24 open PRs.
 - `release-2027-01-01` is 8 commits ahead of `main`, 0 commits behind at the time checked (comparison performed 2026-12-24).
-- The release branch comparison shows 5 changed paths: `docs/ADMIN_INVITATION_AND_FOUNDER_BOOTSTRAP.md`, `docs/RELEASE_PR_CONSOLIDATION_PLAN.md`, `scripts/check_v1_homepage.py`, `supabase/migrations/202612240001_admin_foundation.sql`, and `v2/products.html`.
+- The release branch comparison currently shows 6 changed paths: `docs/ADMIN_INVITATION_AND_FOUNDER_BOOTSTRAP.md`, `docs/RELEASE_PR_CONSOLIDATION_PLAN.md`, `docs/DATABASE_SECURITY_REMEDIATION_CHECKLIST.md`, `scripts/check_v1_homepage.py`, `supabase/migrations/202612240001_admin_foundation.sql`, and `v2/products.html`.
 - The GitHub API returned 24 open PRs in this audit; all are still open and none was merged as part of this review.
 - PR #65 has 5 changed files. Its `Static site checks` workflow completed successfully; this is automated validation only, not Android/browser QA or database security validation.
 - PR #62's `Static site checks` workflow also completed successfully. Its 32-file scope remains a mixed preview/documentation/SQL draft and needs separate review.
@@ -53,7 +53,7 @@ This document records a safe, evidence-based triage plan for the currently open 
 3. PRs #42–#47 are largely related design/specification work for the same future admin backend. Consolidate duplicate requirements and ensure the SQL/API/security contracts agree before implementation.
 4. PRs #48–#53 are SMARTEJ AI planning, research and a static demo. They should not be confused with the SMARTEJ TECHNOLOGIES website release or described as production AI.
 5. PRs #63 and #64 are overlapping release-readiness documentation. Select one canonical checklist after line-by-line comparison.
-6. The release branch is ahead of main by 8 commits and contains 5 changed paths. Review those commits and the PR #65 diff before considering any merge. Do not assume every open PR is already included in the release branch.
+6. The release branch is ahead of main by 12 commits and contains 6 changed paths. Review those commits and the PR #65 diff before considering any merge. Do not assume every open PR is already included in the release branch.
 
 ## Recommended release sequence
 
@@ -89,7 +89,7 @@ This document records a safe, evidence-based triage plan for the currently open 
 - Maintain the ₹0 constraint. Stop and ask before any action that may incur a charge.
 
 ## Current decision
-Audit correction applied: the earlier 7-commit/4-path figures were stale; the current comparison is 8 commits ahead and 5 changed paths. PR #65 and PR #62 automated static checks passed, but Android/mobile QA, accessibility QA, full browser interaction QA, and live PostgreSQL/RLS testing remain NOT TESTED. Keep PR #65 in draft until all required release gates are evidenced. No PR was merged and no deployment or paid service was activated. The 2027-01-01 date is a target, not a guarantee.
+Audit correction applied: the earlier 7-commit/4-path figures were stale; the current comparison is 12 commits ahead and 6 changed paths. PR #65 and PR #62 automated static checks passed, but Android/mobile QA, accessibility QA, full browser interaction QA, and live PostgreSQL/RLS testing remain NOT TESTED. Keep PR #65 in draft until all required release gates are evidenced. No PR was merged and no deployment or paid service was activated. The 2027-01-01 date is a target, not a guarantee.
 
 
 ## Current verification refresh — 2026-12-25
@@ -132,3 +132,7 @@ The PR #65 migration remains a development-only candidate and has not been execu
 
 ### Current release decision
 All PRs remain unmerged in this work session. Production release remains HOLD / NOT READY until manual Android/browser QA, independent security/privacy review, and approved production architecture and operational controls are evidenced. No database migration, deployment, paid service, or live customer-data operation was performed.
+
+
+## Branch comparison refresh — 2026-12-25
+The latest compare against main reports 12 commits ahead, 0 behind, and 6 changed paths. The six paths are ADMIN_INVITATION_AND_FOUNDER_BOOTSTRAP.md, DATABASE_SECURITY_REMEDIATION_CHECKLIST.md, RELEASE_PR_CONSOLIDATION_PLAN.md, scripts/check_v1_homepage.py, supabase/migrations/202612240001_admin_foundation.sql, and v2/products.html. The updated consolidation-plan document is included in this count. PR #65's latest documentation commit has no workflow run returned for its exact SHA, so its CI status remains unverified.
