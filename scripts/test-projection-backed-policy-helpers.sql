@@ -7,13 +7,11 @@ CREATE TYPE public.admin_role AS ENUM
   ('founder_admin','operations_admin','enquiry_agent','read_only_analyst','auditor');
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
-GRANT USAGE ON SCHEMA auth TO authenticated, smartej_policy_owner;
 CREATE FUNCTION auth.uid() RETURNS uuid
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
-GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated, smartej_policy_owner;
 
 CREATE TABLE private.user_access (
   user_id uuid PRIMARY KEY,
