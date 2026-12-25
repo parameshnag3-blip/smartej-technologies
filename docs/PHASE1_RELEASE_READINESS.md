@@ -64,3 +64,24 @@ Only after Phase 1 review: select a free-tier-compatible backend/identity/databa
 ## Completion reporting template
 
 For each item report one of: **PASS**, **FAIL**, **BLOCKED**, or **NOT TESTED**. Include evidence (commit, test output, screenshot, or reproduction steps). Do not report a feature as complete solely because its UI exists.
+
+
+## Related review documents and current blockers
+
+- PR #64 `docs/PRODUCTION_LAUNCH_READINESS.md` is the broader production launch gate. Use this Phase 1 checklist for hands-on website/admin-preview acceptance; use PR #64 for backend, operations, payment, and final launch gates.
+- PR #66 `docs/PR65_ADMIN_FOUNDATION_STATIC_SECURITY_REVIEW.md` records unresolved security findings in the proposed PR #65 admin migration. The migration remains unexecuted and must not be treated as approved.
+- The latest available automated checks are source-level/disposable-environment evidence only. Android/browser interaction QA, live-site verification, independent security review, and production configuration checks remain NOT TESTED or BLOCKED until evidence is collected.
+- PR #62's eight-locale source guard checks file metadata and locale links; it does not establish translation quality or rendered/mobile behavior.
+
+## Evidence status snapshot (2026-12-25)
+
+| Area | Status | Evidence boundary |
+|---|---|---|
+| Eight homepage locale source files | PARTIAL PASS | Source guard only; no translation or browser validation |
+| Admin preview source/CI checks | PARTIAL PASS | Automated source checks; browser interaction QA not run |
+| Disposable SQL/RLS candidate tests | PARTIAL PASS | Synthetic disposable fixtures; not deployed Supabase/PostgREST proof |
+| Android and desktop browser QA | NOT TESTED | Requires actual browser/device session |
+| Production backend, auth, backups, payments | BLOCKED | Not provisioned or approved |
+| Independent security/privacy review | NOT TESTED | External review still required |
+
+Do not convert PARTIAL PASS, NOT TESTED, or BLOCKED into a production-ready claim.
