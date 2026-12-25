@@ -26,7 +26,7 @@ These are useful fixture-level checks only. They do not prove the application sc
 
 1. Keep the current fixture isolated; do not apply it to a live or shared database.
 2. Specify the trusted provisioning identity and transactional profile/membership lifecycle operations.
-3. Add projection reconciliation and the missing edge/concurrency tests.
+3. Run the read-only reconciliation gate in `scripts/check-authorization-projection-consistency.sql` and add the missing edge/concurrency tests. The reconciliation script detects missing/orphaned profile rows, role/active mismatches, and missing/orphaned active-membership rows; it fails closed and never repairs data.
 4. Refactor all five read helpers to use only the private projections, then verify exact grants and owner attributes.
 5. Split the two write RPCs under a separate restricted owner and test their exact DML boundary.
 6. Run disposable integration tests against the actual application schema and function bodies.
