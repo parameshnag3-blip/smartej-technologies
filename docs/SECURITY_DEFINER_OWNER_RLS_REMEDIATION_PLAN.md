@@ -33,3 +33,51 @@ The disposable full-application SQL test loads the current schema and fixtures, 
 ## Explicit non-goals
 
 This document does not change the SQL design, provision cloud infrastructure, connect a live database, introduce real customer data, or authorize a merge/deployment. The existing SQL remains a design draft and must not be run against production.
+
+
+## Additional ownership separation required (review finding, 2026-12-25)
+
+The seven SECURITY DEFINER routines must not automatically share one owner role. Their privileges and trust boundaries differ:
+
+### A. Read-only policy helper owner
+
+The five RLS policy helpers are:
+
+- `private.current_admin_role()`
+- `private.is_active_admin()`
+- `private.is_founder_admin()`
+- `private.is_team_member(uuid)`
+- `private.can_access_enquiry(uuid, uuid)`
+
+Use a dedicated `NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS` owner with only schema USAGE and SELECT on the minimal private authorization projections. It must not own application tables, read the RLS-protected source tables, or write projection rows.
+
+### B. Trusted write-function owner
+
+The two write routines are:
+
+- `private.add_enquiry_note(uuid, text)`
+- `private.transition_enquiry_status(uuid, public.enquiry_status, text, integer)`
+
+They require narrowly scoped write privileges on business tables and audit records. They therefore must not be owned by the read-only policy-helper role. Design a separate non-login, non-superuser, non-BYPASSRLS write-function owner (or replace these SECURITY DEFINER functions with a trusted server-side API). Grant only the exact table/column operations required, and test that the owner cannot change profiles, roles, team membership, or authorization projections. Do not grant broad table ownership or blanket DML.
+
+### C. Projection synchronization trust boundary
+
+The projection candidate test currently seeds `private.user_access` and `private.team_access` from source rows inside a disposable fixture. This proves a read-path candidate only; it does not implement ongoing synchronization.
+
+Before any use, design and test a trusted synchronization mechanism that:
+- updates source records and projections atomically;
+- handles profile activation/deactivation, role changes, team membership activation/revocation, deletes, and transaction rollback;
+- cannot be invoked by anon/authenticated clients;
+- prevents either owner role from directly modifying authorization source-of-truth records;
+- includes reconciliation checks and a safe rebuild process;
+- demonstrates that revocation takes effect immediately for subsequent statements/sessions.
+
+Do not treat a one-time projection copy in a test as production synchronization.
+
+### D. Required verifier changes
+
+The current owner verifier's expectation that all seven private SECURITY DEFINER routines belong to one role is too coarse for this split. Update it to assert exact ownership per function group, each role's attributes and memberships, the read-only role's projection-only SELECT boundary, and the write role's exact least-privilege grants. The synthetic owner-verification fixture must model both roles. Keep the full-application owner gate fail-closed until the actual schema and all seven function owners meet these assertions.
+
+### E. Current status
+
+The projection-backed five-helper candidate workflow passing is not evidence that the application schema has been migrated to that design. The current full-application SQL/RLS workflow still fails because its loaded application draft creates the five policy helpers under the superuser test session. The remediation remains design-only; no live database, customer data, cloud project, merge, or deployment is authorized by this document.
