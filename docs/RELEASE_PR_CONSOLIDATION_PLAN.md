@@ -90,3 +90,29 @@ This document records a safe, evidence-based triage plan for the currently open 
 
 ## Current decision
 Audit correction applied: the earlier 7-commit/4-path figures were stale; the current comparison is 8 commits ahead and 5 changed paths. PR #65 and PR #62 automated static checks passed, but Android/mobile QA, accessibility QA, full browser interaction QA, and live PostgreSQL/RLS testing remain NOT TESTED. Keep PR #65 in draft until all required release gates are evidenced. No PR was merged and no deployment or paid service was activated. The 2027-01-01 date is a target, not a guarantee.
+
+
+## Current verification refresh — 2026-12-25
+
+The inventory above is a historical 2026-12-24 snapshot, not a current complete list. The following five release-related PRs were directly rechecked on 2026-12-25:
+
+| PR | Head branch | Exact head SHA | State | Base | Current note |
+|---|---|---|---|---|---|
+| #62 | `feature/admin-dashboard-consolidated-preview` | `48196dfcb9b0c7b7f72b4967e7ca15d069f8f360` | Open / Draft | `main` | 10/10 exact-head Actions success before latest QA-matrix doc refresh; now has a new commit and must be rechecked |
+| #63 | `docs/phase1-release-readiness-checklist` | `9ea0003e50541a9602d638f1907c465c19c9ecab` | Open / Draft | `main` | Checklist reconciled with #64/#66; no Actions runs returned for exact head |
+| #64 | `docs/launch-readiness-checklist` | `04fc00d172a8ec417f082dd4fd965c9ae1921395` | Open | `main` | Launch gates updated; no Actions runs returned for exact head |
+| #65 | `release-2027-01-01` | `bfea968e5f87eeea46a155f27dae902bd454dc81` | Open / Draft | `main` | Admin foundation migration remains an unexecuted draft; do not merge or execute |
+| #66 | `audit/pr65-admin-foundation-review` | `fc1dfa8b34642af06d829a9d626de597e92d30d8` | Open / Draft | `feature/admin-dashboard-consolidated-preview` | Static review only; 10/10 exact-head Actions success |
+
+GitHub compare metadata reports PR #62's feature branch 291 commits ahead of `main`, #63 and #64 each 2 commits ahead, #65 10 commits ahead, and #66 1 commit ahead of its feature-branch base. These are branch divergence counts, not completion percentages. The large #62 branch diff is a material review risk; do not merge based only on green CI or the mergeable flag.
+
+PR #66 is intentionally based on the #62 feature branch. It is not a standalone mainline change and should be considered in that dependency context. PR #63 and #64 are complementary rather than duplicates: #63 tracks Phase 1 preview acceptance, while #64 covers production backend/operations/launch gates.
+
+### Latest verification boundary
+
+- PR #62's exact-head CI was 10/10 success at `48196dfcb9b0c7b7f72b4967e7ca15d069f8f360`. The QA matrix refresh then created a new head commit `b26afbd98bc78833318f043bf07fd978d6627696`; do not carry the earlier CI result forward to the new SHA until fresh Actions results are observed.
+- PR #66's exact-head CI was 10/10 success at `fc1dfa8b34642af06d829a9d626de597e92d30d8`.
+- PR #63/#64 current exact heads returned no Actions runs in the available checks; report as no run observed, not pass or fail.
+- PR #65 exact-head CI was not revalidated in this refresh.
+- No merge, deployment, database provisioning/migration, paid service, or production data use occurred.
+- Android/admin browser runtime QA, independent security/privacy review, production backend/authentication, backup/restore, and accounting/GST certification remain open blockers. The 2027-01-01 target is not a readiness guarantee.
