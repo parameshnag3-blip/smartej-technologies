@@ -47,7 +47,7 @@ For every case, record PASS only after observing the expected result. Record FAI
 | RB-03 | SECURITY DEFINER function owner and effective privileges not fully proven | CRITICAL | Resolve all five findings in `SECURITY_DEFINER_EFFECTIVE_PRIVILEGE_REVIEW.md` in a disposable environment |
 | RB-04 | RLS helper recursion/behavior not proven against the complete intended policy set | CRITICAL | Full-schema synthetic PostgreSQL tests; do not use broad BYPASSRLS as a shortcut |
 | RB-05 | Actual PostgREST exposed-schema configuration not verified | CRITICAL | Verify target configuration and all anonymous/authenticated negative RPC paths before any API connection |
-| RB-06 | 69 automated validation scenarios are authored but execution on latest candidate is unconfirmed | HIGH | Obtain successful workflow results for the exact candidate commit; investigate every failure |
+| RB-06 | Automated validation passed for exact candidate `8af13c991f768aa8edbf5d8064279f5104c2b115` (10/10 workflows); manual/device coverage remains incomplete | HIGH | Retain exact-head CI evidence; complete real Android/desktop runtime QA and investigate any regression |
 | RB-07 | Android and desktop runtime QA not executed | HIGH | Complete runtime QA plans on supported browsers and retain evidence |
 | RB-08 | Accounting/GST outputs are not certified accounting or statutory GST filing | HIGH | Independent accounting/tax review; keep claims limited to calculator/record-summary functionality |
 | RB-09 | No production backend, payment gateway, live AI model or automatic messaging | HIGH | Do not market these as live features; separate approval and implementation required |
@@ -78,3 +78,10 @@ The 69 Business Suite validation scenarios (GST, stock, backup/restore, customer
 - Disposable PostgREST negative-route test: `51628991516`.
 
 **Scope:** These are CI checks against the candidate commit and synthetic fixtures. Later commits `aeef4456dcc517b15b603ce522db9701f2fd1d7b` and `b00d792952ba86c525d195e5c76a5d1e6e48600d` only update security-evidence documentation; no workflow runs were returned for those documentation-only commits. This evidence does not establish Android/desktop runtime QA, full-schema security, actual Supabase configuration, or production readiness. RB-07 and the production blockers remain open.
+
+
+## CI evidence refresh — 2026-12-25
+
+For PR #62 candidate commit `8af13c991f768aa8edbf5d8064279f5104c2b115`, all 10 associated GitHub Actions workflow jobs completed with conclusion `success`. This included static site checks, Business Suite validation suites, disposable PostgreSQL RLS/projection tests, PostgREST negative exposure tests, isolated owner checks, and the write-RPC draft-boundary guardrail.
+
+This updates only the automated-evidence status. It does not change any AND-01 through AND-15 result: all physical-device Android cases remain `NOT RUN` because no real Android browser session was performed. It also does not establish live production security or authorize a merge, deployment, production database, paid service, or real-data use.
