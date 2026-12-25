@@ -157,3 +157,23 @@ This documentation refresh creates a new commit on the PR #65 release branch, so
 
 ## Release decision remains HOLD
 PR #65 migration is unexecuted and NOT APPROVED FOR EXECUTION. PRs remain unmerged. Browser and Android manual checks remain NOT RUN. No live database, deployment, paid service, or real customer data was used. See docs/PR65_PRE_EXECUTION_TEST_PLAN.md for the expanded pre-execution test matrix.
+
+
+## Fresh branch and workflow verification — 2026-12-25 (latest check)
+
+- PR #62 feature branch `feature/admin-dashboard-consolidated-preview` compares as **292 commits ahead, 0 behind** `main`. GitHub compare returned a broad 74-file diff (including 10 workflows, many security/design documents and test scripts, plus the admin preview). This large cumulative scope is a mandatory full-diff review stop; green CI is not sufficient for merge approval.
+- PR #62 exact head `b26afbd98bc78833318f043bf07fd978d6627696`: 10/10 Actions completed successfully. This is synthetic/disposable CI evidence only.
+- PR #63 exact head `9ea0003e50541a9602d638f1907c465c19c9ecab`: 1/1 Actions completed successfully.
+- PR #64 exact head `04fc00d172a8ec417f082dd4fd965c9ae1921395`: 1/1 Actions completed successfully.
+- PR #65 release branch head before this documentation update `e07bdd8e0ea14a1639d905edfe2b2e577aba7048`: 1/1 workflow completed successfully. A new commit created by this update requires a fresh exact-head CI check.
+- PR #66 exact head `fc1dfa8b34642af06d829a9d626de597e92d30d8`: 10/10 Actions completed successfully.
+- `release-2027-01-01` compared with `main` at the start of this update: 17 commits ahead, 0 behind, 7 changed paths. This branch includes an unapproved, unexecuted admin-foundation SQL migration.
+
+### Decisions unchanged
+
+1. Keep all PRs unmerged. Do not merge the 292-commit PR #62 branch without a complete file-by-file and commit-history review.
+2. Keep PR #65 migration unexecuted. Static review findings remain unresolved in implementation: SECURITY DEFINER owner/effective privileges, trusted founder bootstrap/role lifecycle, immutable product attribution, scoped product-manager authorization, trusted append-only audit writer, and safe rerun/drift/recovery behavior.
+3. Browser runtime QA, Android tests AND-01 through AND-15, accessibility checks, production Supabase/PostgREST verification, backup/restore drill, and independent security/privacy review remain NOT RUN or NOT VERIFIED.
+4. No paid service, database provisioning, SQL execution, real customer data, merge, or deployment was performed.
+
+All commit hashes and workflow counts above are snapshots, not permanent status. Recheck the exact branch head before relying on CI.
