@@ -177,3 +177,23 @@ PR #65 migration is unexecuted and NOT APPROVED FOR EXECUTION. PRs remain unmerg
 4. No paid service, database provisioning, SQL execution, real customer data, merge, or deployment was performed.
 
 All commit hashes and workflow counts above are snapshots, not permanent status. Recheck the exact branch head before relying on CI.
+
+
+## Admin preview source-review refresh — 2026-12-25
+
+A static source review of `v2/admin-preview.html` on PR #62's feature branch has been added at `docs/PR62_ADMIN_PREVIEW_STATIC_SOURCE_REVIEW.md`.
+
+### Findings
+- Positive: the reviewed preview avoids the common HTML injection sinks `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function`, and `document.write`; inspected product rendering uses DOM creation and `textContent`.
+- Positive: localStorage input is parsed/shape-checked and collection sizes are bounded in the inspected modules; UI copy clearly identifies browser-only demo storage and warns against real customer/password data.
+- Positive: responsive CSS breakpoints and some ARIA/status semantics are present; the aggregate report CSV helper applies formula-prefix protection and CSV quoting.
+- Limitation: none of these source observations prove runtime correctness, complete accessibility, security, or production readiness. LocalStorage remains user-editable, same-origin browser storage and is not an authenticated database or backup.
+- Manual Android/desktop browser QA, keyboard/screen-reader/zoom checks, each module's form/export behavior, console/network review and real-world usability remain NOT RUN.
+
+### Exact-head CI refresh
+- PR #62 SHA `b26afbd98bc78833318f043bf07fd978d6627696`: 10/10 Actions completed successfully. The static source-review document then created a new head commit `4ab1b09a91871e5da7cdc2db50451898e62d0384`; no Actions run was returned for this new SHA at the time checked.
+- PR #65 release branch SHA `7868d515245122cd32e78120e9e78a5da04fa8c0`: 1/1 Static site checks completed successfully.
+- PR #62 remains 292 commits ahead of main before the source-review doc commit. Full branch history and cumulative diff still require review.
+
+### Decision
+Keep PR #62 draft and unmerged. Treat the admin console strictly as a fictional-data browser preview. No live authentication, database, real customer data, merge, deployment, paid service, or production action was performed.
