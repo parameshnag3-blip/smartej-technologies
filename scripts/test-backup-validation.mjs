@@ -47,4 +47,24 @@ rejected(data,"mismatched linked income amount must be rejected");
 data=empty(); data.invoices=[{...invoice}]; data.transactions=[];
 rejected(data,"missing linked income transaction must be rejected");
 
-console.log("Backup restore validation tests passed: 10 scenarios.");
+
+data=empty(); data.invoices=[{...invoice},{...invoice,id:21,no:"inv-20",transactionId:31}]; data.transactions=[{...income},{...income,id:31,note:"Invoice inv-20"}];
+rejected(data,"duplicate case-insensitive invoice numbers must be rejected");
+data=empty(); data.invoices=[{...invoice,rate:101}]; data.transactions=[{...income}];
+rejected(data,"GST rate above 100 percent must be rejected");
+data=empty(); data.invoices=[{...invoice,total:119}]; data.transactions=[{...income,amount:119}];
+rejected(data,"invoice arithmetic mismatch must be rejected");
+data=empty(); data.transactions=[{...income},{...income}];
+rejected(data,"duplicate transaction IDs must be rejected");
+data=empty(); data.transactions=[{...income,type:"transfer"}];
+rejected(data,"unsupported transaction types must be rejected");
+data=empty(); data.transactions=[{...income,date:"2026-02-30"}];
+rejected(data,"invalid transaction calendar dates must be rejected");
+data=empty(); data.customers=[{id:1,name:"Asha",phone:"",email:"asha@example.com",note:""},{id:2,name:"Bina",phone:"",email:" ASHA@example.com ",note:""}];
+rejected(data,"duplicate normalized customer emails must be rejected");
+data=empty(); data.movements=[{...validMovement,stockId:0}];
+rejected(data,"movement without a positive stock ID must be rejected");
+data=empty(); data.invoices=[{...invoice}]; data.transactions=[{...income,date:"2026-12-25"}];
+rejected(data,"invoice and linked income dates must match");
+
+console.log("Backup restore validation tests passed: 19 scenarios.");
