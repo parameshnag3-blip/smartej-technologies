@@ -197,3 +197,24 @@ A static source review of `v2/admin-preview.html` on PR #62's feature branch has
 
 ### Decision
 Keep PR #62 draft and unmerged. Treat the admin console strictly as a fictional-data browser preview. No live authentication, database, real customer data, merge, deployment, paid service, or production action was performed.
+
+
+## Exact-head verification refresh — 2026-12-25 (late session)
+
+### Current pull-request and CI evidence
+- PR #62 remains Open / Draft / unmerged, base `main`, head `4ab1b09a91871e5da7cdc2db50451898e62d0384`. Its exact-head Actions query returned 10/10 runs, all completed with conclusion `success`.
+- PR #65 remains Open / Draft / unmerged, base `main`, head `f8359ee994fe62c6775a68c3008374422485e968`. Its exact-head Actions query returned 1/1 run, `Static site checks`, completed with conclusion `success`.
+- These results apply only to the exact SHAs above. They do not establish runtime browser/Android behavior, production database security, accessibility, or release readiness.
+
+### Additional read-only workflow source inspection
+- All 10 workflow files changed in PR #62 were inspected at the feature branch head.
+- Each declares `permissions: contents: read`; no additional GitHub write permission, deployment environment, or secrets reference was observed in these workflow sources.
+- The workflows use GitHub-hosted runners, checkout/setup actions, and disposable PostgreSQL/PostgREST service containers for the relevant candidate tests. This source inspection is limited to those 10 workflow files; it is not a full supply-chain or repository-wide workflow audit.
+- The static site workflow packages a V2 preview artifact for seven days; it does not deploy the site.
+
+### PR #65 migration disposition remains unchanged
+- The proposed migration `supabase/migrations/202612240001_admin_foundation.sql` was reread. The static review in PR #66 still identifies unresolved ownership/effective-privilege, founder/admin lifecycle, product attribution, product-manager scope, trusted audit writer, and repeat/recovery issues.
+- The PR #65 pre-execution test plan explicitly remains a specification only. No SQL was executed, no Supabase project was provisioned, and no credentials or real data were used.
+- **Decision: HOLD.** Do not merge, deploy, or execute the migration. Manual browser/Android QA and independent security/privacy review remain outstanding.
+
+No merge, deployment, paid service, database provisioning, migration, or real-customer-data action occurred in this refresh.
