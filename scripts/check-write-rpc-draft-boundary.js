@@ -21,7 +21,7 @@ for (const fn of ['private.add_enquiry_note', 'private.transition_enquiry_status
     throw new Error('Expected draft function missing: ' + fn);
   }
 }
-if ((rpc.match(/^\\s*security\\s+definer\\s*$/gim) || []).length !== 2) {
+if ((rpc.match(/^\s*security\s+definer\s*$/gim) || []).length !== 2) {
   throw new Error('Expected exactly two SECURITY DEFINER write routines in draft');
 }
 if (/alter\s+function\s+private\.(add_enquiry_note|transition_enquiry_status)[\s\S]{0,300}?owner\s+to/i.test(rpc)) {
