@@ -68,3 +68,36 @@ data=empty(); data.invoices=[{...invoice}]; data.transactions=[{...income,date:"
 rejected(data,"invoice and linked income dates must match");
 
 console.log("Backup restore validation tests passed: 19 scenarios.");
+
+// Source-level guardrails for the browser restore boundary. These checks do not
+// execute FileReader, confirm dialogs, localStorage, or browser download APIs.
+assert.match(html, /file\.size\s*>\s*5\s*\*\s*1024\s*\*\s*1024/,
+  "restore must reject files larger than 5 MiB before parsing");
+assert.match(html, /d\[k\]\.length\s*<=\s*10000/,
+  "restore must cap each primary collection at 10,000 records");
+assert.match(html, /d\.movements\.length\s*>\s*50000/,
+  "restore must cap stock movement history at 50,000 records");
+const restoreHandler = html.slice(html.indexOf("$('restoreJson').onchange="));
+const validateAt = restoreHandler.indexOf("validateBackupData(d)");
+const confirmAt = restoreHandler.indexOf("confirm(");
+const replaceAt = restoreHandler.indexOf("db={invoices:d.invoices");
+assert.ok(validateAt >= 0 && confirmAt > validateAt && replaceAt > confirmAt,
+  "restore must validate first, ask for confirmation second, and replace current data last");
+assert.match(restoreHandler, /db=previous;renderAll\(\)/,
+  "failed persistence must restore the previous in-memory records");
+
+const csvStart = html.indexOf("function csvCell(value)");
+assert.ok(csvStart >= 0, "transaction CSV safety helper must exist");
+const csvLine = html.slice(csvStart, html.indexOf("\n", csvStart));
+const runCsvCell = new Function("value", csvLine + "\nreturn csvCell(value);");
+for (const prefix of ["=", "+", "-", "@", "\\t", "\\r", " \t="]) {
+  const payload = prefix + (prefix === " \t=" ? "1+1" : "1+1");
+  const output = runCsvCell(payload);
+  assert.ok(output.startsWith('"'), "CSV cell must be quoted");
+  assert.ok(output.includes("'+") === false, "CSV cell output must not contain malformed prefix");
+  if (/^[\\s\\u0000-\\u001f]*[=+\\-@]/.test(payload)) {
+    assert.ok(output.startsWith('"\''), "formula-like CSV values must be prefixed with an apostrophe");
+  }
+}
+assert.equal(runCsvCell('quoted "text"'), '"quoted ""text"""',
+  "CSV helper must escape embedded quotes");
