@@ -207,6 +207,9 @@ if "https://parameshnag3-blip.github.io/smartej-technologies/v2/sitemap.xml" not
 
 
 
+products_path = ROOT / "v2/products.html"
+products_source = products_path.read_text(encoding="utf-8") if products_path.is_file() else ""
+
 # Check the Business Suite's separate in-browser dictionaries as well as the
 # marketing-page dictionaries above. These keys are visible in its dashboard.
 suite_i18n_path = ROOT / "v2/assets/business-suite-i18n.js"
@@ -250,8 +253,6 @@ if suite_keys_by_locale:
 
 
 # Keep the Business Suite backup restore boundary from silently weakening.
-products_path = ROOT / "v2/products.html"
-products_source = products_path.read_text(encoding="utf-8") if products_path.is_file() else ""
 restore_guards = {
     "5 MiB backup size limit": "file.size>5*1024*1024",
     "supported backup format version": "parsed.version!==1",
