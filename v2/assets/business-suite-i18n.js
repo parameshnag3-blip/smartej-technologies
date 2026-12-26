@@ -23,10 +23,12 @@ gu:{
 }
 };
 const selector=document.getElementById('language');if(!selector)return;
+const preferenceKey='smartej-business-language';
+try{const saved=localStorage.getItem(preferenceKey);if(saved==='en'||Object.prototype.hasOwnProperty.call(dict,saved))selector.value=saved;}catch(_){/* Storage may be unavailable; keep the page usable. */}
 const originals=new WeakMap();
 function apply(){const lang=dict[selector.value]?selector.value:'en',map=dict[lang]||{};document.documentElement.lang=lang;
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!originals.has(n))originals.set(n,n.nodeValue);const original=originals.get(n),raw=original.trim(),start=original.indexOf(raw);n.nodeValue=lang==='en'||!map[raw]?original:original.slice(0,start)+map[raw]+original.slice(start+raw.length)}
 document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;el.placeholder=lang==='en'?el.dataset.originalPlaceholder:(map[el.dataset.originalPlaceholder]||el.dataset.originalPlaceholder)});
 }
-selector.addEventListener('change',apply);new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply();
+selector.addEventListener('change',()=>{try{localStorage.setItem(preferenceKey,selector.value)}catch(_){/* Translation still works when storage is blocked. */}apply()});new MutationObserver(()=>apply()).observe(document.body,{childList:true,subtree:true});apply();
 })();
