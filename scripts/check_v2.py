@@ -205,6 +205,26 @@ robots = robots_path.read_text(encoding="utf-8") if robots_path.is_file() else "
 if "https://parameshnag3-blip.github.io/smartej-technologies/v2/sitemap.xml" not in robots:
     errors.append("robots.txt: missing V2 sitemap directive")
 
+
+# Keep the Business Suite backup restore boundary from silently weakening.
+products_path = ROOT / "v2/products.html"
+products_source = products_path.read_text(encoding="utf-8") if products_path.is_file() else ""
+restore_guards = {
+    "5 MiB backup size limit": "file.size>5*1024*1024",
+    "supported backup format version": "parsed.version!==1",
+    "restore collection count limits": "d[k].length<=10000",
+    "movement history count limit": "d.movements.length>50000",
+    "safe integer movement identifiers": "!Number.isSafeInteger(x.id)",
+    "unique movement identifiers": "new Set((d.movements||[]).map(x=>String(x.id))).size",
+    "invoice-to-income amount consistency": "?.amount!==x.total",
+    "invoice-to-income date consistency": "?.date!==x.date",
+    "confirmation before replacement": "if(!confirm('Restore this backup?",
+    "rollback after failed persistence": "db=previous;renderAll()",
+}
+for label, fragment in restore_guards.items():
+    if fragment not in products_source:
+        errors.append(f"v2/products.html: missing backup restore safety guard: {label}")
+
 if errors:
     print("\n".join("FAIL: " + item for item in errors))
     sys.exit(1)
