@@ -58,6 +58,24 @@ Run direct SQL and API-negative tests for founder, product_manager, operations_a
 - [ ] No secrets or real data appear in repository, logs, fixtures, or artifacts.
 - [ ] Founder receives exact target, cost (must remain ₹0 unless separately approved), expected changes, and rollback plan before any consequential action.
 
+
+## G. Business Suite backup/restore validation (browser-only, synthetic data)
+
+Run only in a disposable browser profile with fictional records. These cases test the client-side prototype and are not a production backup guarantee.
+
+- [ ] Valid version-1 backup restores after explicit confirmation.
+- [ ] Cancel at the confirmation prompt leaves all current records unchanged.
+- [ ] Reject files larger than 5 MiB and reject unsupported app/version metadata.
+- [ ] Reject missing collections, non-array collections, and collection limits above 10,000 records (movement history above 50,000).
+- [ ] Reject duplicate record IDs, unsafe movement IDs, invalid dates, invalid invoice arithmetic, and invoice/income amount or date mismatches.
+- [ ] Reject overlong invoice phone, SKU, category, note, customer phone/email/note fields.
+- [ ] Reject movement records with zero/non-finite quantity changes or malformed optional stock references.
+- [ ] Confirm older movement-history records without a `stockId` remain importable for backward compatibility.
+- [ ] Simulate browser storage quota failure during persistence; verify prior in-memory records are restored and rendered.
+- [ ] Verify the file input resets after both success and failure so the same file can be selected again.
+
+The automated static checker currently protects the presence of selected source guards only. It is not a substitute for executing this matrix in a browser; record actual browser/device, fixture version, result, and evidence before treating the cases as passed.
+
 ## Current known blockers
 - The migration seeds role rows but does not implement trusted founder bootstrap or role lifecycle.
 - Product attribution checks do not by themselves make creator identity immutable or updater identity server-derived.
