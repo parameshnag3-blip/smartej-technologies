@@ -219,11 +219,11 @@ suite_required_keys = (
     "Estimated profit",
 )
 for locale in suite_locales:
-    match = re.search(r"\\n" + locale + r":\\{([\\s\\S]*?)\\n\\}", suite_i18n_source)
+    match = re.search(r"\n" + locale + r":\{([\s\S]*?)\n\}", suite_i18n_source)
     if not match:
         errors.append(f"Business Suite translations: missing {locale} dictionary")
         continue
-    keys = set(re.findall(r"'((?:\\\\.|[^'])*)'\\s*:", match.group(1)))
+    keys = set(re.findall(r"'((?:\\.|[^'])*)'\s*:", match.group(1)))
     for key in suite_required_keys:
         if key not in keys:
             errors.append(f"Business Suite translations: {locale} missing key {key}")
