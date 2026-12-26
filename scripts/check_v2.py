@@ -220,6 +220,11 @@ restore_guards = {
     "invoice-to-income date consistency": "?.date!==x.date",
     "confirmation before replacement": "if(!confirm('Restore this backup?",
     "rollback after failed persistence": "db=previous;renderAll()",
+    "bounded invoice phone": "(x.phone??'').length<=50",
+    "bounded stock SKU": "x.sku.length<=80",
+    "bounded transaction notes": "x.note.length<=2000",
+    "bounded customer email": "x.email.length<=254",
+    "positive safe stock movement reference": "!Number.isSafeInteger(x.stockId)",
 }
 for label, fragment in restore_guards.items():
     if fragment not in products_source:
