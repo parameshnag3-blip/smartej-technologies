@@ -218,3 +218,23 @@ Keep PR #62 draft and unmerged. Treat the admin console strictly as a fictional-
 - **Decision: HOLD.** Do not merge, deploy, or execute the migration. Manual browser/Android QA and independent security/privacy review remain outstanding.
 
 No merge, deployment, paid service, database provisioning, migration, or real-customer-data action occurred in this refresh.
+
+
+## Fresh evidence refresh — 2026-12-26
+
+Read-only GitHub verification performed against the current repository state:
+
+- `release-2027-01-01` compares as **20 commits ahead, 0 behind** `main`, with 7 changed paths. The changed paths include the draft admin-foundation SQL migration, Business Suite code, and security/release documentation. This branch is not approved for merge.
+- Workflow runs returned for PR #62 candidate SHA `74029b1f96e7af4cdad3eb4c1f8bf81e53faf1ed`: **10/10 completed successfully**. The run set includes static site checks and disposable/synthetic SQL/RLS/PostgREST guardrails.
+- Workflow run returned for PR #65 candidate SHA `d03ee1eba5fbdb68c0bcabe7c84c1541c83406f6`: **1/1 Static site checks completed successfully**.
+- Workflow runs returned for PR #66 review SHA `fc1dfa8b34642af06d829a9d626de597e92d30d8`: **10/10 completed successfully**.
+
+These results apply only to the queried commit SHAs. They do not establish that those SHAs are still the current PR heads, nor do they prove browser runtime behavior, Android compatibility, production database security, accessibility conformance, or operational readiness. Re-query the exact current PR head before using CI as a release gate.
+
+### Current release disposition
+
+- **HOLD / NOT READY.** No PR merge, deployment, SQL migration execution, database provisioning, paid service, or real-customer-data operation was performed.
+- Keep the admin console and Business Suite browser storage limited to fictional/test data. Do not enter passwords, customer records, or sensitive financial information.
+- The migration in `supabase/migrations/202612240001_admin_foundation.sql` remains unexecuted and not approved for execution. Existing ownership/privilege, founder bootstrap/role lifecycle, product attribution/scope, audit-writer integrity, and rerun/recovery questions remain release blockers.
+- Manual Android/browser interaction QA and independent security/privacy review remain outstanding.
+- The January 1 target remains a target, not a guarantee. Maintain the ₹0 constraint; stop before any potentially paid action.
