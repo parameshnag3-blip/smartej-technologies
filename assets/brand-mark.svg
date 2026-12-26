@@ -1,10 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-<title id="title">SMARTEJ iconic S mark</title>
-<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#073b91"/><stop offset="1" stop-color="#12a8dc"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9b00"/><stop offset="1" stop-color="#ff5b00"/></linearGradient></defs>
-<path d="M94 25C83 13 65 9 46 15 27 21 17 36 18 51c1 16 15 24 37 27l22 3c13 2 18 7 17 15-1 10-13 16-28 16-16 0-29-6-38-17" fill="none" stroke="url(#blue)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M34 105c13 11 32 15 51 8 19-7 29-21 27-36-1-10-7-17-17-22" fill="none" stroke="url(#orange)" stroke-width="9" stroke-linecap="round"/>
-<path d="M83 16l12-8m-6 19 17-2m-15 13 13 7" fill="none" stroke="#ff8a00" stroke-width="4" stroke-linecap="round"/>
-<circle cx="97" cy="8" r="4" fill="#ff8a00"/><circle cx="108" cy="25" r="3.5" fill="#1474cf"/><circle cx="104" cy="45" r="3.5" fill="#ff8a00"/>
-<path d="M30 91l13-12 9 5 12-13" fill="none" stroke="#0c5cae" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="30" cy="91" r="3.5" fill="#0c5cae"/><circle cx="52" cy="84" r="3.5" fill="#0c5cae"/><circle cx="64" cy="71" r="3.5" fill="#0c5cae"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" role="img" aria-labelledby="title">
+<title id="title">SMARTEJ S and T technology emblem</title>
+<defs>
+ <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08a8f4"/><stop offset=".48" stop-color="#0754b8"/><stop offset="1" stop-color="#071f70"/></linearGradient>
+ <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad00"/><stop offset="1" stop-color="#f04408"/></linearGradient>
+</defs>
+<!-- flowing S ribbon -->
+<path d="M113 18H57C31 18 18 32 18 48c0 16 13 25 37 27l31 4c20 3 30 10 29 23-1 15-17 24-39 24-18 0-34-6-45-17" fill="none" stroke="url(#b)" stroke-width="17" stroke-linecap="square" stroke-linejoin="round"/>
+<!-- bold T integrated through the S -->
+<path d="M66 39H145L130 55H99L86 105" fill="none" stroke="url(#o)" stroke-width="15" stroke-linecap="square" stroke-linejoin="miter"/>
+<!-- circuit traces -->
+<g fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round"><path d="M43 105l23-23m-6 25 29-29m-7 29 31-31"/></g>
+<g fill="#fff" stroke="#0754b8" stroke-width="2.5"><circle cx="66" cy="82" r="5"/><circle cx="89" cy="78" r="5"/><circle cx="113" cy="76" r="5"/></g>
+<!-- digital pixels -->
+<g><rect x="129" y="5" width="9" height="9" rx="1.5" fill="#0754b8"/><rect x="143" y="20" width="8" height="8" rx="1.5" fill="#ff8a00"/><rect x="130" y="31" width="10" height="10" rx="1.5" fill="#ff8a00"/><rect x="146" y="43" width="8" height="8" rx="1.5" fill="#0754b8"/></g>
+<!-- orbital sweep -->
+<path d="M8 91C35 122 115 115 151 58" fill="none" stroke="url(#b)" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M9 88C17 72 29 62 43 54" fill="none" stroke="url(#o)" stroke-width="4" stroke-linecap="round"/>
 </svg>
