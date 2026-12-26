@@ -224,7 +224,7 @@ restore_guards = {
     "bounded stock SKU": "x.sku.length<=80",
     "bounded transaction notes": "x.note.length<=2000",
     "bounded customer email": "x.email.length<=254",
-    "positive safe stock movement reference": "!Number.isSafeInteger(x.stockId)",
+    "optional legacy-compatible safe stock movement reference": "x.stockId!==undefined&&(!num(x.stockId,1)||!Number.isSafeInteger(x.stockId))",
 }
 for label, fragment in restore_guards.items():
     if fragment not in products_source:
