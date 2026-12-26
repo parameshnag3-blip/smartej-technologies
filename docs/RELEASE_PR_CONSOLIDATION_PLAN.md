@@ -256,3 +256,16 @@ The following release-branch paths were fetched successfully from GitHub and the
 | Gujarati | `gu/index.html` | FOUND |
 
 This verifies repository file presence and basic locale metadata only. It does not verify rendered translations, navigation behavior, mobile layout, accessibility, or the published GitHub Pages deployment. Those checks remain pending manual/browser QA.
+
+
+## Static locale structure and asset-path review — 2026-12-26
+
+A read-only repository inspection was performed across all eight locale homepages on `release-2027-01-01`:
+
+- All eight files have the expected `html lang` value and canonical locale URL.
+- Each file contains exactly one H1 and four product-card articles.
+- No duplicate HTML IDs or unresolved in-page hash-link targets were found by the lightweight source inspection.
+- Each homepage references its locale-specific JavaScript asset, and all eight referenced files were fetched successfully from the same branch.
+- A Content Security Policy meta tag was present in each homepage.
+
+**Limitations:** This is source-level inspection, not execution of the Python QA script or JavaScript, not an HTML validator, and not browser/device testing. It does not prove that translations are accurate, language switching works, relative assets load in GitHub Pages, or that the live deployment matches this branch. English privacy disclosure wording is not directly comparable to the translated pages by an English-only string check; translated disclosure copy still needs human review.
