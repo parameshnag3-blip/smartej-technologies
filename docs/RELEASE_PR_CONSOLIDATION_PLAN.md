@@ -269,3 +269,16 @@ A read-only repository inspection was performed across all eight locale homepage
 - A Content Security Policy meta tag was present in each homepage.
 
 **Limitations:** This is source-level inspection, not execution of the Python QA script or JavaScript, not an HTML validator, and not browser/device testing. It does not prove that translations are accurate, language switching works, relative assets load in GitHub Pages, or that the live deployment matches this branch. English privacy disclosure wording is not directly comparable to the translated pages by an English-only string check; translated disclosure copy still needs human review.
+
+
+## Locale JavaScript parity review (2026-12-26)
+
+Read-only inspection of all eight locale scripts on `release-2027-01-01` found a material parity difference that requires browser QA before release:
+
+- `assets/js/main.js`, `hi.js`, `bn.js`, `ta.js`, `te.js`, `mr.js`, and `gu.js` each expose the shared three-function set (`applyLanguage`, `setMenuOpen`, `closeModal`) and 10 `addEventListener` occurrences.
+- `assets/js/or.js` additionally defines `openServiceEnquiry` and contains 13 `addEventListener` occurrences. Its enquiry submission path also differs: it has a separate status-message/fallback-copy flow, while the other scripts use different alert/copy handling.
+- This establishes source-level divergence only. It does not establish that any page is broken; the Odia script may intentionally contain locale-specific improvements. However, the difference means the eight pages cannot yet be treated as behaviorally equivalent based on static checks.
+- Before release, compare the relevant HTML element IDs and event bindings, then test navigation, language switching, service enquiry, contact form validation, share/copy fallback, and modal/menu behavior on Android and desktop for all eight locales (or a documented representative matrix with shared-code proof).
+- Do not “normalize” or overwrite the Odia script automatically: first establish intended behavior and verify that no locale-specific feature would be lost.
+
+Status: **manual cross-locale behavior QA remains a release gate**. No runtime browser or Android test was performed as part of this review.
