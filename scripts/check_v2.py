@@ -206,6 +206,29 @@ if "https://parameshnag3-blip.github.io/smartej-technologies/v2/sitemap.xml" not
     errors.append("robots.txt: missing V2 sitemap directive")
 
 
+
+# Check the Business Suite's separate in-browser dictionaries as well as the
+# marketing-page dictionaries above. These keys are visible in its dashboard.
+suite_i18n_path = ROOT / "v2/assets/business-suite-i18n.js"
+suite_i18n_source = suite_i18n_path.read_text(encoding="utf-8") if suite_i18n_path.is_file() else ""
+suite_locales = ("or", "hi", "bn", "ta", "te", "mr", "gu")
+suite_required_keys = (
+    "Profit Planner",
+    "Income minus expenses",
+    "Manage everyday records in one place. Start by adding customers, stock and business transactions. Your records stay in this browser on this device.",
+    "Estimated profit",
+)
+for locale in suite_locales:
+    match = re.search(r"\\n" + locale + r":\\{([\\s\\S]*?)\\n\\}", suite_i18n_source)
+    if not match:
+        errors.append(f"Business Suite translations: missing {locale} dictionary")
+        continue
+    keys = set(re.findall(r"'((?:\\\\.|[^'])*)'\\s*:", match.group(1)))
+    for key in suite_required_keys:
+        if key not in keys:
+            errors.append(f"Business Suite translations: {locale} missing key {key}")
+
+
 # Keep the Business Suite backup restore boundary from silently weakening.
 products_path = ROOT / "v2/products.html"
 products_source = products_path.read_text(encoding="utf-8") if products_path.is_file() else ""
