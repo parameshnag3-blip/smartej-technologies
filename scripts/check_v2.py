@@ -205,6 +205,78 @@ robots = robots_path.read_text(encoding="utf-8") if robots_path.is_file() else "
 if "https://parameshnag3-blip.github.io/smartej-technologies/v2/sitemap.xml" not in robots:
     errors.append("robots.txt: missing V2 sitemap directive")
 
+
+
+products_path = ROOT / "v2/products.html"
+products_source = products_path.read_text(encoding="utf-8") if products_path.is_file() else ""
+
+# Check the Business Suite's separate in-browser dictionaries as well as the
+# marketing-page dictionaries above. These keys are visible in its dashboard.
+suite_i18n_path = ROOT / "v2/assets/business-suite-i18n.js"
+suite_i18n_source = suite_i18n_path.read_text(encoding="utf-8") if suite_i18n_path.is_file() else ""
+if "assets/business-suite-i18n.js" not in products_source:
+    errors.append("v2/products.html: Business Suite translation script is not loaded")
+selector_match = re.search(r'<select\b[^>]*id="language"[^>]*>(.*?)</select>', products_source, re.I | re.S)
+if not selector_match:
+    errors.append("v2/products.html: missing Business Suite language selector")
+else:
+    selected_locales = set(re.findall(r'<option\b[^>]*value="([^"]+)"', selector_match.group(1), re.I))
+    expected_suite_locales = {"en", "hi", "or", "bn", "ta", "te", "mr", "gu"}
+    if selected_locales != expected_suite_locales:
+        errors.append("v2/products.html: Business Suite language selector locales do not match supported locales")
+if "localStorage.getItem(preferenceKey)" not in suite_i18n_source or "localStorage.setItem(preferenceKey,selector.value)" not in suite_i18n_source:
+    errors.append("Business Suite translations: language preference is not safely restored and saved")
+suite_locales = ("or", "hi", "bn", "ta", "te", "mr", "gu")
+suite_required_keys = (
+    "Profit Planner",
+    "Income minus expenses",
+    "Manage everyday records in one place. Start by adding customers, stock and business transactions. Your records stay in this browser on this device.",
+    "Estimated profit",
+)
+suite_keys_by_locale = {}
+for locale in suite_locales:
+    match = re.search(r"\n" + locale + r":\{([\s\S]*?)\n\}", suite_i18n_source)
+    if not match:
+        errors.append(f"Business Suite translations: missing {locale} dictionary")
+        continue
+    keys = set(re.findall(r"'((?:\\.|[^'])*)'\s*:", match.group(1)))
+    suite_keys_by_locale[locale] = keys
+    for key in suite_required_keys:
+        if key not in keys:
+            errors.append(f"Business Suite translations: {locale} missing key {key}")
+if suite_keys_by_locale:
+    all_suite_keys = set().union(*suite_keys_by_locale.values())
+    for locale, keys in suite_keys_by_locale.items():
+        missing = sorted(all_suite_keys - keys)
+        if missing:
+            errors.append(f"Business Suite translations: {locale} missing {len(missing)} shared key(s): {', '.join(missing)}")
+
+
+# Keep the Business Suite backup restore boundary from silently weakening.
+restore_guards = {
+    "local-only storage disclosure": "Your records stay in this browser on this device.",
+    "corrupt-storage fallback initializes movements": "catch(e){db={invoices:[],stock:[],transactions:[],customers:[],movements:[]}}",
+    "storage failure warning": "Browser storage may be full or disabled. Export your records and try again.",
+    "5 MiB backup size limit": "file.size>5*1024*1024",
+    "supported backup format version": "parsed.version!==1",
+    "restore collection count limits": "d[k].length<=10000",
+    "movement history count limit": "d.movements.length>50000",
+    "safe integer movement identifiers": "!Number.isSafeInteger(x.id)",
+    "unique movement identifiers": "new Set((d.movements||[]).map(x=>String(x.id))).size",
+    "invoice-to-income amount consistency": "?.amount!==x.total",
+    "invoice-to-income date consistency": "?.date!==x.date",
+    "confirmation before replacement": "if(!confirm('Restore this backup?",
+    "rollback after failed persistence": "db=previous;renderAll()",
+    "bounded invoice phone": "(x.phone??'').length<=50",
+    "bounded stock SKU": "x.sku.length<=80",
+    "bounded transaction notes": "x.note.length<=2000",
+    "bounded customer email": "x.email.length<=254",
+    "optional legacy-compatible safe stock movement reference": "x.stockId!==undefined&&(!num(x.stockId,1)||!Number.isSafeInteger(x.stockId))",
+}
+for label, fragment in restore_guards.items():
+    if fragment not in products_source:
+        errors.append(f"v2/products.html: missing backup restore safety guard: {label}")
+
 if errors:
     print("\n".join("FAIL: " + item for item in errors))
     sys.exit(1)

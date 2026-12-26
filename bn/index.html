@@ -252,9 +252,9 @@ footer h4{color:#fff;margin-bottom:12px}
   <div class="contact-grid">
    <div class="contact-info"><h3 data-i="contactCardTitle">SMARTEJ TECHNOLOGIES</h3><p data-i="contactCardText">পণ্যসংক্রান্ত প্রশ্ন, অংশীদারত্ব এবং মতামতের জন্য যোগাযোগ ফর্ম ব্যবহার করুন। আপনার ইমেইল অ্যাপ বার্তাটি প্রস্তুত করে খুলবে।</p><div class="contact-item">✉️ &nbsp; <span data-i="emailPending">যাচাই সম্পন্ন হলে প্রতিষ্ঠানের আনুষ্ঠানিক ইমেইল প্রকাশ করা হবে।</span></div><div class="contact-item">🌐 &nbsp; ভারত • বিশ্বের জন্য নির্মাণ</div></div>
    <form id="contactForm">
-    <div class="form-row"><div><label for="name" data-i="nameLabel">আপনার নাম</label><input id="name" name="name" required autocomplete="name" placeholder="Enter your name"></div><div><label for="email" data-i="emailLabel">ইমেইল ঠিকানা</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div></div>
-    <label for="subject" data-i="subjectLabel">বিষয়</label><input id="subject" name="subject" required placeholder="How can we help?">
-    <label for="message" data-i="messageLabel">বার্তা</label><textarea id="message" name="message" required placeholder="Write your message..."></textarea>
+    <div class="form-row"><div><label for="name" data-i="nameLabel">আপনার নাম</label><input id="name" name="name" required autocomplete="name" placeholder="Enter your name" maxlength="100"></div><div><label for="email" data-i="emailLabel">ইমেইল ঠিকানা</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" maxlength="254"></div></div>
+    <label for="subject" data-i="subjectLabel">বিষয়</label><input id="subject" name="subject" required placeholder="How can we help?" maxlength="150">
+    <label for="message" data-i="messageLabel">বার্তা</label><textarea id="message" name="message" required placeholder="Write your message..." maxlength="3000"></textarea>
     <button class="btn" type="submit" data-i="sendBtn">ইমেইল প্রস্তুত করুন →</button><p class="form-note" data-i="formNote">এই ফর্মটি আপনার ডিভাইসে একটি বার্তা প্রস্তুত করে। এটি কোনো সার্ভারে তথ্য সংরক্ষণ বা পাঠায় না।</p>
    </form>
   </div>
