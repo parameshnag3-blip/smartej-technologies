@@ -218,15 +218,23 @@ suite_required_keys = (
     "Manage everyday records in one place. Start by adding customers, stock and business transactions. Your records stay in this browser on this device.",
     "Estimated profit",
 )
+suite_keys_by_locale = {}
 for locale in suite_locales:
     match = re.search(r"\n" + locale + r":\{([\s\S]*?)\n\}", suite_i18n_source)
     if not match:
         errors.append(f"Business Suite translations: missing {locale} dictionary")
         continue
     keys = set(re.findall(r"'((?:\\.|[^'])*)'\s*:", match.group(1)))
+    suite_keys_by_locale[locale] = keys
     for key in suite_required_keys:
         if key not in keys:
             errors.append(f"Business Suite translations: {locale} missing key {key}")
+if suite_keys_by_locale:
+    all_suite_keys = set().union(*suite_keys_by_locale.values())
+    for locale, keys in suite_keys_by_locale.items():
+        missing = sorted(all_suite_keys - keys)
+        if missing:
+            errors.append(f"Business Suite translations: {locale} missing {len(missing)} shared key(s): {', '.join(missing)}")
 
 
 # Keep the Business Suite backup restore boundary from silently weakening.
