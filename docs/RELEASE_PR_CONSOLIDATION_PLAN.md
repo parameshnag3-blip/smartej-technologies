@@ -297,3 +297,16 @@ A further static audit compared every homepage's JavaScript `getElementById(...)
 - No route was silently redirected and no translated product page was fabricated during this audit.
 
 Status: **product-detail route parity is incomplete across seven of eight locales**. Re-test every product-card link after remediation, including GitHub Pages path resolution.
+
+
+## Correction — product-detail route audit recheck (2026-12-26)
+
+The earlier product-detail route finding above was based on an incorrect interpretation of the homepage links and is superseded by this recheck.
+
+- Re-fetched all eight homepage files from `release-2027-01-01` and enumerated their product-related href values.
+- English homepage links to `./v2/products.html`; Hindi, Bengali, Tamil, Telugu, Marathi, and Gujarati homepages link to `../v2/products.html`. Both relative paths resolve to the shared existing `v2/products.html` route from their respective homepage locations.
+- Odia homepage links its AI, Software, and Innovation cards to `or/products.html`, which exists; its Business card links to `../v2/products.html`, which also exists.
+- Therefore, the prior claim that seven locale product-detail routes return 404 is **withdrawn**. This source-level check found no missing product route among the eight homepage product-card links.
+- This does not replace browser testing of GitHub Pages path resolution or the actual product workflows. The shared Business Suite remains a browser-only prototype and not a production service.
+
+Status: **source-level product-card destination check passed; live browser/device route verification remains not run**.
