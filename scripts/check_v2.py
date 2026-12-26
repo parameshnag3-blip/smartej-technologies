@@ -213,11 +213,11 @@ suite_i18n_path = ROOT / "v2/assets/business-suite-i18n.js"
 suite_i18n_source = suite_i18n_path.read_text(encoding="utf-8") if suite_i18n_path.is_file() else ""
 if "assets/business-suite-i18n.js" not in products_source:
     errors.append("v2/products.html: Business Suite translation script is not loaded")
-selector_match = re.search(r'<select\\b[^>]*id="language"[^>]*>(.*?)</select>', products_source, re.I | re.S)
+selector_match = re.search(r'<select\b[^>]*id="language"[^>]*>(.*?)</select>', products_source, re.I | re.S)
 if not selector_match:
     errors.append("v2/products.html: missing Business Suite language selector")
 else:
-    selected_locales = set(re.findall(r'<option\\b[^>]*value="([^"]+)"', selector_match.group(1), re.I))
+    selected_locales = set(re.findall(r'<option\b[^>]*value="([^"]+)"', selector_match.group(1), re.I))
     expected_suite_locales = {"en", "hi", "or", "bn", "ta", "te", "mr", "gu"}
     if selected_locales != expected_suite_locales:
         errors.append("v2/products.html: Business Suite language selector locales do not match supported locales")
