@@ -159,6 +159,9 @@ else:
         body = match.group(3)
         services_locale_keys[locale].update(re.findall(r'(?:"([A-Za-z_$][\w$]*)"|([A-Za-z_$][\w$]*))\s*:', body))
     services_locale_keys = {locale: {a or b for a, b in keys} for locale, keys in services_locale_keys.items()}
+    # Services also uses shared page keys; validate against the union of both bundles.
+    for locale in LOCALES:
+        services_locale_keys[locale].update(locale_keys[locale])
     services_page = ROOT / "v2/services.html"
     if services_page.is_file():
         services_audit = Audit()
