@@ -101,3 +101,15 @@ Run the same checklist on a current desktop browser and a real Android/mobile br
 - [ ] Browser console has no uncaught errors and all local images/scripts/styles load successfully.
 
 Record locale, exact URL, device/browser/version, viewport, test date, pass/fail, observed issue, and evidence. A static CI pass does not mark any manual case as passed. Fix blocking issues before considering public launch.
+
+## I. Main-branch parity gate before merge
+
+A source comparison on 26 December 2026 found that the release branch and `main` are not fully identical: `index.html` and `assets/js/main.js` matched at the time of review, while `or/index.html`, `hi/index.html`, and `v2/products.html` differed. This is a source-level observation, not proof of which version is publicly deployed.
+
+- [ ] Review each differing file and classify the change as intentional, required, or obsolete.
+- [ ] Confirm all eight language homepages and the Business Suite product page are mutually consistent and link to the intended release experience.
+- [ ] Re-run the full CI suite against the exact proposed merge commit.
+- [ ] Compare the GitHub Pages publishing source and verify the deployment result after separately approved merge/deploy.
+- [ ] Do not infer live-site parity from a successful branch CI run or from the fact that the root homepage file currently matches.
+
+Until this comparison and the other release gates are complete, keep PR #65 in draft and do not merge.
