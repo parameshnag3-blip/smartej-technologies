@@ -169,7 +169,40 @@ html[lang="or"] .hero .btn{color:#075b5b}
 html[lang="or"] .hero-art{background:linear-gradient(145deg,#ffffff1c,#ffffff08);border-color:#ffffff45}
 html[lang="or"] .floating{font-size:12px;letter-spacing:0}
 @media(max-width:700px){html[lang="or"] .hero .floating{font-size:10px;padding:8px 10px}}
-.logo-mark-img{width:42px;height:42px;object-fit:contain;display:block;flex:0 0 auto}@media(max-width:700px){.logo-mark-img{width:37px;height:37px}}\n</style>
+.logo-mark-img{width:42px;height:42px;object-fit:contain;display:block;flex:0 0 auto}@media(max-width:700px){.logo-mark-img{width:37px;height:37px}}\n
+/* SMARTEJ premium launch banner */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(62px,8vw,104px) 0;background:linear-gradient(118deg,#07172f 0%,#102f59 55%,#1266bd 100%);color:#fff}
+.hero:before{content:"";position:absolute;z-index:-1;width:560px;height:560px;right:-150px;top:-280px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 48px #ffffff09,0 0 0 96px #ffffff06}
+.hero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 78% 48%,#25b9e83d,transparent 34%),linear-gradient(90deg,#06162b45,transparent 76%)}
+.hero .hero-grid{position:relative;z-index:1;gap:clamp(28px,5vw,68px)}
+.hero .eyebrow{background:#ffffff16;border:1px solid #ffffff35;color:#c8eaff;letter-spacing:1.2px}
+.hero h1{color:#fff;max-width:720px;font-size:clamp(39px,5.7vw,70px);letter-spacing:-2px}
+.hero .gradient{background:linear-gradient(90deg,#83dcff,#ffbd70);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .hero-copy{color:#d8e8f8;max-width:610px;font-size:clamp(16px,1.7vw,19px)}
+.hero .btn{background:linear-gradient(100deg,#fff,#e9f5ff);color:#1058a8;box-shadow:0 10px 28px #001b3d44}
+.hero .btn:hover{background:#eaf6ff;color:#073f80}
+.hero .btn-outline{background:#ffffff0d;border:1px solid #ffffff75;color:#fff;box-shadow:none}
+.hero .btn-outline:hover{background:#ffffff20;color:#fff}
+.hero-art{min-height:390px;border:1px solid #ffffff38;background:linear-gradient(145deg,#ffffff20,#ffffff08);box-shadow:0 28px 75px #00142e70;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero-art:before,.hero-art:after{border-color:#ffffff35}
+.orbit-card{width:min(310px,88%);padding:30px 25px;border:1px solid #ffffffb0;background:linear-gradient(145deg,#fffffffa,#eaf4ffef);box-shadow:0 22px 65px #00152f66}
+.orbit-icon{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 14px;border-radius:20px;background:linear-gradient(135deg,#1266bd,#22b7d7);color:#fff;font-size:36px;box-shadow:0 10px 25px #1769e044}
+.orbit-card strong{font-size:23px;letter-spacing:1.5px}
+.floating{background:#ffffffed;color:#12345a;border:1px solid #ffffffb5;box-shadow:0 12px 30px #00152f40}
+.float-one{top:30px;left:20px}.float-two{bottom:30px;right:18px}
+@media(max-width:700px){.hero{padding:54px 0 62px}.hero h1{letter-spacing:-1.2px}.hero-art{min-height:285px;padding:22px}.float-one{top:14px;left:10px}.float-two{bottom:14px;right:10px}.floating{font-size:10px;padding:8px 10px}.orbit-card{padding:22px 18px}.orbit-icon{width:54px;height:54px;font-size:29px}}
+@media(prefers-reduced-motion:no-preference){.hero-art:before{animation:smartej-orbit 24s linear infinite}@keyframes smartej-orbit{to{transform:rotate(360deg)}}}
+
+
+/* Keep the dedicated Odia brand palette after shared banner rules */
+html[lang="or"] .hero{background:linear-gradient(118deg,#092b3a 0%,#075b5b 52%,#137a78 100%)}
+html[lang="or"] .hero:after{background:radial-gradient(circle at 78% 45%,#f2a94b3d,transparent 34%),linear-gradient(90deg,#062b2a40,transparent 70%)}
+html[lang="or"] .hero .eyebrow{color:#ffe0a6;border-color:#ffffff45;background:#ffffff16}
+html[lang="or"] .hero .gradient{background:linear-gradient(90deg,#ffd58a,#b7f3d5);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[lang="or"] .hero .btn{color:#075b5b}
+html[lang="or"] .hero-art{background:linear-gradient(145deg,#ffffff1c,#ffffff08);border-color:#ffffff45}
+
+</style>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to main content</a>
