@@ -39,12 +39,18 @@ https://parameshnag3-blip.github.io/smartej-technologies/
 
 ## Run checks locally
 
-Requires Python 3 and Node.js:
+Requires Python 3 and Node.js. Run the same static page, localization, release-safeguard and JavaScript checks used by the repository workflow:
 
 ```bash
 python scripts/check_site.py
+python scripts/check_v1_homepage.py
+python scripts/check_v2.py
+node --check v2/assets/i18n.js
+node --check v2/assets/business-suite-i18n.js
 for file in assets/js/*.js; do node --check "$file"; done
 ```
+
+The GitHub Actions workflow also extracts the inline JavaScript from `v2/products.html` and runs `node --check` on it. These checks validate source structure and syntax; they do not replace manual browser/mobile testing, accessibility review, real-world workflow testing, or a security assessment.
 
 ## Important project status
 
