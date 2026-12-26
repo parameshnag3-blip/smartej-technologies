@@ -282,3 +282,18 @@ Read-only inspection of all eight locale scripts on `release-2027-01-01` found a
 - Do not “normalize” or overwrite the Odia script automatically: first establish intended behavior and verify that no locale-specific feature would be lost.
 
 Status: **manual cross-locale behavior QA remains a release gate**. No runtime browser or Android test was performed as part of this review.
+
+
+## Product-detail route and DOM-hook audit (2026-12-26)
+
+A further static audit compared every homepage's JavaScript `getElementById(...)` references with the IDs present in its HTML, and checked the product-detail routes:
+
+- All eight locale homepages contain their referenced JavaScript element IDs; no missing `getElementById` targets were found.
+- All eight homepages include a language selector and contact form, and all have unique HTML IDs.
+- Seven homepages (English, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati) link product-card detail actions to a sibling `products.html` route, but those seven files return 404 on the release branch.
+- The Odia route `or/products.html` exists. Its four product descriptions and prototype/readiness disclosures are present.
+- The shared Business Suite route `v2/products.html` exists and is linked from the Odia Business card; it remains a browser-only prototype, not a verified production service.
+- This is a confirmed source-tree routing gap, not merely a browser-test limitation. Product-detail navigation for seven locales is therefore a release blocker until the routes are created or the links are deliberately redirected to valid destinations.
+- No route was silently redirected and no translated product page was fabricated during this audit.
+
+Status: **product-detail route parity is incomplete across seven of eight locales**. Re-test every product-card link after remediation, including GitHub Pages path resolution.
