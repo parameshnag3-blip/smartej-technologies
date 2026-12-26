@@ -254,6 +254,9 @@ if suite_keys_by_locale:
 
 # Keep the Business Suite backup restore boundary from silently weakening.
 restore_guards = {
+    "local-only storage disclosure": "Your records stay in this browser on this device.",
+    "corrupt-storage fallback initializes movements": "catch(e){db={invoices:[],stock:[],transactions:[],customers:[],movements:[]}}",
+    "storage failure warning": "Browser storage may be full or disabled. Export your records and try again.",
     "5 MiB backup size limit": "file.size>5*1024*1024",
     "supported backup format version": "parsed.version!==1",
     "restore collection count limits": "d[k].length<=10000",
