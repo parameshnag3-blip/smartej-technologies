@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
     "index.html", "v3-preview.html", "hi/index.html", "or/index.html", "bn/index.html",
     "ta/index.html", "te/index.html", "mr/index.html", "gu/index.html",
-    "privacy.html", "terms.html", "404.html", "v2/product-portfolio.html", "or/services.html",
+    "privacy.html", "terms.html", "404.html", "v2/product-portfolio.html", "v2/services.html", "or/services.html",
 ]
 BASE = "https://parameshnag3-blip.github.io/smartej-technologies/"
 
@@ -118,16 +118,16 @@ try:
     sitemap = ET.parse(ROOT / "sitemap.xml").getroot()
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locations = [node.text for node in sitemap.findall("sm:url/sm:loc", ns)]
-    if len(locations) != 12:
-        errors.append(f"sitemap.xml: expected 12 URLs, found {len(locations)}")
+    if len(locations) != 13:
+        errors.append(f"sitemap.xml: expected 13 URLs, found {len(locations)}")
     if len(locations) != len(set(locations)):
         errors.append("sitemap.xml: duplicate URLs")
     expected_urls = {
         BASE, *(BASE + code + "/" for code in ("hi", "or", "bn", "ta", "te", "mr", "gu")),
-        BASE + "privacy.html", BASE + "terms.html", BASE + "v2/product-portfolio.html", BASE + "or/services.html",
+        BASE + "privacy.html", BASE + "terms.html", BASE + "v2/product-portfolio.html", BASE + "v2/services.html", BASE + "or/services.html",
     }
     if set(locations) != expected_urls:
-        errors.append("sitemap.xml: expected eight language homepages, legal pages, English product portfolio and Odia services page")
+        errors.append("sitemap.xml: expected eight language homepages, legal pages, English product portfolio, English services page and Odia services page")
     for url in locations:
         if not url or not url.startswith(BASE):
             errors.append(f"sitemap.xml: unexpected URL {url}")
