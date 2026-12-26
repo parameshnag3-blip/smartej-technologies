@@ -53,3 +53,12 @@ This is automated static/syntax validation only. It does not establish real-brow
 
 ## Decision and action boundaries
 **Release decision: HOLD / NOT READY.** Keep PR #65 draft and unmerged until all applicable gates have actual evidence. No merge, deployment, SQL execution, paid service, database provisioning, or real customer data use occurred in this verification. Maintain the ₹0 constraint; stop before any chargeable action. Merge, deployment, database changes, and other consequential actions require separate explicit founder approval.
+
+## Follow-up exact-head CI refresh — 2026-12-26
+
+- The verification report above was committed as `4f97f42870cbcef4490ccded9f61eea0f782f9d8`.
+- PR #65 was rechecked after that commit: Open / Draft / not merged; 57 PR commits and 19 changed files.
+- Exact candidate head: `4f97f42870cbcef4490ccded9f61eea0f782f9d8`.
+- GitHub Actions run `51921839251` for that exact SHA completed successfully. All static validation and preview-packaging steps passed.
+- This follow-up report update itself creates another commit, so the resulting new head requires its own CI result before that head can be called green.
+- Manual desktop/Android QA, accessibility checks, dynamic backup/restore tests, independent security review, and live deployment verification remain outstanding. Release decision remains **HOLD / NOT READY**. No merge, deployment, migration, paid service, or real customer data use occurred.
