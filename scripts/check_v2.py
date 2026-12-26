@@ -137,7 +137,7 @@ else:
             errors.append(f"Translation dictionary missing locale {locale}")
     for name in PAGES:
         page_path = ROOT / name
-        if not page_path.is_file():
+        if not page_path.is_file() or name == "v2/services.html":
             continue
         page_audit = Audit()
         page_audit.feed(page_path.read_text(encoding="utf-8"))
@@ -145,6 +145,31 @@ else:
             missing = [locale for locale in LOCALES if key not in locale_keys[locale]]
             if missing:
                 errors.append(f"{name}: translation key {key} missing from locale(s): {', '.join(missing)}")
+
+# The services page has an additional translation bundle loaded after the
+# shared V2 dictionary. Validate its own keys against that bundle per locale.
+services_js = ROOT / "v2/assets/services-i18n.js"
+if not services_js.is_file():
+    errors.append("Missing V2 services translation script")
+else:
+    services_source = services_js.read_text(encoding="utf-8")
+    services_locale_keys = {locale: set() for locale in LOCALES}
+    for match in locale_pattern.finditer(services_source):
+        locale = match.group(1) or match.group(2)
+        body = match.group(3)
+        services_locale_keys[locale].update(re.findall(r'(?:"([A-Za-z_$][\w$]*)"|([A-Za-z_$][\w$]*))\s*:', body))
+    services_locale_keys = {locale: {a or b for a, b in keys} for locale, keys in services_locale_keys.items()}
+    # Services also uses shared page keys; validate against the union of both bundles.
+    for locale in LOCALES:
+        services_locale_keys[locale].update(locale_keys[locale])
+    services_page = ROOT / "v2/services.html"
+    if services_page.is_file():
+        services_audit = Audit()
+        services_audit.feed(services_page.read_text(encoding="utf-8"))
+        for key in sorted(set(services_audit.translation_keys)):
+            missing = [locale for locale in LOCALES if key not in services_locale_keys[locale]]
+            if missing:
+                errors.append(f"v2/services.html: translation key {key} missing from services translation bundle for locale(s): {', '.join(missing)}")
 
 for name in ("v2/services.html", "v2/products.html"):
     path = ROOT / name
