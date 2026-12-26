@@ -157,7 +157,7 @@ else:
     for match in locale_pattern.finditer(services_source):
         locale = match.group(1) or match.group(2)
         body = match.group(3)
-        services_locale_keys[locale].update(re.findall(r'(?:"([A-Za-z_$][\\w$]*)"|([A-Za-z_$][\\w$]*))\\s*:', body))
+        services_locale_keys[locale].update(re.findall(r'(?:"([A-Za-z_$][\w$]*)"|([A-Za-z_$][\w$]*))\s*:', body))
     services_locale_keys = {locale: {a or b for a, b in keys} for locale, keys in services_locale_keys.items()}
     services_page = ROOT / "v2/services.html"
     if services_page.is_file():
