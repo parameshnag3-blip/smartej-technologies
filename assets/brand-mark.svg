@@ -1,9 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" role="img" aria-labelledby="title desc">
-<title id="title">SMARTEJ Technologies emblem</title><desc id="desc">A distinctive blue ribbon S with an orange orbital stroke and digital circuit pixels.</desc>
-<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20c5ef"/><stop offset=".48" stop-color="#0877df"/><stop offset="1" stop-color="#092b83"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc04a"/><stop offset="1" stop-color="#f05a18"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-<path d="M132 24H70C42 24 25 38 25 58c0 18 14 28 43 32l39 5c20 3 29 11 28 24-1 15-17 24-42 24-23 0-42-8-55-22" fill="none" stroke="url(#blue)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M127 23H87L70 48h38L91 103" fill="none" stroke="url(#orange)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M69 34h45" fill="none" stroke="url(#shine)" stroke-width="3" stroke-linecap="round"/>
-<path d="M12 105C43 143 131 137 166 68" fill="none" stroke="url(#orange)" stroke-width="5" stroke-linecap="round"/><path d="M19 91C45 119 113 123 151 86" fill="none" stroke="url(#blue)" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-<g fill="#0877df"><rect x="137" y="8" width="12" height="12" rx="2"/><rect x="155" y="25" width="9" height="9" rx="2"/><rect x="136" y="31" width="9" height="9" rx="2"/></g><rect x="154" y="45" width="11" height="11" rx="2" fill="#ff941e"/>
-<g fill="none" stroke="#0a62c7" stroke-width="3" stroke-linecap="round"><path d="M48 118l15-14m4 19 18-18m5 18 18-18"/></g><g fill="#fff" stroke="#0877df" stroke-width="2"><circle cx="63" cy="104" r="4"/><circle cx="85" cy="105" r="4"/><circle cx="108" cy="105" r="4"/></g></svg>
+<title id="title">SMARTEJ ST Sunburst Logo</title>
+<desc id="desc">A simple bold ST monogram inside a bright multicolour sun.</desc>
+<defs>
+ <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7a8"/><stop offset=".55" stop-color="#ffd45a"/><stop offset="1" stop-color="#ff9b35"/></linearGradient>
+ <linearGradient id="letters" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0757bd"/><stop offset=".5" stop-color="#6337c8"/><stop offset="1" stop-color="#ed4c91"/></linearGradient>
+</defs>
+<g transform="translate(90 72)" stroke-linecap="round">
+ <g stroke-width="9">
+  <path d="M0-64V-54" stroke="#ff5b4d"/><path d="M32-55L27-47" stroke="#ff9d26"/>
+  <path d="M55-32L47-27" stroke="#f4c52f"/><path d="M64 0H54" stroke="#65bd55"/>
+  <path d="M55 32L47 27" stroke="#16b9a6"/><path d="M32 55L27 47" stroke="#18a5e8"/>
+  <path d="M0 64V54" stroke="#5368d8"/><path d="M-32 55L-27 47" stroke="#8a50cf"/>
+  <path d="M-55 32L-47 27" stroke="#d64eaa"/><path d="M-64 0H-54" stroke="#ed4c70"/>
+  <path d="M-55-32L-47-27" stroke="#ff7951"/><path d="M-32-55L-27-47" stroke="#ffb13b"/>
+ </g>
+ <circle r="43" fill="url(#sun)" stroke="#fff" stroke-width="3"/>
+ <circle r="37" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.5"/>
+</g>
+<text x="90" y="85" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="900" letter-spacing="-3" fill="url(#letters)" stroke="#fff" stroke-width="1.5" paint-order="stroke">ST</text>
+<path d="M59 113H121" stroke="#0d4e9b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="52" cy="113" r="3" fill="#ff6854"/><circle cx="128" cy="113" r="3" fill="#20b7a7"/>
+</svg>
