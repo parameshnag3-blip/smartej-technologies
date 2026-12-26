@@ -196,6 +196,14 @@ footer h4{color:#fff;margin-bottom:12px}
 @media(max-width:700px){.hero{padding:54px 0 62px}.hero h1{letter-spacing:-1.2px}.hero-art{min-height:285px;padding:22px}.float-one{top:14px;left:10px}.float-two{bottom:14px;right:10px}.floating{font-size:10px;padding:8px 10px}.orbit-card{padding:22px 18px}.orbit-icon{width:54px;height:54px;font-size:29px}}
 @media(prefers-reduced-motion:no-preference){.hero-art:before{animation:smartej-orbit 24s linear infinite}@keyframes smartej-orbit{to{transform:rotate(360deg)}}}
 
+
+/* Premium brand signature inside the homepage hero */
+.hero-brand-emblem{display:block;width:112px;height:96px;object-fit:contain;margin:0 auto 10px;filter:drop-shadow(0 9px 15px #0b4d9b25)}
+.hero .orbit-card strong{display:block;font-size:clamp(24px,3vw,30px);font-weight:900;letter-spacing:2px;color:#102b50}
+.hero-brand-sub{display:block;color:#1769e0;font-size:12px;font-weight:850;letter-spacing:5px;margin-top:1px}
+.hero-brand-tagline{margin-top:14px!important;padding-top:12px;border-top:1px solid #dce8f6;color:#526b88!important;font-size:11px!important;font-weight:750;letter-spacing:.6px}
+.hero-brand-tagline i{font-style:normal;color:#f07824;padding:0 4px}
+@media(max-width:700px){.hero-brand-emblem{width:92px;height:78px}.hero-brand-sub{letter-spacing:4px}}
 </style>
 </head>
 <body>
@@ -226,7 +234,7 @@ footer h4{color:#fff;margin-bottom:12px}
   </div>
   <div class="hero-art" aria-label="Technology illustration">
    <span class="floating float-one">AI • SOFTWARE • INNOVATION</span>
-   <div class="orbit-card"><div class="orbit-icon">✦</div><strong>SMARTEJ</strong><p data-i="artText">Ideas into useful technology</p></div>
+   <div class="orbit-card"><img class="hero-brand-emblem" src="./assets/brand-mark.svg" alt="SMARTEJ emblem"><strong>SMARTEJ</strong><span class="hero-brand-sub">TECHNOLOGIES</span><p class="hero-brand-tagline">Innovate <i>•</i> Automate <i>•</i> Grow</p></div>
    <span class="floating float-two">BUILD • TEST • GROW</span>
   </div>
  </div>
