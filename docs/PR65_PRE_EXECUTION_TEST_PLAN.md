@@ -85,3 +85,19 @@ The automated static checker currently protects the presence of selected source 
 - SECURITY DEFINER ownership/effective privileges require environment-specific verification.
 
 **Final rule:** No migration execution, database project setup, merge, or deployment is authorized by this document. Until all gates have evidence and separate founder approval is obtained, keep the migration unexecuted.
+
+## H. Eight-language homepage manual smoke test (static-site release)
+
+Run the same checklist on a current desktop browser and a real Android/mobile browser for each locale: English (root), Hindi (/hi/), Odia (/or/), Bengali (/bn/), Tamil (/ta/), Telugu (/te/), Marathi (/mr/), and Gujarati (/gu/). Use fictional contact details only.
+
+- [ ] Page loads directly by URL and refreshes without a 404.
+- [ ] The page language, hero/banner copy, navigation labels, service content, and product-card copy match the selected locale; no language is accidentally mixed into another locale's hero.
+- [ ] Language selector lists all eight supported languages, navigates to the matching page, and preserves the intended language after refresh.
+- [ ] Home, About, Services, Products, and Contact navigation targets work; no menu item points to a missing section.
+- [ ] On narrow screens, the menu opens and closes, Escape closes it where a keyboard is available, and the layout has no horizontal overflow.
+- [ ] Keyboard focus remains visible; skip link, form labels, image alternative text, and reduced-motion behavior are usable.
+- [ ] Contact form validates required fields and length limits. Confirm its privacy disclosure is visible and that submission only prepares a message in the visitor's email/share interface; it is not a server-side inbox.
+- [ ] Product readiness labels clearly distinguish prototypes/research from live services; no demo feature is represented as production AI, live accounting, payment, or automatic messaging.
+- [ ] Browser console has no uncaught errors and all local images/scripts/styles load successfully.
+
+Record locale, exact URL, device/browser/version, viewport, test date, pass/fail, observed issue, and evidence. A static CI pass does not mark any manual case as passed. Fix blocking issues before considering public launch.
