@@ -238,3 +238,21 @@ These results apply only to the queried commit SHAs. They do not establish that 
 - The migration in `supabase/migrations/202612240001_admin_foundation.sql` remains unexecuted and not approved for execution. Existing ownership/privilege, founder bootstrap/role lifecycle, product attribution/scope, audit-writer integrity, and rerun/recovery questions remain release blockers.
 - Manual Android/browser interaction QA and independent security/privacy review remain outstanding.
 - The January 1 target remains a target, not a guarantee. Maintain the ₹0 constraint; stop before any potentially paid action.
+
+
+## Fresh locale-page existence check — 2026-12-26
+
+The following release-branch paths were fetched successfully from GitHub and their HTML language tags and canonical URLs matched the expected locale path:
+
+| Locale | File | Result |
+|---|---|---|
+| English | `index.html` | FOUND |
+| Hindi | `hi/index.html` | FOUND |
+| Odia | `or/index.html` | FOUND |
+| Bengali | `bn/index.html` | FOUND |
+| Tamil | `ta/index.html` | FOUND |
+| Telugu | `te/index.html` | FOUND |
+| Marathi | `mr/index.html` | FOUND |
+| Gujarati | `gu/index.html` | FOUND |
+
+This verifies repository file presence and basic locale metadata only. It does not verify rendered translations, navigation behavior, mobile layout, accessibility, or the published GitHub Pages deployment. Those checks remain pending manual/browser QA.
