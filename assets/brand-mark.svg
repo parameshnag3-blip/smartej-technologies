@@ -1,23 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" role="img" aria-labelledby="title desc">
-<title id="title">SMARTEJ ST Sunburst Logo</title>
-<desc id="desc">A simple bold ST monogram inside a bright multicolour sun.</desc>
-<defs>
- <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7a8"/><stop offset=".55" stop-color="#ffd45a"/><stop offset="1" stop-color="#ff9b35"/></linearGradient>
- <linearGradient id="letters" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0757bd"/><stop offset=".5" stop-color="#6337c8"/><stop offset="1" stop-color="#ed4c91"/></linearGradient>
-</defs>
-<g transform="translate(90 72)" stroke-linecap="round">
- <g stroke-width="9">
-  <path d="M0-64V-54" stroke="#ff5b4d"/><path d="M32-55L27-47" stroke="#ff9d26"/>
-  <path d="M55-32L47-27" stroke="#f4c52f"/><path d="M64 0H54" stroke="#65bd55"/>
-  <path d="M55 32L47 27" stroke="#16b9a6"/><path d="M32 55L27 47" stroke="#18a5e8"/>
-  <path d="M0 64V54" stroke="#5368d8"/><path d="M-32 55L-27 47" stroke="#8a50cf"/>
-  <path d="M-55 32L-47 27" stroke="#d64eaa"/><path d="M-64 0H-54" stroke="#ed4c70"/>
-  <path d="M-55-32L-47-27" stroke="#ff7951"/><path d="M-32-55L-27-47" stroke="#ffb13b"/>
- </g>
- <circle r="43" fill="url(#sun)" stroke="#fff" stroke-width="3"/>
- <circle r="37" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.5"/>
-</g>
-<text x="90" y="85" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="900" letter-spacing="-3" fill="url(#letters)" stroke="#fff" stroke-width="1.5" paint-order="stroke">ST</text>
-<path d="M59 113H121" stroke="#0d4e9b" stroke-width="4" stroke-linecap="round"/>
-<circle cx="52" cy="113" r="3" fill="#ff6854"/><circle cx="128" cy="113" r="3" fill="#20b7a7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">SMARTEJ Technologies ST logo</title><desc id="desc">A clean geometric ST monogram in a blue and cyan rounded square.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#125bd5"/><stop offset="1" stop-color="#11b8cf"/></linearGradient></defs>
+<rect x="5" y="5" width="118" height="118" rx="29" fill="url(#bg)"/>
+<path d="M88 34H46c-9 0-15 6-15 14s6 14 15 14h35c9 0 15 6 15 14s-6 14-15 14H31" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70 26v76" stroke="#b9f5ff" stroke-width="8" stroke-linecap="round"/>
+<circle cx="99" cy="28" r="5" fill="#b9f5ff"/><circle cx="29" cy="100" r="5" fill="#b9f5ff"/>
 </svg>
