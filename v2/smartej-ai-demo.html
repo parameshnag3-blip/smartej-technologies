@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SMARTEJ AI interactive front-end concept demo.">
+<meta name="theme-color" content="#10233f"><title>SMARTEJ AI Demo | SMARTEJ TECHNOLOGIES</title>
+<style>
+:root{--navy:#10233f;--blue:#1769e0;--ink:#172338;--muted:#607087;--line:#e5ebf3}
+*{box-sizing:border-box}body{margin:0;background:#f5f8fd;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(850px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}.bar{padding:15px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:900;color:var(--navy);text-decoration:none}.btn,button{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none;cursor:pointer}.hero{padding:35px 0 20px}.eyebrow{color:var(--blue);font-size:12px;font-weight:900;letter-spacing:1px}h1{font-size:clamp(30px,5vw,42px);line-height:1.2;color:var(--navy);margin:8px 0}.muted{color:var(--muted)}.notice{background:#fff7e5;border:1px solid #efdcae;border-radius:12px;padding:14px;color:#6d5115;margin:18px 0}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 28px #1b36500b}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tools button{background:#eaf2ff;color:#174b9b}.chat{min-height:220px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcff}.msg{padding:11px 13px;border-radius:12px;margin:9px 0;max-width:95%;white-space:pre-wrap}.bot{background:#edf4ff}.user{background:#e9f7ef;margin-left:auto}.field{display:flex;gap:9px;margin-top:12px}.field textarea{flex:1;min-width:0;min-height:75px;padding:12px;border:1px solid #ccd7e5;border-radius:10px;font:inherit}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.secondary{background:#eef2f7;color:#26374d}.small{font-size:13px}footer{padding:28px 0;color:var(--muted)}
+</style></head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="../index.html">SMARTEJ TECHNOLOGIES</a><a class="btn" href="./product-details.html#ai">Back to SMARTEJ AI details</a></div></header>
+<main class="wrap">
+<section class="hero"><span class="eyebrow">INTERACTIVE CONCEPT · VERSION 0.1</span><h1>SMARTEJ AI</h1><p class="muted">A simple first-look demo for writing, study and small-business assistance.</p></section>
+<div class="notice"><b>Demo limitation:</b> This is a front-end prototype only. It does not connect to an AI model or API. Replies are sample demonstrations, not generated intelligence. No account, server, chat history or personal-data storage is used.</div>
+<section class="panel">
+<label for="language"><b>Language / ଭାଷା</b></label>
+<select id="language" style="padding:9px;border:1px solid #ccd7e5;border-radius:8px;margin-left:8px"><option value="en">English</option><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option></select>
+<div class="tools"><button type="button" data-prompt="Help me write a polite professional email.">Email writing</button><button type="button" data-prompt="Explain this topic in simple words with examples: ">Study helper</button><button type="button" data-prompt="Give me a simple checklist to manage a small business.">Business helper</button></div>
+<div id="chat" class="chat" aria-live="polite"><div class="msg bot">Hello! Choose a sample task or type a message below. This demo shows fixed sample guidance only.</div></div>
+<div class="field"><textarea id="prompt" placeholder="Type a sample request..."></textarea><button id="send" type="button">Try demo</button></div>
+<div class="actions"><button id="copy" type="button" class="secondary">Copy latest reply</button><button id="clear" type="button" class="secondary">Clear demo</button></div>
+<p class="muted small" id="status" role="status">Nothing is sent to a server. Avoid entering private or sensitive information.</p>
+</section>
+</main><footer><div class="wrap">© 2026 SMARTEJ TECHNOLOGIES · Concept prototype only</div></footer>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('prompt'),lang=document.getElementById('language');let latest='';
+const samples={en:'Here is a simple starting point:\n1. State your goal clearly.\n2. Add the key details and audience.\n3. Keep the wording simple and respectful.\n4. Review facts before using the result.\n\nThis is a fixed demo response, not a live AI answer.',or:'ଏକ ସରଳ ଆରମ୍ଭ:\n୧. ଆପଣଙ୍କ ଲକ୍ଷ୍ୟ ସ୍ପଷ୍ଟ କରନ୍ତୁ।\n୨. ଆବଶ୍ୟକ ତଥ୍ୟ ଓ କାହା ପାଇଁ ତାହା ଲେଖନ୍ତୁ।\n୩. ସରଳ ଓ ଭଦ୍ର ଭାଷା ବ୍ୟବହାର କରନ୍ତୁ।\n୪. ବ୍ୟବହାର ପୂର୍ବରୁ ତଥ୍ୟ ଯାଞ୍ଚ କରନ୍ତୁ।\n\nଏହା ଏକ ନିର୍ଦ୍ଧାରିତ ଡେମୋ ଉତ୍ତର; live AI ନୁହେଁ।',hi:'एक सरल शुरुआत:\n1. अपना लक्ष्य स्पष्ट लिखें।\n2. जरूरी जानकारी और पाठक बताएं।\n3. सरल और विनम्र भाषा रखें।\n4. उपयोग से पहले तथ्यों की जाँच करें।\n\nयह पहले से तय डेमो उत्तर है, लाइव AI उत्तर नहीं।'};
+function add(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function reply(){const q=input.value.trim();if(!q)return;add(q,'user');latest=samples[lang.value];add(latest,'bot');input.value=''}
+document.getElementById('send').addEventListener('click',reply);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();reply()}});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus()}));
+document.getElementById('copy').addEventListener('click',async()=>{if(!latest){document.getElementById('status').textContent='Try a demo first.';return}try{await navigator.clipboard.writeText(latest);document.getElementById('status').textContent='Sample reply copied.'}catch(e){document.getElementById('status').textContent='Copy is not available in this browser; select the reply text manually.'}});
+document.getElementById('clear').addEventListener('click',()=>{chat.innerHTML='<div class="msg bot">Demo cleared. Choose a sample task or type a message.</div>';latest='';input.value=''});
+</script></body></html>
