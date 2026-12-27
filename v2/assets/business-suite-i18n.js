@@ -44,11 +44,12 @@ const lang=selector.value,map=extra[lang]||extra.en,el=document.getElementById('
 const raw=el.textContent||'';
 if(raw.startsWith('To reach your target, plan to sell at least '))el.dataset.originalText=raw;
 if(['Enter valid non-negative numbers in every field.','Selling price must be higher than variable cost to cover fixed costs or reach a profit target.'].includes(raw))el.dataset.originalText=raw;
-const original=el.dataset.originalText||raw;
+const original=el.dataset.originalText||raw;let translated=null;
 if(original.startsWith('To reach your target, plan to sell at least ')){
 const units=original.slice('To reach your target, plan to sell at least '.length).replace(' units per month.','').replace(' units per month','');
-el.textContent=(map['To reach your target, plan to sell at least ']||'To reach your target, plan to sell at least ')+units+(map[' units per month.']||' units per month.');
-}else if(map[original])el.textContent=map[original];
+translated=(map['To reach your target, plan to sell at least ']||'To reach your target, plan to sell at least ')+units+(map[' units per month.']||' units per month.');
+}else if(map[original])translated=map[original];
+if(translated!==null&&el.textContent!==translated)el.textContent=translated;
 }
 selector.addEventListener('change',()=>{apply();translatePlannerResult()});new MutationObserver(()=>{apply();translatePlannerResult()}).observe(document.body,{childList:true,subtree:true});apply();translatePlannerResult();
 })();
