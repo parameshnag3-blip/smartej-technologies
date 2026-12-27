@@ -46,7 +46,7 @@ if(raw.startsWith('To reach your target, plan to sell at least '))el.dataset.ori
 if(['Enter valid non-negative numbers in every field.','Selling price must be higher than variable cost to cover fixed costs or reach a profit target.'].includes(raw))el.dataset.originalText=raw;
 const original=el.dataset.originalText||raw;
 if(original.startsWith('To reach your target, plan to sell at least ')){
-const units=original.slice('To reach your target, plan to sell at least '.length).replace(/ units per month\\.?$/,'');
+const units=original.slice('To reach your target, plan to sell at least '.length).replace(' units per month.','').replace(' units per month','');
 el.textContent=(map['To reach your target, plan to sell at least ']||'To reach your target, plan to sell at least ')+units+(map[' units per month.']||' units per month.');
 }else if(map[original])el.textContent=map[original];
 }
