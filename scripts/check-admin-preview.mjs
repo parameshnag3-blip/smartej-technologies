@@ -45,7 +45,7 @@ for (const formId of expectedForms) {
 
 for (const formId of expectedForms) {
   const owningScript = scripts.find((source) =>
-    source.includes(formId) && /addEventListener\\(["']submit["']/.test(source)
+    source.includes(formId) && /addEventListener\(["']submit["']/.test(source)
   );
   assert.ok(owningScript, "Form must have a submit handler in its module: " + formId);
 }
