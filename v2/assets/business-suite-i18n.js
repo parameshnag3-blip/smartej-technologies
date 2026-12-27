@@ -59,6 +59,39 @@ gu:{
 }};
 Object.keys(dashboardLabels).forEach(lang=>Object.assign(dict[lang]||{},dashboardLabels[lang]));
 
+
+const reportNoticeTranslations={
+hi:{
+'Backup includes invoices, stock, stock movement history, transactions and customers. Store the file somewhere safe. Restoring replaces the records currently saved in this browser.':'बैकअप में इनवॉइस, स्टॉक, स्टॉक की आवाजाही का इतिहास, लेनदेन और ग्राहक शामिल हैं। फ़ाइल को सुरक्षित स्थान पर रखें। बैकअप बहाल करने से इस ब्राउज़र में अभी सेव रिकॉर्ड बदल जाएंगे।',
+'This is a basic record summary, not true accounting profit or an audited/tax statement. Invoice totals are recorded as income; stock cost, cost of goods sold and GST liabilities are not automatically reconciled. Review records with a qualified accountant before relying on them.':'यह केवल रिकॉर्ड का सामान्य सारांश है, वास्तविक लेखा लाभ या ऑडिट/कर विवरण नहीं। इनवॉइस की कुल राशि आय के रूप में दर्ज होती है; स्टॉक की लागत, बेचे गए माल की लागत और GST देनदारियों का अपने-आप मिलान नहीं होता। भरोसा करने से पहले योग्य अकाउंटेंट से रिकॉर्ड जाँचें।'
+},
+or:{
+'Backup includes invoices, stock, stock movement history, transactions and customers. Store the file somewhere safe. Restoring replaces the records currently saved in this browser.':'ବ୍ୟାକଅପ୍‌ରେ ଇନଭଏସ୍, ଷ୍ଟକ୍, ଷ୍ଟକ୍ ଚଳାଚଳ ଇତିହାସ, ଲେନଦେନ ଓ ଗ୍ରାହକଙ୍କ ତଥ୍ୟ ରହିଛି। ଫାଇଲ୍‌ଟିକୁ ସୁରକ୍ଷିତ ସ୍ଥାନରେ ରଖନ୍ତୁ। ପୁନଃସ୍ଥାପନ କଲେ ଏହି ବ୍ରାଉଜରରେ ଥିବା ବର୍ତ୍ତମାନର ରେକର୍ଡ ବଦଳିଯିବ।',
+'This is a basic record summary, not true accounting profit or an audited/tax statement. Invoice totals are recorded as income; stock cost, cost of goods sold and GST liabilities are not automatically reconciled. Review records with a qualified accountant before relying on them.':'ଏହା କେବଳ ରେକର୍ଡର ଏକ ସାଧାରଣ ସାରାଂଶ; ପ୍ରକୃତ ହିସାବୀ ଲାଭ କିମ୍ବା ଅଡିଟ୍/ଟିକସ୍ ବିବରଣୀ ନୁହେଁ। ଇନଭଏସ୍‌ର ମୋଟ ରାଶିକୁ ଆୟ ଭାବେ ଧରାଯାଏ; ଷ୍ଟକ୍ ଖର୍ଚ୍ଚ, ବିକ୍ରି ହୋଇଥିବା ସାମଗ୍ରୀର ମୂଲ୍ୟ ଓ GST ଦେୟର ସ୍ୱୟଂଚାଳିତ ମେଳ ହୁଏ ନାହିଁ। ଏହା ଉପରେ ନିର୍ଭର କରିବା ପୂର୍ବରୁ ଯୋଗ୍ୟ ହିସାବରକ୍ଷକଙ୍କୁ ରେକର୍ଡ ଯାଞ୍ଚ କରାନ୍ତୁ।'
+},
+bn:{
+'Backup includes invoices, stock, stock movement history, transactions and customers. Store the file somewhere safe. Restoring replaces the records currently saved in this browser.':'ব্যাকআপে চালান, স্টক, স্টকের চলাচলের ইতিহাস, লেনদেন এবং গ্রাহকদের তথ্য রয়েছে। ফাইলটি নিরাপদ স্থানে রাখুন। পুনরুদ্ধার করলে এই ব্রাউজারে বর্তমানে সংরক্ষিত রেকর্ডগুলি প্রতিস্থাপিত হবে।',
+'This is a basic record summary, not true accounting profit or an audited/tax statement. Invoice totals are recorded as income; stock cost, cost of goods sold and GST liabilities are not automatically reconciled. Review records with a qualified accountant before relying on them.':'এটি রেকর্ডের একটি সাধারণ সারাংশ, প্রকৃত হিসাবের লাভ বা নিরীক্ষিত/কর বিবরণী নয়। চালানের মোট অর্থ আয় হিসেবে নথিভুক্ত হয়; স্টকের খরচ, বিক্রিত পণ্যের খরচ এবং GST দায় স্বয়ংক্রিয়ভাবে সমন্বয় করা হয় না। নির্ভর করার আগে যোগ্য হিসাবরক্ষকের সঙ্গে রেকর্ড যাচাই করুন।'
+},
+ta:{
+'Backup includes invoices, stock, stock movement history, transactions and customers. Store the file somewhere safe. Restoring replaces the records currently saved in this browser.':'காப்புப்பிரதியில் விலைப்பட்டியல்கள், சரக்கு, சரக்கு நகர்வு வரலாறு, பரிவர்த்தனைகள் மற்றும் வாடிக்கையாளர்கள் அடங்கும். கோப்பை பாதுகாப்பான இடத்தில் வைக்கவும். மீட்டமைத்தால் இந்த உலாவியில் தற்போது சேமிக்கப்பட்டுள்ள பதிவுகள் மாற்றப்படும்.',
+'This is a basic record summary, not true accounting profit or an audited/tax statement. Invoice totals are recorded as income; stock cost, cost of goods sold and GST liabilities are not automatically reconciled. Review records with a qualified accountant before relying on them.':'இது அடிப்படைப் பதிவுச் சுருக்கம் மட்டுமே; உண்மையான கணக்கியல் லாபமோ தணிக்கை/வரி அறிக்கையோ அல்ல. விலைப்பட்டியல் மொத்தம் வருமானமாகப் பதிவு செய்யப்படுகிறது; சரக்குச் செலவு, விற்கப்பட்ட பொருட்களின் செலவு மற்றும் GST பொறுப்புகள் தானாகச் சரிசெய்யப்படுவதில்லை. இதை நம்புவதற்கு முன் தகுதியான கணக்காளரிடம் பதிவுகளைச் சரிபார்க்கவும்.'
+},
+te:{
+'Backup includes invoices, stock, stock movement history, transactions and customers. Store the file somewhere safe. Restoring replaces the records currently saved in this browser.':'బ్యాకప్‌లో ఇన్‌వాయిస్‌లు, స్టాక్, స్టాక్ కదలికల చరిత్ర, లావాదేవీలు మరియు కస్టమర్ వివరాలు ఉంటాయి. ఫైల్‌ను సురక్షితమైన చోట ఉంచండి. పునరుద్ధరిస్తే ఈ బ్రౌజర్‌లో ప్రస్తుతం సేవ్ చేసిన రికార్డులు భర్తీ అవుతాయి.',
+'This is a basic record summary, not true accounting profit or an audited/tax statement. Invoice totals are recorded as income; stock cost, cost of goods sold and GST liabilities are not automatically reconciled. Review records with a qualified accountant before relying on them.':'ఇది ప్రాథమిక రికార్డు సారాంశం మాత్రమే; నిజమైన అకౌంటింగ్ లాభం లేదా ఆడిట్/పన్ను నివేదిక కాదు. ఇన్‌వాయిస్ మొత్తాలు ఆదాయంగా నమోదు అవుతాయి; స్టాక్ ఖర్చు, అమ్మిన వస్తువుల ఖర్చు మరియు GST బకాయిలు స్వయంచాలకంగా సరిపోల్చబడవు. వీటిపై ఆధారపడే ముందు అర్హత కలిగిన అకౌంటెంట్‌తో రికార్డులను పరిశీలించండి.'
+},
+mr:{
+'Backup includes invoices, stock, stock movement history, transactions and customers. Store the file somewhere safe. Restoring replaces the records currently saved in this browser.':'बॅकअपमध्ये बिले, साठा, साठ्याच्या हालचालींचा इतिहास, व्यवहार आणि ग्राहकांची माहिती समाविष्ट आहे. फाइल सुरक्षित ठिकाणी ठेवा. पुनर्संचयित केल्यावर या ब्राउझरमध्ये सध्या जतन केलेल्या नोंदी बदलल्या जातील.',
+'This is a basic record summary, not true accounting profit or an audited/tax statement. Invoice totals are recorded as income; stock cost, cost of goods sold and GST liabilities are not automatically reconciled. Review records with a qualified accountant before relying on them.':'हा नोंदींचा प्राथमिक सारांश आहे; वास्तविक लेखा नफा किंवा लेखापरीक्षित/कर विवरणपत्र नाही. बिलांची एकूण रक्कम उत्पन्न म्हणून नोंदवली जाते; साठ्याचा खर्च, विकलेल्या मालाची किंमत आणि GST देणी यांचा आपोआप ताळमेळ होत नाही. यावर अवलंबून राहण्यापूर्वी पात्र लेखापालाकडून नोंदी तपासून घ्या.'
+},
+gu:{
+'Backup includes invoices, stock, stock movement history, transactions and customers. Store the file somewhere safe. Restoring replaces the records currently saved in this browser.':'બૅકઅપમાં ઇન્વૉઇસ, સ્ટોક, સ્ટોકની હિલચાલનો ઇતિહાસ, વ્યવહારો અને ગ્રાહકોની માહિતી સામેલ છે. ફાઇલને સુરક્ષિત જગ્યાએ રાખો. પુનઃસ્થાપિત કરવાથી આ બ્રાઉઝરમાં હાલમાં સાચવેલા રેકોર્ડ બદલાઈ જશે.',
+'This is a basic record summary, not true accounting profit or an audited/tax statement. Invoice totals are recorded as income; stock cost, cost of goods sold and GST liabilities are not automatically reconciled. Review records with a qualified accountant before relying on them.':'આ રેકોર્ડનો મૂળભૂત સારાંશ છે, સાચો હિસાબી નફો અથવા ઓડિટ/ટૅક્સ સ્ટેટમેન્ટ નથી. ઇન્વૉઇસની કુલ રકમ આવક તરીકે નોંધાય છે; સ્ટોકની કિંમત, વેચાયેલા માલની કિંમત અને GST જવાબદારીઓનો આપમેળે મેળ બેસાડાતો નથી. તેના પર આધાર રાખતા પહેલાં લાયક એકાઉન્ટન્ટ પાસે રેકોર્ડ તપાસાવો.'
+}
+};
+Object.keys(reportNoticeTranslations).forEach(lang=>Object.assign(dict[lang]||{},reportNoticeTranslations[lang]));
+
 const selector=document.getElementById('language');if(!selector)return;
 const originals=new WeakMap();
 function apply(){const lang=dict[selector.value]?selector.value:'en',map=dict[lang]||{};document.documentElement.lang=lang;
