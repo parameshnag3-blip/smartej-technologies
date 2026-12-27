@@ -206,7 +206,7 @@ document.addEventListener("keydown",e=>{
 function openServiceEnquiry(service){
  const form=document.getElementById("contactForm");
  form.elements.namedItem("subject").value=service+" ସେବା ବିଷୟରେ ଜାଣିବାକୁ ଚାହୁଁଛି";
- form.elements.namedItem("message").value="ନମସ୍କାର SMARTEJ TECHNOLOGIES,\\nମୁଁ "+service+" ସେବା ବିଷୟରେ ଅଧିକ ସୂଚନା ଓ ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ ଜାଣିବାକୁ ଚାହୁଁଛି।";
+ form.elements.namedItem("message").value="ନମସ୍କାର SMARTEJ TECHNOLOGIES,\nମୁଁ "+service+" ସେବା ବିଷୟରେ ଅଧିକ ସୂଚନା ଓ ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ ଜାଣିବାକୁ ଚାହୁଁଛି।";
  const status=document.getElementById("formStatus");
  if(status)status.textContent="ସେବା ବାଛି ଦିଆଗଲା। ନାମ ଓ ଇମେଲ୍ ଭରି Share enquiry ଦବାନ୍ତୁ।";
  document.getElementById("contact").scrollIntoView({behavior:"smooth",block:"start"});
@@ -237,7 +237,7 @@ document.getElementById("contactForm").addEventListener("submit",async e=>{
  email.setCustomValidity("");
  if(!email.checkValidity()){email.reportValidity();email.focus();return;}
  const subject=value("subject");
- const body="SMARTEJ TECHNOLOGIES enquiry\\n\\nName: "+value("name")+"\\nEmail: "+value("email")+"\\nSubject: "+subject+"\\n\\n"+value("message");
+ const body="SMARTEJ TECHNOLOGIES enquiry\n\nName: "+value("name")+"\nEmail: "+value("email")+"\nSubject: "+subject+"\n\n"+value("message");
  const fallbackCopy=()=>{
   const box=document.createElement("textarea");
   box.value=body;box.setAttribute("readonly","");
