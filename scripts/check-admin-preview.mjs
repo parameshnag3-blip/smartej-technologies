@@ -42,6 +42,14 @@ for (const formId of expectedForms) {
   assert.match(html, new RegExp(String.raw`<form[^>]*\bid="${formId}"`), "Missing form: " + formId);
 }
 
+
+for (const formId of expectedForms) {
+  const owningScript = scripts.find((source) =>
+    source.includes(formId) && /addEventListener\\(["']submit["']/.test(source)
+  );
+  assert.ok(owningScript, "Form must have a submit handler in its module: " + formId);
+}
+
 assert.equal(/\.innerHTML\s*=/.test(html), false, "Avoid direct innerHTML assignments");
 
 // CSV exports must neutralize spreadsheet formula-leading values before quoting.
