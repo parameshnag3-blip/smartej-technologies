@@ -11,9 +11,14 @@
 .product-form{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;align-items:end;margin:12px 0}.product-form label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:650}.product-form input,.product-form select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px}.form-actions{display:flex;gap:7px}.primary-btn,.secondary-btn,.row-btn{border:0;border-radius:9px;padding:10px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.primary-btn{background:var(--blue);color:white}.secondary-btn,.row-btn{background:#eef1f7;color:#34415a}.row-btn.danger{color:#a42e2e;background:#fff0f0}.row-actions{display:flex;gap:6px}:focus-visible{outline:3px solid #9aaeff;outline-offset:2px}@media(max-width:850px){.product-form{grid-template-columns:1fr 1fr}.form-actions{grid-column:1/-1}}@media(max-width:480px){.product-form{grid-template-columns:1fr}}
 
 .enquiry-actions{display:flex;gap:6px;align-items:center}.enquiry-actions select{max-width:130px;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:10px 14px;background:#fff;color:var(--nav);border:2px solid var(--blue);border-radius:8px;font-weight:800;text-decoration:none;box-shadow:var(--shadow)}
+.skip-link:focus{top:12px;left:12px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#overview">Skip to main content</a>
 <div class="layout">
 <aside class="side">
 <div class="brand">SMARTEJ<span>ADMIN CONSOLE · PREVIEW</span></div>
