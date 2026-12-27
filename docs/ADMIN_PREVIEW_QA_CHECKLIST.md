@@ -41,9 +41,9 @@ A production admin release remains blocked until managed authentication, server/
 Record the date, browser/device, viewport, checklist failures and screenshots of non-sensitive UI issues. Do not attach screenshots containing personal data or credentials.
 
 ## Automated source checks (latest review)
-- [x] 64 HTML IDs inspected; no duplicate IDs found.
-- [x] 12 in-page navigation links inspected; no missing anchor targets found.
-- [x] All 8 inline JavaScript blocks passed a JavaScript syntax compilation check.
+- [x] 89 HTML IDs inspected; no duplicate IDs found in the latest source pass.
+- [x] 14 in-page navigation links inspected; no missing anchor targets found in the latest source pass.
+- [x] All 10 inline JavaScript blocks passed a JavaScript syntax compilation check in the latest source pass.
 - [x] Responsive CSS breakpoints for tablet/mobile widths and horizontal table overflow are present.
 - [x] Prototype warning is present in the page.
 
@@ -59,7 +59,7 @@ Record the date, browser/device, viewport, checklist failures and screenshots of
 
 ## JavaScript source review
 - [x] All 8 inline JavaScript blocks passed syntax compilation during source QA.
-- [x] Six demo forms have submit handlers; no inline HTML event-handler attributes were found.
+- [x] All 8 demo forms have submit handlers in their corresponding JavaScript modules; the automated source checker now asserts this. No inline HTML event-handler attributes were found.
 - [x] Demo records are rendered with DOM nodes and `textContent`; no `innerHTML` assignment was found in the scripts.
 - [x] Demo storage reads are guarded against malformed JSON/storage errors in the individual modules.
 - [x] Product, enquiry, support, content, team and audit demo data use browser-local storage only.
@@ -193,3 +193,12 @@ This dependency-free script checks unique IDs, in-page anchor targets, inline Ja
 - [ ] Verify the 500-record boundary and one-over-limit rejection in a real browser for all four create forms.
 - [ ] Verify report counts with missing, malformed and oversized localStorage values in a real browser.
 - [ ] These client-side limits are usability/resource safeguards only. Browser storage remains user-controlled and is not a security boundary, database, or backup.
+
+
+## Latest consolidated source pass (2026-12-27)
+- [x] 89 unique HTML IDs and 14 in-page links were inspected; no duplicate IDs or missing anchor targets were found.
+- [x] All 10 inline JavaScript blocks compiled successfully during the source inspection.
+- [x] Confirmed submit handlers exist for support, content, enquiry, product, team, audit, customer and billing forms.
+- [x] Confirmed separate browser-local storage keys are used by the eight data modules; these are not shared or server-backed.
+- [x] Exercised the three CSV cell-sanitizing helpers with formula-leading values (=, +, -, @, tab and carriage return), ordinary text and embedded quotes; expected neutralization/quoting output was produced.
+- [ ] No real browser/device session was available for this pass. Form submissions, edit/delete actions, refresh persistence, downloads, mobile layout and accessibility remain runtime-unverified.
