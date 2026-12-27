@@ -95,7 +95,8 @@ Object.keys(reportNoticeTranslations).forEach(lang=>Object.assign(dict[lang]||{}
 const selector=document.getElementById('language');if(!selector)return;
 const originals=new WeakMap();
 function apply(){const lang=dict[selector.value]?selector.value:'en',map=dict[lang]||{};document.documentElement.lang=lang;
-const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!originals.has(n))originals.set(n,n.nodeValue);const original=originals.get(n),raw=original.trim(),start=original.indexOf(raw);n.nodeValue=lang==='en'||!map[raw]?original:original.slice(0,start)+map[raw]+original.slice(start+raw.length)}
+document.querySelectorAll('[data-suite-i18n]').forEach(el=>{if(!el.dataset.suiteOriginalText)el.dataset.suiteOriginalText=el.textContent;const original=el.dataset.suiteOriginalText,translated=lang==='en'?original:(map[original]||original);if(el.textContent!==translated)el.textContent=translated});
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(n.parentElement&&n.parentElement.closest('[data-suite-i18n]'))continue;if(!originals.has(n))originals.set(n,n.nodeValue);const original=originals.get(n),raw=original.trim(),start=original.indexOf(raw);n.nodeValue=lang==='en'||!map[raw]?original:original.slice(0,start)+map[raw]+original.slice(start+raw.length)}
 document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;el.placeholder=lang==='en'?el.dataset.originalPlaceholder:(map[el.dataset.originalPlaceholder]||el.dataset.originalPlaceholder)});
 }
 function translatePlannerResult(){
