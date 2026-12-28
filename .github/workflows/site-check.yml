@@ -30,10 +30,11 @@ jobs:
         run: |
           node --check v2/assets/i18n.js
           node --check v2/assets/services-i18n.js
+          node --check v2/assets/business-suite-i18n.js
           python - <<'PY'
           import re, pathlib, subprocess, tempfile
           html = pathlib.Path("v2/products.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", html, re.I)
+          scripts = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>", html, re.I)
           if not scripts:
               raise SystemExit("No inline Business Suite scripts found")
           for index, script in enumerate(scripts):
