@@ -118,6 +118,18 @@ gu:{
 };
 Object.keys(remainingUiTranslations).forEach(lang=>Object.assign(dict[lang]||{},remainingUiTranslations[lang]));
 
+const reportUiTranslations={
+or:{'From date':'ଆରମ୍ଭ ତାରିଖ','To date':'ଶେଷ ତାରିଖ','Apply date range':'ତାରିଖ ସୀମା ଲାଗୁ କରନ୍ତୁ','Clear date range':'ତାରିଖ ସୀମା ହଟାନ୍ତୁ','Current stock value at recorded cost':'ରେକର୍ଡ ହୋଇଥିବା ମୂଲ୍ୟରେ ବର୍ତ୍ତମାନ ଷ୍ଟକ୍ ମୂଲ୍ୟ','All recorded dates':'ସମସ୍ତ ରେକର୍ଡ ତାରିଖ','Date range: ':'ତାରିଖ ସୀମା: ','All':'ସମସ୍ତ','stock value is current, not historical':'ଷ୍ଟକ୍ ମୂଲ୍ୟ ବର୍ତ୍ତମାନର, ପୁରୁଣା ନୁହେଁ'},
+hi:{'From date':'शुरू की तारीख','To date':'अंतिम तारीख','Apply date range':'तारीख सीमा लागू करें','Clear date range':'तारीख सीमा हटाएँ','Current stock value at recorded cost':'दर्ज लागत पर वर्तमान स्टॉक मूल्य','All recorded dates':'सभी दर्ज तारीखें','Date range: ':'तारीख सीमा: ','All':'सभी','stock value is current, not historical':'स्टॉक मूल्य वर्तमान है, ऐतिहासिक नहीं'},
+bn:{'From date':'শুরুর তারিখ','To date':'শেষ তারিখ','Apply date range':'তারিখের সীমা প্রয়োগ করুন','Clear date range':'তারিখের সীমা মুছুন','Current stock value at recorded cost':'নথিভুক্ত খরচে বর্তমান স্টকের মূল্য','All recorded dates':'সব নথিভুক্ত তারিখ','Date range: ':'তারিখের সীমা: ','All':'সব','stock value is current, not historical':'স্টকের মূল্য বর্তমান, ঐতিহাসিক নয়'},
+ta:{'From date':'தொடக்க தேதி','To date':'முடிவு தேதி','Apply date range':'தேதி வரம்பைப் பயன்படுத்து','Clear date range':'தேதி வரம்பை அழி','Current stock value at recorded cost':'பதிவுசெய்த செலவில் தற்போதைய சரக்கு மதிப்பு','All recorded dates':'அனைத்து பதிவுத் தேதிகளும்','Date range: ':'தேதி வரம்பு: ','All':'அனைத்தும்','stock value is current, not historical':'சரக்கு மதிப்பு தற்போதையது; வரலாற்று மதிப்பு அல்ல'},
+te:{'From date':'ప్రారంభ తేదీ','To date':'ముగింపు తేదీ','Apply date range':'తేదీ పరిధిని వర్తింపజేయండి','Clear date range':'తేదీ పరిధిని తొలగించండి','Current stock value at recorded cost':'నమోదైన ఖర్చు ప్రకారం ప్రస్తుత స్టాక్ విలువ','All recorded dates':'అన్ని నమోదైన తేదీలు','Date range: ':'తేదీ పరిధి: ','All':'అన్నీ','stock value is current, not historical':'స్టాక్ విలువ ప్రస్తుతానిది; చారిత్రకమైనది కాదు'},
+mr:{'From date':'प्रारंभ तारीख','To date':'शेवटची तारीख','Apply date range':'तारीख मर्यादा लागू करा','Clear date range':'तारीख मर्यादा साफ करा','Current stock value at recorded cost':'नोंदवलेल्या खर्चानुसार सध्याच्या साठ्याचे मूल्य','All recorded dates':'सर्व नोंदवलेल्या तारखा','Date range: ':'तारीख मर्यादा: ','All':'सर्व','stock value is current, not historical':'साठ्याचे मूल्य सध्याचे आहे, ऐतिहासिक नाही'},
+gu:{'From date':'શરૂઆતની તારીખ','To date':'અંતિમ તારીખ','Apply date range':'તારીખ મર્યાદા લાગુ કરો','Clear date range':'તારીખ મર્યાદા દૂર કરો','Current stock value at recorded cost':'નોંધાયેલ ખર્ચ મુજબ વર્તમાન સ્ટોક મૂલ્ય','All recorded dates':'બધી નોંધાયેલી તારીખો','Date range: ':'તારીખ મર્યાદા: ','All':'બધું','stock value is current, not historical':'સ્ટોક મૂલ્ય વર્તમાન છે, ઐતિહાસિક નથી'}
+};
+Object.keys(reportUiTranslations).forEach(lang=>Object.assign(dict[lang]||{},reportUiTranslations[lang]));
+
+
 const selector=document.getElementById('language');if(!selector)return;
 const originals=new WeakMap();
 function apply(){const lang=dict[selector.value]?selector.value:'en',map=dict[lang]||{};document.documentElement.lang=lang;
