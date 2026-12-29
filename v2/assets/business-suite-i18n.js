@@ -116,7 +116,7 @@ gu:{
 'Invoice number':'ઇન્વૉઇસ નંબર','Invoice date':'ઇન્વૉઇસ તારીખ','Customer phone / reference':'ગ્રાહક ફોન / સંદર્ભ','Item / service':'વસ્તુ / સેવા','Unit price (₹)':'એકમ દીઠ કિંમત (₹)','GST (%)':'GST (%)','Invoice total: ₹0.00':'ઇન્વૉઇસ કુલ: ₹0.00','This creates a simple estimate/invoice record. It does not validate GST registration or statutory invoice compliance.':'આ એક સરળ અંદાજ/ઇન્વૉઇસ રેકોર્ડ બનાવે છે. તે GST નોંધણી અથવા કાનૂની ઇન્વૉઇસ નિયમોની ચકાસણી કરતું નથી.','Stock movement history':'સ્ટોક હિલચાલનો ઇતિહાસ','Opening stock, quantity adjustments and item removals are recorded here. Existing stock has no earlier history.':'પ્રારંભિક સ્ટોક, જથ્થામાં ફેરફાર અને દૂર કરેલી વસ્તુઓ અહીં નોંધાય છે. હાલના સ્ટોકનો અગાઉનો ઇતિહાસ ઉપલબ્ધ નથી.','Type':'પ્રકાર','Invoice sales':'ઇન્વૉઇસ વેચાણ','Other income':'અન્ય આવક','Expenses':'ખર્ચ','Net recorded result':'કુલ નોંધાયેલ પરિણામ','A simple offline helper with practical prompts. This is not connected to an AI model and does not provide professional accounting or tax advice.':'આ વ્યવહારુ સૂચનો આપતું સરળ ઑફલાઇન સહાયક છે. તે કોઈ AI મોડેલ સાથે જોડાયેલું નથી અને વ્યાવસાયિક હિસાબી અથવા કર સલાહ આપતું નથી.','What do you need help with?':'તમને કયા વિષયમાં મદદ જોઈએ છે?','Increase sales':'વેચાણ વધારો','Reduce costs':'ખર્ચ ઘટાડો','Manage stock':'સ્ટોક સંભાળો','Cash flow':'રોકડ પ્રવાહ','Improve billing':'બિલિંગ સુધારો','Choose a topic to see steps.':'પગલાં જોવા માટે વિષય પસંદ કરો.'
 }
 };
-Object.keys(remainingUiTranslations).forEach(lang=>Object.assign(dict[lang]||{},remainingUiTranslations[lang]));
+Object.keys(remainingUiTranslations).forEach(lang=>{dict[lang] ||= {};Object.assign(dict[lang],remainingUiTranslations[lang])});
 
 const reportUiTranslations={
 or:{'From date':'ଆରମ୍ଭ ତାରିଖ','To date':'ଶେଷ ତାରିଖ','Apply date range':'ତାରିଖ ସୀମା ଲାଗୁ କରନ୍ତୁ','Clear date range':'ତାରିଖ ସୀମା ହଟାନ୍ତୁ','Current stock value at recorded cost':'ରେକର୍ଡ ହୋଇଥିବା ମୂଲ୍ୟରେ ବର୍ତ୍ତମାନ ଷ୍ଟକ୍ ମୂଲ୍ୟ','All recorded dates':'ସମସ୍ତ ରେକର୍ଡ ତାରିଖ','Date range: ':'ତାରିଖ ସୀମା: ','All':'ସମସ୍ତ','stock value is current, not historical':'ଷ୍ଟକ୍ ମୂଲ୍ୟ ବର୍ତ୍ତମାନର, ପୁରୁଣା ନୁହେଁ'},
@@ -127,7 +127,7 @@ te:{'From date':'ప్రారంభ తేదీ','To date':'ముగిం�
 mr:{'From date':'प्रारंभ तारीख','To date':'शेवटची तारीख','Apply date range':'तारीख मर्यादा लागू करा','Clear date range':'तारीख मर्यादा साफ करा','Current stock value at recorded cost':'नोंदवलेल्या खर्चानुसार सध्याच्या साठ्याचे मूल्य','All recorded dates':'सर्व नोंदवलेल्या तारखा','Date range: ':'तारीख मर्यादा: ','All':'सर्व','stock value is current, not historical':'साठ्याचे मूल्य सध्याचे आहे, ऐतिहासिक नाही'},
 gu:{'From date':'શરૂઆતની તારીખ','To date':'અંતિમ તારીખ','Apply date range':'તારીખ મર્યાદા લાગુ કરો','Clear date range':'તારીખ મર્યાદા દૂર કરો','Current stock value at recorded cost':'નોંધાયેલ ખર્ચ મુજબ વર્તમાન સ્ટોક મૂલ્ય','All recorded dates':'બધી નોંધાયેલી તારીખો','Date range: ':'તારીખ મર્યાદા: ','All':'બધું','stock value is current, not historical':'સ્ટોક મૂલ્ય વર્તમાન છે, ઐતિહાસિક નથી'}
 };
-Object.keys(reportUiTranslations).forEach(lang=>Object.assign(dict[lang]||{},reportUiTranslations[lang]));
+Object.keys(reportUiTranslations).forEach(lang=>{dict[lang] ||= {};Object.assign(dict[lang],reportUiTranslations[lang])});
 
 
 if(typeof window!=='undefined')window.SmartejBusinessSuiteTranslations=dict;const selector=document.getElementById('language');if(!selector)return;
