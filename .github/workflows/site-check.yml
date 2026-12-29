@@ -33,7 +33,9 @@ jobs:
           node --check v2/assets/business-suite-i18n.js
           node --check v2/assets/business-suite-math.js
           node --check v2/assets/business-suite-data.js
-          node --test scripts/test_business_suite_math.test.js scripts/test_business_suite_data.test.js
+          node --check v2/assets/business-suite-reports.js
+          node --check v2/assets/business-suite-i18n.js
+          node --test scripts/test_business_suite_math.test.js scripts/test_business_suite_data.test.js scripts/test_business_suite_reports.test.js
           python - <<'PY'
           import re, pathlib, subprocess, tempfile
           html = pathlib.Path("v2/products.html").read_text(encoding="utf-8")
