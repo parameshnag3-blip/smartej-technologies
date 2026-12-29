@@ -52,7 +52,7 @@ require("aria-expanded" in (p.menu_button or {}), "mobile menu must expose aria-
 require("contactForm" in p.form_ids, "contact form is missing")
 require(len(p.products) == 4, f"expected four product cards (found {len(p.products)})")
 require(all(target in p.ids for target in p.nav_hash_links), "one or more in-page links point to missing IDs")
-require(p.external_scripts == ["./assets/js/main.js?v=20261221-enfix"], "homepage should load only its local main script")
+require(len(p.external_scripts) == 1 and p.external_scripts[0].split("?", 1)[0] == "./assets/js/main.js", "homepage should load only its local main script")
 require("prefers-reduced-motion:reduce" in html, "reduced-motion support is missing")
 require("@media(max-width:700px)" in html, "mobile layout breakpoint is missing")
 require("script-src 'self'" in html, "CSP must restrict executable scripts to the same origin")
