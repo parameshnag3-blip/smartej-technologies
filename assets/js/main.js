@@ -168,7 +168,7 @@ const modal=document.getElementById("productModal");
 let lastProductTrigger=null;
 document.querySelectorAll("[data-product]").forEach(btn=>btn.addEventListener("click",()=>{
  lastProductTrigger=btn;
- const n=btn.dataset.product, d=translations[document.getElementById("language").value]||translations.en;
+ const n=btn.dataset.product, d=translations[routeCode]||translations.en;
  document.getElementById("modalTitle").textContent=["","SMARTEJ AI","SMARTEJ SOFTWARE","SMARTEJ BUSINESS","SMARTEJ INNOVATION"][n];
  document.getElementById("modalText").textContent=d["modal"+n]||translations.en["modal"+n];
  document.getElementById("modalStatus").textContent=n<3?(d.statusDev||translations.en.statusDev):(d.statusResearch||translations.en.statusResearch);
