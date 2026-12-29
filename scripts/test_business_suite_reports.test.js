@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {summarize}=require('../v2/assets/business-suite-reports.js');
+const fixture=()=>({invoices:[{id:1,transactionId:2,date:'2026-12-01',total:118},{id:3,transactionId:4,date:'2026-12-10',total:236}],transactions:[{id:2,type:'income',date:'2026-12-01',amount:118},{id:4,type:'income',date:'2026-12-10',amount:236},{id:5,type:'income',date:'2026-12-05',amount:50},{id:6,type:'expense',date:'2026-12-06',amount:20}],stock:[{qty:3,cost:10},{qty:2,cost:5}]});
+test('report separates invoice sales from other income without double counting',()=>{const r=summarize(fixture());assert.equal(r.invoiceSales,354);assert.equal(r.otherIncome,50);assert.equal(r.expenses,20);assert.equal(r.netRecorded,384)});
+test('date range includes both endpoints and filters invoices and transactions',()=>{const r=summarize(fixture(),'2026-12-05','2026-12-10');assert.equal(r.invoiceSales,236);assert.equal(r.otherIncome,50);assert.equal(r.expenses,20);assert.equal(r.netRecorded,266)});
+test('stock valuation is current quantity times recorded unit cost',()=>assert.equal(summarize(fixture()).stockValue,40));
+test('empty records return zero totals',()=>{const r=summarize({invoices:[],transactions:[],stock:[]});assert.equal(r.netRecorded,0);assert.equal(r.stockValue,0)});
+test('rejects invalid date and reversed date range',()=>{assert.equal(summarize(fixture(),'2026-02-30','').ok,false);assert.equal(summarize(fixture(),'2026-12-11','2026-12-10').ok,false)});
+test('invoice income remains counted as invoice sales when date filter selects invoice date',()=>{const r=summarize(fixture(),'2026-12-01','2026-12-01');assert.equal(r.invoiceSales,118);assert.equal(r.otherIncome,0);assert.equal(r.netRecorded,118)});
