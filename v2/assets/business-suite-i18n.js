@@ -130,7 +130,7 @@ gu:{'From date':'શરૂઆતની તારીખ','To date':'અંતિ�
 Object.keys(reportUiTranslations).forEach(lang=>Object.assign(dict[lang]||{},reportUiTranslations[lang]));
 
 
-const selector=document.getElementById('language');if(!selector)return;
+if(typeof window!=='undefined')window.SmartejBusinessSuiteTranslations=dict;const selector=document.getElementById('language');if(!selector)return;
 const originals=new WeakMap();
 function apply(){const lang=dict[selector.value]?selector.value:'en',map=dict[lang]||{};document.documentElement.lang=lang;
 document.querySelectorAll('[data-suite-i18n]').forEach(el=>{if(!el.dataset.suiteOriginalText)el.dataset.suiteOriginalText=el.textContent;const original=el.dataset.suiteOriginalText,translated=lang==='en'?original:(map[original]||original);if(el.textContent!==translated)el.textContent=translated});
