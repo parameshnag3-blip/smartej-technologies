@@ -16,3 +16,5 @@ test('currency rounding avoids floating point display tails',()=>assert.equal(ma
 
 test('GST rejects arithmetic overflow',()=>assert.equal(math.calculateGST('1.7976931348623157e308','100',false).ok,false));
 test('invoice rejects arithmetic overflow',()=>assert.equal(math.calculateInvoice('1e308','1e308','100').ok,false));
+
+test('profit plan rejects arithmetic overflow',()=>assert.equal(math.calculateProfitPlan('1e308','0','1e308','1e308','1e308').ok,false));
