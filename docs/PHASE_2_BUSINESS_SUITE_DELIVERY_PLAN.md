@@ -3,6 +3,16 @@
 **Status:** Phase 2 started — development plan and acceptance gates only. No production backend, account system, payment service, or live data is enabled.
 **Budget constraint:** ₹0-first. Do not activate paid services or create billable resources without separate founder approval.
 **Current baseline:** `v2/products.html` is a browser-local prototype. Data remains on the current browser/device; it is not a cloud business system.
+ 
+## Implementation status — feature branch (not released)
+
+- **P2.1 calculations:** GST, invoice, and Profit Planner logic extracted into pure functions with automated normal, boundary, invalid-input, and overflow tests.
+- **P2.2 data integrity:** collision-resistant record IDs, duplicate SKU/email/invoice checks, CSV formula-injection protection, backup schema validation, and stock movement-to-quantity reconciliation checks are implemented. Automated tests cover malformed and inconsistent backup data.
+- **P2.3 reports:** invoice sales are separated from other income to avoid double counting; date-range filters, recorded expenses, net recorded result, and current stock value at recorded cost are implemented with synthetic-fixture tests. Stock valuation is a current snapshot, not historical valuation.
+- **P2.4 localization:** new report controls/status labels are translated and checked for Odia, Hindi, Bengali, Tamil, Telugu, Marathi, and Gujarati, with English as the source language. Full Business Suite UI localization, language switching, persistence, print views, keyboard, and mobile checks are not yet certified.
+- **P2.5 architecture:** requirements and approval gates are documented only. No authentication, cloud backend, production database, or live integrations are built.
+- **Release evidence still required:** latest CI result for the current head, real browser/mobile interaction, backup export/restore round-trip in a browser, and manual verification of all eight language switches. No merge or deployment has occurred.
+
 
 ## Phase 2 outcome
 
