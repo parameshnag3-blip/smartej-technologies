@@ -13,3 +13,6 @@ test('profit plan computes break-even and target units',()=>{const r=math.calcul
 test('profit plan marks zero or negative contribution unreachable',()=>{assert.equal(math.calculateProfitPlan('50','50','100','10','20').reachable,false);assert.equal(math.calculateProfitPlan('40','50','100','10','20').reachable,false)});
 test('profit plan rejects blank and negative values',()=>{assert.equal(math.calculateProfitPlan('100','','10','2','3').ok,false);assert.equal(math.calculateProfitPlan('100','50','-1','2','3').ok,false)});
 test('currency rounding avoids floating point display tails',()=>assert.equal(math.round2(0.1+0.2),0.3));
+
+test('GST rejects arithmetic overflow',()=>assert.equal(math.calculateGST('1.7976931348623157e308','100',false).ok,false));
+test('invoice rejects arithmetic overflow',()=>assert.equal(math.calculateInvoice('1e308','1e308','100').ok,false));
