@@ -29,7 +29,7 @@ The Founder receives all permissions through the database helper. Manager and St
 3. Apply the migration to the development database only.
 4. Bootstrap the first organization and Founder membership through a trusted database-admin session. Never expose the service-role/secret key in browser code or commit it.
 5. Assign permissions deliberately and test each role using separate test accounts.
-6. Run `supabase test db` from the Supabase CLI with a local Supabase database. The pgTAP tests in `tests/` currently verify baseline RLS flags, grants, policy presence and audit protections; they do not replace full per-role allow/deny integration tests.
+6. Run `supabase test db` from the Supabase CLI with a local Supabase database. The pgTAP tests in `tests/` currently verify baseline RLS flags, grants, policy presence, exact three-role constraint and audit protections; they do not replace full per-role allow/deny integration tests.
 7. Add end-to-end tests for cross-organization isolation, unauthenticated access, permission escalation, last-owner protection, session expiry, MFA, and every CRUD endpoint.
 8. Only after those tests pass, build the authenticated Admin UI and connect it using the publishable key plus the signed-in user's session. Never use a service-role key in the browser.
 
