@@ -1,5 +1,5 @@
 begin;
-select plan(23);
+select plan(24);
 
 -- Isolated synthetic identities and records. No real customer data.
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -107,6 +107,7 @@ select is((select count(*)::int from public.support_tickets),2,'Founder sees sup
 select is((select count(*)::int from public.content_pages),2,'Founder sees content across all departments');
 select is((select count(*)::int from public.org_memberships),3,'Founder sees all organization memberships');
 select ok(private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Founder has team management permission');
+select throws_ok($delete from public.org_memberships where id='30000000-0000-4000-8000-000000000001'$,'P0001','An organization must retain at least one active Founder','Founder cannot remove the last active Founder');
 select lives_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Founder created')$$,'Founder can create a department');
 
 select * from finish();
