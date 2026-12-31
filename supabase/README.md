@@ -5,7 +5,7 @@ This folder contains the proposed database foundation for the SMARTEJ TECHNOLOGI
 ## Current verified status
 
 - The schema and authorization migrations are on a draft feature branch and are not merged to `main`.
-- GitHub Actions successfully ran the isolated local Supabase database workflow for this branch: **106 pgTAP assertions passed (76 structural/security assertions + 40 authenticated role-scope assertions), 0 failures**.
+- GitHub Actions successfully ran the isolated local Supabase database workflow for this branch: **106 pgTAP assertions passed (76 structural/security assertions + 30 authenticated role-scope assertions), 0 failures**.
 - Static site checks and CodeQL also passed for the related draft changes.
 - No Supabase hosted project has been created or connected. No production database was changed and no customer data was used.
 - The GitHub Pages Admin preview remains a browser-only demo using local storage/sample data; it is not connected to this backend.
@@ -30,9 +30,9 @@ The Founder receives all organization permissions through the database helper. `
 
 ## Test coverage and limits
 
-The database CI suite validates schema/RLS/grants and synthetic authenticated Founder, Manager and Staff access. The previously passing revision had 106 assertions; the latest branch revision adds 10 Manager/Staff scoped CRUD assertions, pending a fresh CI result. It includes cross-organization isolation, department visibility, assigned-resource access, Manager task-assignment boundaries, prevention of scope probing, permission restrictions and last-Founder protection.
+The database CI suite validates schema/RLS/grants and synthetic authenticated Founder, Manager and Staff access. The verified suite contains 106 assertions: 76 structural/security assertions plus 30 authenticated role-scope assertions. It includes cross-organization isolation, department visibility, assigned-resource access, Manager task-assignment boundaries, prevention of scope probing, permission restrictions and last-Founder protection.
 
-The previously passing 106 assertions are meaningful database-level checks, **not** proof that every production CRUD path or the finished Admin application is ready. Further work is still required for broader negative CRUD cases, real authenticated end-to-end flows, session expiry, password reset, MFA, and browser/mobile UI integration.
+The 106 passing assertions are meaningful database-level checks, **not** proof that every production CRUD path or the finished Admin application is ready. Further work is still required for broader negative CRUD cases, real authenticated end-to-end flows, session expiry, password reset, MFA, and browser/mobile UI integration.
 
 ## Before any live use
 
