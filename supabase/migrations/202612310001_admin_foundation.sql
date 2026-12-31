@@ -258,6 +258,7 @@ set search_path = ''
 as $$
 declare
   row_data jsonb;
+  audit_org_id uuid;
 begin
   if tg_op = 'DELETE' then
     row_data := to_jsonb(old);
@@ -265,9 +266,18 @@ begin
     row_data := to_jsonb(new);
   end if;
 
+  -- Permission rows are scoped through their parent membership.
+  if tg_table_name = 'org_permissions' then
+    select m.org_id into audit_org_id
+    from public.org_memberships m
+    where m.id = (row_data ->> 'membership_id')::uuid;
+  else
+    audit_org_id := (row_data ->> 'org_id')::uuid;
+  end if;
+
   insert into public.audit_events(org_id, actor_user_id, action, resource_type, resource_id)
   values (
-    (row_data ->> 'org_id')::uuid,
+    audit_org_id,
     auth.uid(),
     lower(tg_op),
     tg_table_name,
