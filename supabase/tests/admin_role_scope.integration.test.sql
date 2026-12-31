@@ -42,7 +42,8 @@ insert into public.org_departments(id,org_id,name) values
 
 insert into public.membership_department_scopes(org_id,membership_id,department_id) values
  ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000001'),
- ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','40000000-0000-4000-8000-000000000001');
+ ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','40000000-0000-4000-8000-000000000001'),
+ ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','40000000-0000-4000-8000-000000000002');
 
 insert into public.products(id,org_id,name,department_id) values
  ('50000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Assigned Product','40000000-0000-4000-8000-000000000001'),
@@ -80,7 +81,7 @@ select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001',
 select lives_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'Manager can assign a scoped task to Staff in the same department');
 select throws_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
- values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'42501',null,'Manager cannot assign work outside own department');
+ values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
 
 -- Staff: only explicitly assigned rows, and no team/department administration.
 reset role;
