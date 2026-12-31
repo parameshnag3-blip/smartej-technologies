@@ -92,3 +92,6 @@ There are exactly three access roles. No Owner, Admin, Viewer, or fourth role ma
 | Cross-organization access | Never | Never | Never |
 
 **Enforcement rules:** Founder alone has team.manage authority. Manager and Staff can never grant themselves or others roles or permissions. Manager permissions are limited to Founder-approved departments and actions. Staff permissions are limited to assigned tasks. Deny by default; enforce every check on the server/database, not only in the UI. A user must never access another organization. Retain at least one active Founder.
+
+
+**Current implementation limitation:** the proposed database foundation stores organization-level module permissions only; it does not yet model departments, record ownership, or per-task assignment scopes. Therefore, the intended Manager department boundary and Staff task boundary are not yet enforceable in this schema. Do not grant Manager/Staff operational access in a live environment until department/assignment scope is implemented and tested. Treat the role matrix as the required target behavior, not proof that the current backend already enforces it.
