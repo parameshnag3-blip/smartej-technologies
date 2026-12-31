@@ -98,12 +98,28 @@ select is((select count(*)::int from public.products
  and name='Manager updated assigned department product'),1,'Manager can update a product in the assigned department');
 update public.products set name='Forbidden cross-department update'
 where id='50000000-0000-4000-8000-000000000003';
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 select is((select count(*)::int from public.products
  where id='50000000-0000-4000-8000-000000000003'
  and name='Other Department Product'),1,'Manager cannot update a product in another department');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 delete from public.products where id='50000000-0000-4000-8000-000000000003';
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 select is((select count(*)::int from public.products
  where id='50000000-0000-4000-8000-000000000003'),1,'Manager cannot delete a product in another department');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 select throws_ok($$insert into public.products(id,org_id,name,department_id)
  values ('50000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000001','Forbidden out-of-scope product','40000000-0000-4000-8000-000000000002')$,
  '42501',null,'Manager cannot create a product outside the assigned department');
