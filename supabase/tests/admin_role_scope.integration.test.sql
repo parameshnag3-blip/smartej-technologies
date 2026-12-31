@@ -85,7 +85,7 @@ select is((select count(*)::int from public.support_tickets),1,'Manager sees onl
 select is((select count(*)::int from public.content_pages),1,'Manager sees only content in assigned department');
 select is((select count(*)::int from public.org_memberships),2,'Manager sees only team members in shared department');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Manager cannot manage team permissions');
-select lives_ok($insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
+select lives_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'Manager can assign a scoped task to Staff in the same department');
 select throws_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
@@ -169,7 +169,7 @@ select is((select count(*)::int from public.content_pages),2,'Founder sees conte
 select is((select count(*)::int from public.org_memberships),3,'Founder sees all organization memberships');
 select ok(private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Founder has team management permission');
 select throws_ok($q$delete from public.org_memberships where id='30000000-0000-4000-8000-000000000001'$q$,'P0001','An organization must retain at least one active Founder','Founder cannot remove the last active Founder');
-select lives_ok($$$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Founder created')$$,'Founder can create a department');
+select lives_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Founder created')$$,'Founder can create a department');
 
 select * from finish();
 rollback;
