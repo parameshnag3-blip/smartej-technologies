@@ -27,7 +27,7 @@ The Founder receives all permissions through the database helper. Manager and St
 1. Create a separate Supabase development project only after the project owner approves provider selection and account setup. The free plan can have usage limits and inactivity pauses; check current pricing/limits first.
 2. Keep public sign-ups disabled. Create the first user through the trusted Supabase dashboard invitation flow.
 3. Apply the migration to the development database only.
-4. Bootstrap the first organization and Owner membership through a trusted database-admin session. Never expose the service-role/secret key in browser code or commit it.
+4. Bootstrap the first organization and Founder membership through a trusted database-admin session. Never expose the service-role/secret key in browser code or commit it.
 5. Assign permissions deliberately and test each role using separate test accounts.
 6. Run `supabase test db` from the Supabase CLI with a local Supabase database. The pgTAP tests in `tests/` currently verify baseline RLS flags, grants, policy presence and audit protections; they do not replace full per-role allow/deny integration tests.
 7. Add end-to-end tests for cross-organization isolation, unauthenticated access, permission escalation, last-owner protection, session expiry, MFA, and every CRUD endpoint.
