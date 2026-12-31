@@ -281,6 +281,37 @@ create trigger audit_content after insert or update or delete on public.content_
 for each row execute function private.write_admin_audit_event();
 create trigger audit_memberships after insert or update or delete on public.org_memberships
 for each row execute function private.write_admin_audit_event();
+create trigger audit_permissions after insert or update or delete on public.org_permissions
+for each row execute function private.write_admin_audit_event();
+
+-- A content publisher may publish, but cannot silently edit content without content.write.
+create or replace function private.enforce_content_publish_permission()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if tg_op = 'UPDATE'
+     and (new.slug, new.language_code, new.title, new.body)
+         is distinct from (old.slug, old.language_code, old.title, old.body)
+     and not private.has_org_permission(new.org_id, 'content.write') then
+    raise exception 'content.write permission is required to edit page content';
+  end if;
+
+  if new.stage = 'published'
+     and (tg_op = 'INSERT' or old.stage is distinct from 'published')
+     and not private.has_org_permission(new.org_id, 'content.publish') then
+    raise exception 'content.publish permission is required to publish content';
+  end if;
+
+  return new;
+end;
+$;
+revoke all on function private.enforce_content_publish_permission() from public, anon, authenticated;
+create trigger enforce_content_publish_permission
+before insert or update on public.content_pages
+for each row execute function private.enforce_content_publish_permission();
 
 -- RLS plus explicit grants: no anonymous API access.
 alter table public.organizations enable row level security;
