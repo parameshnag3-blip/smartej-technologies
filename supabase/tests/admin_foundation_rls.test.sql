@@ -1,5 +1,5 @@
 begin;
-select plan(40);
+select plan(43);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -28,14 +28,14 @@ select ok(exists(select 1 from pg_policies where schemaname='public' and tablena
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_memberships' and policyname='memberships_insert_owner'), 'membership creation is policy-gated');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_permissions' and policyname='permissions_insert_owner'), 'permission grants are policy-gated');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_events' and policyname='audit_read'), 'audit reads are policy-gated');
-select ok(exists(select 1 from pg_trigger where tgname='protect_last_active_owner' and not tgisinternal), 'last active owner protection trigger exists');
+select ok(exists(select 1 from pg_trigger where tgname='protect_last_active_founder' and not tgisinternal), 'last active Founder protection trigger exists');
 select ok(exists(select 1 from pg_trigger where tgname='audit_products' and not tgisinternal), 'product audit trigger exists');
 select ok(exists(select 1 from pg_trigger where tgname='audit_permissions' and not tgisinternal), 'permission changes are audited');
 select ok(exists(select 1 from pg_trigger where tgname='enforce_content_publish_permission' and not tgisinternal), 'content publishing requires a separate permission');
 
 select ok(has_function_privilege('authenticated','private.has_org_permission(uuid,text)','execute'), 'authenticated can call permission helper');
 select ok(not has_function_privilege('anon','private.has_org_permission(uuid,text)','execute'), 'anon cannot call permission helper');
-select ok(position('team.manage' in pg_get_functiondef('private.has_org_permission(uuid,text)'::regprocedure)) > 0, 'team.manage is reserved for the Owner role');
+select ok(position('team.manage' in pg_get_functiondef('private.has_org_permission(uuid,text)'::regprocedure)) > 0, 'team.manage is reserved for the Founder role');
 select ok(not has_table_privilege('authenticated','public.audit_events','insert'), 'authenticated cannot directly insert audit events');
 select ok(not has_table_privilege('authenticated','public.audit_events','update'), 'authenticated cannot modify audit events');
 select ok(not has_table_privilege('anon','public.audit_events','insert'), 'anon cannot insert audit events');
