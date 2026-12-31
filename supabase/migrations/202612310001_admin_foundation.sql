@@ -2,6 +2,15 @@
 -- Apply only to a dedicated Supabase development project after review.
 -- No production data, users, credentials, or project provisioning are included.
 
+-- Prevent future public-schema objects from receiving accidental API grants.
+-- This migration is expected to run under the postgres migration owner.
+alter default privileges for role postgres in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke all on sequences from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke execute on functions from public;
+
 create schema if not exists private;
 revoke all on schema private from public;
 grant usage on schema private to authenticated;
