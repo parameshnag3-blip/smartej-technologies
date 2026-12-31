@@ -1,5 +1,5 @@
 begin;
-select plan(75);
+select plan(76);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -21,13 +21,13 @@ select ok(not has_table_privilege('anon','public.support_tickets','select'), 'an
 select ok(not has_table_privilege('anon','public.content_pages','select'), 'anon cannot read content');
 select ok(not has_table_privilege('anon','public.audit_events','select'), 'anon cannot read audit events');
 
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='products' and policyname='products_read'), 'products read policy exists');
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='enquiries' and policyname='enquiries_read'), 'enquiries read policy exists');
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='support_tickets' and policyname='support_read'), 'support read policy exists');
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='content_pages' and policyname='content_read'), 'content read policy exists');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='products' and policyname='products_read_scoped'), 'products read policy exists');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='enquiries' and policyname='enquiries_read_scoped'), 'enquiries read policy exists');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='support_tickets' and policyname='support_read_scoped'), 'support read policy exists');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='content_pages' and policyname='content_read_scoped'), 'content read policy exists');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_memberships' and policyname='memberships_insert_founder'), 'membership creation is policy-gated');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_permissions' and policyname='permissions_insert_founder'), 'permission grants are policy-gated');
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_events' and policyname='audit_read'), 'audit reads are policy-gated');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_events' and policyname='audit_read_founder_only'), 'audit reads are policy-gated');
 select ok(exists(select 1 from pg_trigger where tgname='protect_last_active_founder' and not tgisinternal), 'last active Founder protection trigger exists');
 select ok(exists(select 1 from pg_trigger where tgname='audit_products' and not tgisinternal), 'product audit trigger exists');
 select ok(exists(select 1 from pg_trigger where tgname='audit_permissions' and not tgisinternal), 'permission changes are audited');
@@ -101,6 +101,8 @@ select ok(exists(select 1 from pg_policies where schemaname='public' and tablena
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='admin_profiles' and policyname='profiles_read_self_or_scoped_team'), 'Manager profile reads are limited to shared departments');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_memberships' and policyname='memberships_read_self_or_scoped_team'), 'Manager membership reads are limited to shared departments');
 select ok(has_function_privilege('authenticated','private.manager_can_read_member(uuid,uuid)','execute'), 'authenticated can use scoped Manager team-read helper');
+
+select ok(has_function_privilege('authenticated','private.member_has_department_scope(uuid,uuid,uuid)','execute'), 'authenticated can use safe department scope helper');
 
 select * from finish();
 rollback;
