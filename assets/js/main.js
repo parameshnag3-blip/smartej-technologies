@@ -149,7 +149,7 @@ function applyLanguage(code){
  try{localStorage.setItem("smartej-language",code);}catch(error){}
  document.getElementById("language").value=code;
 }
-document.getElementById("language").addEventListener("change",e=>{const code=e.target.value;const base="/smartej-technologies/";const target=code==="en"?base:base+code+"/";window.location.assign(new URL(target,location.origin).href);});
+document.getElementById("language").addEventListener("change",e=>{const code=e.target.value;const base="/smartej-technologies/";const target=code==="en"?base:base+code+"/";window.location.href=target;});
 const routeCode=location.pathname.match(/\/(hi|or|bn|ta|te|mr|gu)\/?$/)?.[1]||"en";
 applyLanguage(routeCode);
 document.getElementById("year").textContent=new Date().getFullYear();
