@@ -3,7 +3,7 @@
 -- No production data, users, credentials, or project provisioning are included.
 
 -- Prevent future public-schema objects from receiving accidental API grants.
--- This migration is expected to run under the postgres migration founder.
+-- This migration is expected to run under the postgres migration owner.
 alter default privileges for role postgres in schema public
   revoke all on tables from anon, authenticated;
 alter default privileges for role postgres in schema public
