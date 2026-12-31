@@ -176,11 +176,14 @@ as $$
       and m.status = 'active'
       and (
         m.role = 'owner'
-        or exists (
-          select 1
-          from public.org_permissions p
-          where p.membership_id = m.id
-            and p.permission = required_permission
+        or (
+          required_permission <> 'team.manage'
+          and exists (
+            select 1
+            from public.org_permissions p
+            where p.membership_id = m.id
+              and p.permission = required_permission
+          )
         )
       )
   );
