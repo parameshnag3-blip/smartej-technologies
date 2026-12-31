@@ -1,5 +1,5 @@
 begin;
-select plan(32);
+select plan(35);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -30,6 +30,8 @@ select ok(exists(select 1 from pg_policies where schemaname='public' and tablena
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_events' and policyname='audit_read'), 'audit reads are policy-gated');
 select ok(exists(select 1 from pg_trigger where tgname='protect_last_active_owner' and not tgisinternal), 'last active owner protection trigger exists');
 select ok(exists(select 1 from pg_trigger where tgname='audit_products' and not tgisinternal), 'product audit trigger exists');
+select ok(exists(select 1 from pg_trigger where tgname='audit_permissions' and not tgisinternal), 'permission changes are audited');
+select ok(exists(select 1 from pg_trigger where tgname='enforce_content_publish_permission' and not tgisinternal), 'content publishing requires a separate permission');
 
 select ok(has_function_privilege('authenticated','private.has_org_permission(uuid,text)','execute'), 'authenticated can call permission helper');
 select ok(not has_function_privilege('anon','private.has_org_permission(uuid,text)','execute'), 'anon cannot call permission helper');
