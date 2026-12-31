@@ -149,7 +149,7 @@ select is((select count(*)::int from public.content_pages),1,'Staff sees only as
 select is((select count(*)::int from public.org_memberships),1,'Staff sees only own membership');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Staff cannot manage team permissions');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','tasks.assign'),'Staff cannot assign tasks');
-select is(pg_temp.sqlstate_for($q$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$q$, '42501',null,'Staff cannot create departments');
+select throws_ok($q$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$q$, '42501',null,'Staff cannot create departments');
 
 -- Staff can update an exact assignment, but cannot create, delete, or access unassigned rows.
 update public.products set name='Staff completed assigned product task'
