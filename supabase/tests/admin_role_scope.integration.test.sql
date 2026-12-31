@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(23);
 
 -- Isolated synthetic identities and records. No real customer data.
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -34,7 +34,7 @@ insert into public.org_permissions(org_id,membership_id,permission) values
  ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','support.read'),
  ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','support.write'),
  ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','content.read'),
- ('20000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','content.write');
+ ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','content.write');
 
 insert into public.org_departments(id,org_id,name) values
  ('40000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Sales'),
