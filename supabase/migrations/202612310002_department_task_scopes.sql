@@ -484,3 +484,37 @@ for select to authenticated using (
   or (select private.has_org_permission(org_id,'team.manage'))
   or (select private.manager_can_read_member(org_id,user_id))
 );
+
+-- Harden the last-Founder guard by branching before referencing NEW on DELETE.
+create or replace function private.protect_last_active_founder()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare remaining_founders integer;
+begin
+  if tg_op = 'DELETE' then
+    if old.role = 'founder' and old.status = 'active' then
+      select count(*) into remaining_founders
+      from public.org_memberships m
+      where m.org_id=old.org_id and m.role='founder'
+        and m.status='active' and m.id<>old.id;
+      if remaining_founders = 0 then
+        raise exception 'An organization must retain at least one active Founder';
+      end if;
+    end if;
+    return old;
+  end if;
+
+  if old.role = 'founder' and old.status = 'active'
+     and (new.role <> 'founder' or new.status <> 'active') then
+    select count(*) into remaining_founders
+    from public.org_memberships m
+    where m.org_id=old.org_id and m.role='founder'
+      and m.status='active' and m.id<>old.id;
+    if remaining_founders = 0 then
+      raise exception 'An organization must retain at least one active Founder';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.protect_last_active_founder() from public, anon, authenticated;
