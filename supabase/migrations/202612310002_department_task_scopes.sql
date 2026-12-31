@@ -181,12 +181,13 @@ create or replace function private.member_has_department_scope(
 )
 returns boolean language sql stable security definer set search_path = ''
 as $$
-  select exists (
-    select 1 from public.membership_department_scopes ds
-    where ds.membership_id=target_membership
-      and ds.org_id=target_org
-      and ds.department_id=target_department
-  );
+  select private.has_scoped_org_permission(target_org,target_department,'tasks.assign')
+    and exists (
+      select 1 from public.membership_department_scopes ds
+      where ds.membership_id=target_membership
+        and ds.org_id=target_org
+        and ds.department_id=target_department
+    );
 $$;
 revoke all on function private.member_has_department_scope(uuid,uuid,uuid) from public, anon;
 grant execute on function private.member_has_department_scope(uuid,uuid,uuid) to authenticated;
