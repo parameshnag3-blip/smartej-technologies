@@ -1,5 +1,5 @@
 begin;
-select plan(74);
+select plan(75);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -90,7 +90,7 @@ select ok(position('membership_department_scopes' in pg_get_functiondef('private
 select ok(position('resource_task_assignments' in pg_get_functiondef('private.is_assigned_staff_resource(uuid,uuid,text,uuid)'::regprocedure)) > 0, 'Staff access requires a matching task assignment');
 select ok(position('membership_department_scopes' in pg_get_functiondef('private.is_assigned_staff_resource(uuid,uuid,text,uuid)'::regprocedure)) > 0, 'Staff task access also requires department scope');
 select ok(exists(select 1 from pg_trigger where tgname='validate_resource_task_assignment' and not tgisinternal), 'task assignment validates resource and Staff membership');
-select ok(position('membership_department_scopes' in pg_get_expr((select polwithcheck from pg_policy where polname='task_assignments_insert_manager_or_founder'), (select polrelid from pg_policy where polname='task_assignments_insert_manager_or_founder'))) > 0, 'task assignment requires assignee department scope');
+select ok(position('has_scoped_org_permission' in pg_get_expr((select polwithcheck from pg_policy where polname='task_assignments_insert_manager_or_founder'), (select polrelid from pg_policy where polname='task_assignments_insert_manager_or_founder'))) > 0, 'task assignment requires Manager department scope');
 select ok(exists(select 1 from pg_constraint where conrelid='public.products'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'products department is constrained to the same organization');
 select ok(exists(select 1 from pg_constraint where conrelid='public.enquiries'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'enquiries department is constrained to the same organization');
 select ok(exists(select 1 from pg_constraint where conrelid='public.support_tickets'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'support department is constrained to the same organization');
@@ -100,6 +100,7 @@ select ok(exists(select 1 from pg_policies where schemaname='public' and tablena
 
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='admin_profiles' and policyname='profiles_read_self_or_scoped_team'), 'Manager profile reads are limited to shared departments');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_memberships' and policyname='memberships_read_self_or_scoped_team'), 'Manager membership reads are limited to shared departments');
+select ok(has_function_privilege('authenticated','private.manager_can_read_member(uuid,uuid)','execute'), 'authenticated can use scoped Manager team-read helper');
 
 select * from finish();
 rollback;
