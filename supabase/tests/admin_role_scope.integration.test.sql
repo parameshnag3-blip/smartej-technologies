@@ -148,7 +148,7 @@ select is((select count(*)::int from public.content_pages),1,'Staff sees only as
 select is((select count(*)::int from public.org_memberships),1,'Staff sees only own membership');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Staff cannot manage team permissions');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','tasks.assign'),'Staff cannot assign tasks');
-select throws_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$q$, '42501',null,'Staff cannot create departments');
+select throws_ok($q$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$q$, '42501',null,'Staff cannot create departments');
 
 -- Staff can update an exact assignment, but cannot create, delete, or access unassigned rows.
 update public.products set name='Staff completed assigned product task'
@@ -164,8 +164,8 @@ select is((select count(*)::int from public.products
 delete from public.products where id='50000000-0000-4000-8000-000000000001';
 select is((select count(*)::int from public.products
  where id='50000000-0000-4000-8000-000000000001'),1,'Staff cannot delete even an assigned product');
-select throws_ok($$insert into public.products(id,org_id,name,department_id)
- values ('50000000-0000-4000-8000-000000000007','20000000-0000-4000-8000-000000000001','Staff forbidden product','40000000-0000-4000-8000-000000000001')$,
+select throws_ok($q$insert into public.products(id,org_id,name,department_id)
+ values ('50000000-0000-4000-8000-000000000007','20000000-0000-4000-8000-000000000001','Staff forbidden product','40000000-0000-4000-8000-000000000001')$q$,
  '42501',null,'Staff cannot create products without Founder or Manager scope');
 select ok(not private.is_assigned_staff_resource('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000005'),
  'Staff has no task assignment for the unassigned product');
