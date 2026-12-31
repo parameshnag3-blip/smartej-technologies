@@ -1,5 +1,5 @@
 begin;
-select plan(37);
+select plan(39);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -40,9 +40,8 @@ select ok(not has_table_privilege('authenticated','public.audit_events','insert'
 select ok(not has_table_privilege('authenticated','public.audit_events','update'), 'authenticated cannot modify audit events');
 select ok(not has_table_privilege('anon','public.audit_events','insert'), 'anon cannot insert audit events');
 
-select ok(position('org_permissions' in pg_get_functiondef('private.write_admin_audit_event()'::regprocedure)) > 0
-  and position('membership_id' in pg_get_functiondef('private.write_admin_audit_event()'::regprocedure)) > 0,
-  'permission audit events resolve organization through membership');
+select ok(exists(select 1 from information_schema.columns where table_schema='public' and table_name='org_permissions' and column_name='org_id'), 'permission rows carry organization scope for cascade-safe auditing');
+select ok(exists(select 1 from pg_constraint where conrelid='public.org_permissions'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(membership_id, org_id)%'), 'permission rows are constrained to their membership organization');
 select ok(position('content.publish' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0,
   'content publishing trigger enforces publish permission');
 
