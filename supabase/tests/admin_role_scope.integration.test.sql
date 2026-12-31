@@ -87,8 +87,8 @@ select is((select count(*)::int from public.org_memberships),2,'Manager sees onl
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Manager cannot manage team permissions');
 select lives_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'Manager can assign a scoped task to Staff in the same department');
-select throws_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
- values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
+select throws_ok($q$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
+ values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$q$, '42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
 
 -- Manager CRUD is limited to the Manager's own department.
 update public.products set name='Manager updated assigned department product'
@@ -120,7 +120,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-select throws_ok($$insert into public.products(id,org_id,name,department_id)
+select throws_ok($q$insert into public.products(id,org_id,name,department_id)
  values ('50000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000001','Forbidden out-of-scope product','40000000-0000-4000-8000-000000000002')$,
  '42501',null,'Manager cannot create a product outside the assigned department');
 select ok(not private.has_scoped_org_permission('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products.write'),
@@ -148,7 +148,7 @@ select is((select count(*)::int from public.content_pages),1,'Staff sees only as
 select is((select count(*)::int from public.org_memberships),1,'Staff sees only own membership');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Staff cannot manage team permissions');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','tasks.assign'),'Staff cannot assign tasks');
-select throws_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$$,'42501',null,'Staff cannot create departments');
+select throws_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$q$, '42501',null,'Staff cannot create departments');
 
 -- Staff can update an exact assignment, but cannot create, delete, or access unassigned rows.
 update public.products set name='Staff completed assigned product task'
