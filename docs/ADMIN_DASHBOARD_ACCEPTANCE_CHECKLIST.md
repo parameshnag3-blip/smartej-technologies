@@ -103,6 +103,4 @@ The dashboard has exactly these three roles: **Founder**, **Manager**, and **Sta
 - Permission enforcement is tested at the API/database layer; UI hiding alone does not pass.
 
 
-## Important backend scope limitation
-
-The current proposed Supabase schema stores organization-level module permissions only. It has no department model, record ownership model, or task-assignment relation, so it cannot yet enforce the intended Manager department scope or Staff assigned-task-only scope. This is a production blocker: do not grant Manager or Staff operational access in a live environment until those scope controls are implemented and tested at the database/API layer. The permission matrix above is a target acceptance requirement, not evidence that this scope enforcement exists today.
+**Current implementation status:** a second draft migration now adds department records/scopes, resource department ownership, Staff task assignments, Manager department-scoped module checks, Staff exact-assignment checks, and scoped Manager team-directory reads. This is code in an unmerged PR, not verified enforcement: pgTAP and authenticated role-based integration tests have not yet run. Do not use this as production authorization until those tests pass.
