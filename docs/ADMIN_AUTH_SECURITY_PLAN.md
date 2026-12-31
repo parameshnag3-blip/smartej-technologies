@@ -1,8 +1,8 @@
-# Manager Login, Permissions and Security — Implementation Plan
+# Admin Login, Permissions and Security — Implementation Plan
 
 ## Status
 
-Planning document only. The current Manager Dashboard is a static preview and is **not an authenticated or production manageristration system**. This document does not add login, store credentials, connect a database, or change deployment.
+Planning document only. The current Admin Dashboard is a static preview and is **not an authenticated or production administration system**. This document does not add login, store credentials, connect a database, or change deployment.
 
 ## Non-negotiable security decisions
 
@@ -12,7 +12,6 @@ Planning document only. The current Manager Dashboard is a static preview and is
    - Founder: manage organization settings, users, roles, and all business data.
    - Manager: manage approved operational modules and users only where explicitly permitted.
    - Staff: access only assigned modules and permitted actions.
-   - : read-only access to explicitly assigned data.
 4. **No shared accounts.** Each person has an individual account. Deactivation must revoke active sessions.
 5. **No secrets in the repository or browser.** Passwords, API keys, session secrets, database credentials, and recovery codes must never be committed or embedded in client code.
 
@@ -75,3 +74,8 @@ Planning document only. The current Manager Dashboard is a static preview and is
 ## Fixed access roles
 
 The Admin Dashboard has exactly three roles: **Founder**, **Manager**, and **Staff**. Founder has full control and is the only role allowed to manage team membership and permissions. Manager operates assigned departments and may receive scoped operational permissions; Manager cannot grant roles/permissions or change Founder-only settings. Staff can perform assigned tasks with least-privilege access and no finance or team-permission administration. The backend must enforce these limits server-side; hiding UI controls is not authorization.
+
+
+## Permanent access roles
+
+The dashboard has exactly three access roles: **Founder**, **Manager**, and **Staff**. Founder alone controls organization settings and team/permission grants. Manager operates assigned departments and coordinates Staff tasks but cannot grant roles or permissions. Staff performs assigned work only. Role checks must be enforced server-side, with deny-by-default permissions and organization isolation.
