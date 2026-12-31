@@ -1,5 +1,5 @@
 begin;
-select plan(35);
+select plan(37);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -39,6 +39,12 @@ select ok(position('team.manage' in pg_get_functiondef('private.has_org_permissi
 select ok(not has_table_privilege('authenticated','public.audit_events','insert'), 'authenticated cannot directly insert audit events');
 select ok(not has_table_privilege('authenticated','public.audit_events','update'), 'authenticated cannot modify audit events');
 select ok(not has_table_privilege('anon','public.audit_events','insert'), 'anon cannot insert audit events');
+
+select ok(position('org_permissions' in pg_get_functiondef('private.write_admin_audit_event()'::regprocedure)) > 0
+  and position('membership_id' in pg_get_functiondef('private.write_admin_audit_event()'::regprocedure)) > 0,
+  'permission audit events resolve organization through membership');
+select ok(position('content.publish' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0,
+  'content publishing trigger enforces publish permission');
 
 select * from finish();
 rollback;
