@@ -1,5 +1,5 @@
 begin;
-select plan(44);
+select plan(72);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -65,6 +65,37 @@ select is(
 );
 select ok(position('founder' in pg_get_functiondef('private.has_org_permission(uuid,text)'::regprocedure)) > 0, 'Founder is the privileged role in permission helper');
 select ok(not exists(select 1 from pg_constraint where conrelid='public.org_memberships'::regclass and pg_get_constraintdef(oid) like '%owner%'), 'legacy Owner role is not present in membership constraints');
+
+
+-- Department and assigned-task authorization extension (migration 202612310002).
+select ok((select relrowsecurity from pg_class where oid='public.org_departments'::regclass), 'departments has RLS');
+select ok((select relrowsecurity from pg_class where oid='public.membership_department_scopes'::regclass), 'membership department scopes has RLS');
+select ok((select relrowsecurity from pg_class where oid='public.resource_task_assignments'::regclass), 'resource task assignments has RLS');
+select ok(not has_table_privilege('anon','public.org_departments','select'), 'anon cannot read departments');
+select ok(not has_table_privilege('anon','public.membership_department_scopes','select'), 'anon cannot read department scopes');
+select ok(not has_table_privilege('anon','public.resource_task_assignments','select'), 'anon cannot read task assignments');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_departments' and policyname='departments_insert_founder'), 'department creation is Founder-gated');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='membership_department_scopes' and policyname='department_scopes_insert_founder'), 'department scope grants are Founder-gated');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='resource_task_assignments' and policyname='task_assignments_insert_manager_or_founder'), 'task assignment is scoped to Manager or Founder');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='products' and policyname='products_read_scoped'), 'product reads use department/task scope');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='enquiries' and policyname='enquiries_read_scoped'), 'enquiry reads use department/task scope');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='support_tickets' and policyname='support_read_scoped'), 'support reads use department/task scope');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='content_pages' and policyname='content_read_scoped'), 'content reads use department/task scope');
+select ok(has_function_privilege('authenticated','private.has_scoped_org_permission(uuid,uuid,text)','execute'), 'authenticated can call scoped permission helper');
+select ok(not has_function_privilege('anon','private.has_scoped_org_permission(uuid,uuid,text)','execute'), 'anon cannot call scoped permission helper');
+select ok(has_function_privilege('authenticated','private.is_assigned_staff_resource(uuid,uuid,text,uuid)','execute'), 'authenticated can call assigned Staff resource helper');
+select ok(not has_function_privilege('anon','private.is_assigned_staff_resource(uuid,uuid,text,uuid)','execute'), 'anon cannot call assigned Staff resource helper');
+select ok(position('manager' in pg_get_functiondef('private.has_scoped_org_permission(uuid,uuid,text)'::regprocedure)) > 0, 'scoped permission helper explicitly recognizes Manager role');
+select ok(position('membership_department_scopes' in pg_get_functiondef('private.has_scoped_org_permission(uuid,uuid,text)'::regprocedure)) > 0, 'Manager access requires department scope');
+select ok(position('resource_task_assignments' in pg_get_functiondef('private.is_assigned_staff_resource(uuid,uuid,text,uuid)'::regprocedure)) > 0, 'Staff access requires a matching task assignment');
+select ok(position('membership_department_scopes' in pg_get_functiondef('private.is_assigned_staff_resource(uuid,uuid,text,uuid)'::regprocedure)) > 0, 'Staff task access also requires department scope');
+select ok(exists(select 1 from pg_trigger where tgname='validate_resource_task_assignment' and not tgisinternal), 'task assignment validates resource and Staff membership');
+select ok(position('membership_department_scopes' in pg_get_expr((select polwithcheck from pg_policy where polname='task_assignments_insert_manager_or_founder'), (select polrelid from pg_policy where polname='task_assignments_insert_manager_or_founder'))) > 0, 'task assignment requires assignee department scope');
+select ok(exists(select 1 from pg_constraint where conrelid='public.products'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'products department is constrained to the same organization');
+select ok(exists(select 1 from pg_constraint where conrelid='public.enquiries'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'enquiries department is constrained to the same organization');
+select ok(exists(select 1 from pg_constraint where conrelid='public.support_tickets'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'support department is constrained to the same organization');
+select ok(exists(select 1 from pg_constraint where conrelid='public.content_pages'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'content department is constrained to the same organization');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_events' and policyname='audit_read_founder_only'), 'audit event reads remain Founder-only until department scope is modeled');
 
 select * from finish();
 rollback;
