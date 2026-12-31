@@ -101,3 +101,8 @@ The dashboard has exactly these three roles: **Founder**, **Manager**, and **Sta
 - Cross-organization reads and writes are denied for all three roles.
 - The last active Founder cannot be removed, suspended, or demoted.
 - Permission enforcement is tested at the API/database layer; UI hiding alone does not pass.
+
+
+## Important backend scope limitation
+
+The current proposed Supabase schema stores organization-level module permissions only. It has no department model, record ownership model, or task-assignment relation, so it cannot yet enforce the intended Manager department scope or Staff assigned-task-only scope. This is a production blocker: do not grant Manager or Staff operational access in a live environment until those scope controls are implemented and tested at the database/API layer. The permission matrix above is a target acceptance requirement, not evidence that this scope enforcement exists today.
