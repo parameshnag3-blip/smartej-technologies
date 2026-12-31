@@ -3,7 +3,7 @@
 -- No production data, users, credentials, or project provisioning are included.
 
 -- Prevent future public-schema objects from receiving accidental API grants.
--- This migration is expected to run under the postgres migration owner.
+-- This migration is expected to run under the postgres migration founder.
 alter default privileges for role postgres in schema public
   revoke all on tables from anon, authenticated;
 alter default privileges for role postgres in schema public
@@ -33,7 +33,7 @@ create table public.org_memberships (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references public.organizations(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null check (role in ('owner','admin','staff','viewer')),
+  role text not null check (role in ('founder','manager','staff')),
   status text not null default 'active' check (status in ('active','suspended')),
   created_at timestamptz not null default now(),
   unique (org_id, user_id),
@@ -188,7 +188,7 @@ as $$
       and m.user_id = (select auth.uid())
       and m.status = 'active'
       and (
-        m.role = 'owner'
+        m.role = 'founder'
         or (
           required_permission <> 'team.manage'
           and exists (
@@ -221,26 +221,26 @@ $$;
 revoke all on function private.is_org_member(uuid) from public, anon;
 grant execute on function private.is_org_member(uuid) to authenticated;
 
--- Protect the final active owner from accidental removal or demotion.
-create or replace function private.protect_last_active_owner()
+-- Protect the final active Founder from accidental removal or demotion.
+create or replace function private.protect_last_active_founder()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  remaining_owners integer;
+  remaining_founders integer;
 begin
-  if old.role = 'owner' and old.status = 'active' then
-    if tg_op = 'DELETE' or new.role <> 'owner' or new.status <> 'active' then
-      select count(*) into remaining_owners
+  if old.role = 'founder' and old.status = 'active' then
+    if tg_op = 'DELETE' or new.role <> 'founder' or new.status <> 'active' then
+      select count(*) into remaining_founders
       from public.org_memberships m
       where m.org_id = old.org_id
-        and m.role = 'owner'
+        and m.role = 'founder'
         and m.status = 'active'
         and m.id <> old.id;
-      if remaining_owners = 0 then
-        raise exception 'An organization must retain at least one active owner';
+      if remaining_founders = 0 then
+        raise exception 'An organization must retain at least one active Founder';
       end if;
     end if;
   end if;
@@ -248,10 +248,10 @@ begin
   return new;
 end;
 $$;
-revoke all on function private.protect_last_active_owner() from public, anon, authenticated;
-create trigger protect_last_active_owner
+revoke all on function private.protect_last_active_founder() from public, anon, authenticated;
+create trigger protect_last_active_founder
 before update or delete on public.org_memberships
-for each row execute function private.protect_last_active_owner();
+for each row execute function private.protect_last_active_founder();
 
 -- Audit records are created by database triggers; clients cannot insert or edit them.
 create or replace function private.write_admin_audit_event()
@@ -373,7 +373,7 @@ grant select on public.audit_events to authenticated;
 
 create policy organizations_read_member on public.organizations
 for select to authenticated using ((select private.is_org_member(id)));
-create policy organizations_update_owner on public.organizations
+create policy organizations_update_founder on public.organizations
 for update to authenticated
 using ((select private.has_org_permission(id, 'team.manage')))
 with check ((select private.has_org_permission(id, 'team.manage')));
@@ -400,18 +400,18 @@ using (
   user_id = (select auth.uid())
   or (select private.has_org_permission(org_id, 'team.read'))
 );
-create policy memberships_insert_owner on public.org_memberships
+create policy memberships_insert_founder on public.org_memberships
 for insert to authenticated
 with check ((select private.has_org_permission(org_id, 'team.manage')));
-create policy memberships_update_owner on public.org_memberships
+create policy memberships_update_founder on public.org_memberships
 for update to authenticated
 using ((select private.has_org_permission(org_id, 'team.manage')))
 with check ((select private.has_org_permission(org_id, 'team.manage')));
-create policy memberships_delete_owner on public.org_memberships
+create policy memberships_delete_founder on public.org_memberships
 for delete to authenticated
 using ((select private.has_org_permission(org_id, 'team.manage')));
 
-create policy permissions_read_self_or_owner on public.org_permissions
+create policy permissions_read_self_or_founder on public.org_permissions
 for select to authenticated
 using (
   exists (
@@ -421,7 +421,7 @@ using (
         or (select private.has_org_permission(m.org_id, 'team.manage')))
   )
 );
-create policy permissions_insert_owner on public.org_permissions
+create policy permissions_insert_founder on public.org_permissions
 for insert to authenticated
 with check (
   exists (
@@ -430,7 +430,7 @@ with check (
       and (select private.has_org_permission(m.org_id, 'team.manage'))
   )
 );
-create policy permissions_update_owner on public.org_permissions
+create policy permissions_update_founder on public.org_permissions
 for update to authenticated
 using (
   exists (
@@ -446,7 +446,7 @@ with check (
       and (select private.has_org_permission(m.org_id, 'team.manage'))
   )
 );
-create policy permissions_delete_owner on public.org_permissions
+create policy permissions_delete_founder on public.org_permissions
 for delete to authenticated
 using (
   exists (
