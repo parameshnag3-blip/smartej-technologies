@@ -1,20 +1,23 @@
 begin;
-select plan(24);
+select plan(30);
 
 -- Isolated synthetic identities and records. No real customer data.
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 values
  ('10000000-0000-4000-8000-000000000001','authenticated','authenticated','founder-test@smartej.invalid','',now(),'{}','{}',now(),now()),
  ('10000000-0000-4000-8000-000000000002','authenticated','authenticated','manager-test@smartej.invalid','',now(),'{}','{}',now(),now()),
- ('10000000-0000-4000-8000-000000000003','authenticated','authenticated','staff-test@smartej.invalid','',now(),'{}','{}',now(),now());
+ ('10000000-0000-4000-8000-000000000003','authenticated','authenticated','staff-test@smartej.invalid','',now(),'{}','{}',now(),now()),
+ ('10000000-0000-4000-8000-000000000004','authenticated','authenticated','other-founder-test@smartej.invalid','',now(),'{}','{}',now(),now());
 
 insert into public.organizations(id,name,slug)
-values ('20000000-0000-4000-8000-000000000001','Authorization Test Org','authorization-test-org');
+values ('20000000-0000-4000-8000-000000000001','Authorization Test Org','authorization-test-org'),
+ ('20000000-0000-4000-8000-000000000002','Other Test Org','other-test-org');
 
 insert into public.org_memberships(id,org_id,user_id,role,status) values
  ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','founder','active'),
  ('30000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','manager','active'),
- ('30000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','staff','active');
+ ('30000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003','staff','active'),
+ ('30000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000004','founder','active');
 
 insert into public.org_permissions(org_id,membership_id,permission) values
  ('20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000002','team.read'),
@@ -48,7 +51,8 @@ insert into public.membership_department_scopes(org_id,membership_id,department_
 insert into public.products(id,org_id,name,department_id) values
  ('50000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Assigned Product','40000000-0000-4000-8000-000000000001'),
  ('50000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','Unassigned Product','40000000-0000-4000-8000-000000000001'),
- ('50000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','Other Department Product','40000000-0000-4000-8000-000000000002');
+ ('50000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','Other Department Product','40000000-0000-4000-8000-000000000002'),
+ ('50000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000002','Other Organization Product',null);
 
 insert into public.enquiries(id,org_id,reference_code,summary,department_id) values
  ('60000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','E-001','Assigned enquiry','40000000-0000-4000-8000-000000000001'),
@@ -73,6 +77,9 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 select is((select count(*)::int from public.products),2,'Manager sees only products in assigned department');
+select is((select count(*)::int from public.products where org_id='20000000-0000-4000-8000-000000000002'),0,'Manager cannot read another organization');
+select ok(private.member_has_department_scope('30000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001'),'Manager can validate an assignee scope in own department');
+select ok(not private.member_has_department_scope('30000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002'),'Manager cannot inspect scopes outside own department');
 select is((select count(*)::int from public.enquiries),1,'Manager sees only enquiries in assigned department');
 select is((select count(*)::int from public.support_tickets),1,'Manager sees only support tickets in assigned department');
 select is((select count(*)::int from public.content_pages),1,'Manager sees only content in assigned department');
@@ -89,6 +96,8 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 select is((select count(*)::int from public.products),2,'Staff sees only assigned products and not the unassigned other-department product');
+select is((select count(*)::int from public.products where org_id='20000000-0000-4000-8000-000000000002'),0,'Staff cannot read another organization');
+select ok(not private.member_has_department_scope('30000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001'),'Staff cannot inspect another member department scope');
 select is((select count(*)::int from public.enquiries),1,'Staff sees only assigned enquiry');
 select is((select count(*)::int from public.support_tickets),1,'Staff sees only assigned support ticket');
 select is((select count(*)::int from public.content_pages),1,'Staff sees only assigned content page');
@@ -103,6 +112,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 select is((select count(*)::int from public.products),3,'Founder sees products across all departments');
+select is((select count(*)::int from public.products where org_id='20000000-0000-4000-8000-000000000002'),0,'Founder membership cannot cross into another organization');
 select is((select count(*)::int from public.enquiries),2,'Founder sees enquiries across all departments');
 select is((select count(*)::int from public.support_tickets),2,'Founder sees support tickets across all departments');
 select is((select count(*)::int from public.content_pages),2,'Founder sees content across all departments');
