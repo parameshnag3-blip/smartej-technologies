@@ -36,13 +36,15 @@ create table public.org_memberships (
   role text not null check (role in ('owner','admin','staff','viewer')),
   status text not null default 'active' check (status in ('active','suspended')),
   created_at timestamptz not null default now(),
-  unique (org_id, user_id)
+  unique (org_id, user_id),
+  unique (id, org_id)
 );
 create index org_memberships_user_org_idx on public.org_memberships(user_id, org_id);
 
 create table public.org_permissions (
   id uuid primary key default gen_random_uuid(),
-  membership_id uuid not null references public.org_memberships(id) on delete cascade,
+  org_id uuid not null,
+  membership_id uuid not null,
   permission text not null check (permission in (
     'team.read','team.manage','products.read','products.write',
     'enquiries.read','enquiries.write','support.read','support.write',
@@ -50,7 +52,9 @@ create table public.org_permissions (
     'reports.read','reports.export','audit.read'
   )),
   created_at timestamptz not null default now(),
-  unique (membership_id, permission)
+  unique (membership_id, permission),
+  foreign key (membership_id, org_id)
+    references public.org_memberships(id, org_id) on delete cascade
 );
 create index org_permissions_membership_permission_idx on public.org_permissions(membership_id, permission);
 
@@ -266,14 +270,9 @@ begin
     row_data := to_jsonb(new);
   end if;
 
-  -- Permission rows are scoped through their parent membership.
-  if tg_table_name = 'org_permissions' then
-    select m.org_id into audit_org_id
-    from public.org_memberships m
-    where m.id = (row_data ->> 'membership_id')::uuid;
-  else
-    audit_org_id := (row_data ->> 'org_id')::uuid;
-  end if;
+  -- Every audited row carries org_id directly, including permission rows.
+  -- This remains available when a membership is being deleted by cascade.
+  audit_org_id := (row_data ->> 'org_id')::uuid;
 
   insert into public.audit_events(org_id, actor_user_id, action, resource_type, resource_id)
   values (
