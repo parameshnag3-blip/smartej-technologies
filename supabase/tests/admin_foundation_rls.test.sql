@@ -25,8 +25,8 @@ select ok(exists(select 1 from pg_policies where schemaname='public' and tablena
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='enquiries' and policyname='enquiries_read'), 'enquiries read policy exists');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='support_tickets' and policyname='support_read'), 'support read policy exists');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='content_pages' and policyname='content_read'), 'content read policy exists');
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_memberships' and policyname='memberships_insert_owner'), 'membership creation is policy-gated');
-select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_permissions' and policyname='permissions_insert_owner'), 'permission grants are policy-gated');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_memberships' and policyname='memberships_insert_founder'), 'membership creation is policy-gated');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_permissions' and policyname='permissions_insert_founder'), 'permission grants are policy-gated');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_events' and policyname='audit_read'), 'audit reads are policy-gated');
 select ok(exists(select 1 from pg_trigger where tgname='protect_last_active_founder' and not tgisinternal), 'last active Founder protection trigger exists');
 select ok(exists(select 1 from pg_trigger where tgname='audit_products' and not tgisinternal), 'product audit trigger exists');
@@ -49,6 +49,10 @@ select ok(position('publisher-only account may change workflow stage' in pg_get_
 select ok(position('new.revision' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0
   and position('new.created_by' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0,
   'publisher-only accounts cannot rewrite revision or authorship metadata');
+
+select ok(position('role in (''founder'',''manager'',''staff'')' in pg_get_constraintdef((select oid from pg_constraint where conrelid='public.org_memberships'::regclass and conname='org_memberships_role_check'))) > 0, 'membership role constraint allows exactly Founder, Manager, Staff');
+select ok(position('founder' in pg_get_functiondef('private.has_org_permission(uuid,text)'::regprocedure)) > 0, 'Founder is the privileged role in permission helper');
+select ok(not exists(select 1 from pg_constraint where conrelid='public.org_memberships'::regclass and pg_get_constraintdef(oid) like '%owner%'), 'legacy Owner role is not present in membership constraints');
 
 select * from finish();
 rollback;
