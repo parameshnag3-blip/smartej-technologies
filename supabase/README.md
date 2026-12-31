@@ -46,3 +46,8 @@ The Founder receives all permissions through the database helper. Manager and St
 - Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
 - Supabase API security: https://supabase.com/docs/guides/api/securing-your-api
 - Supabase database functions: https://supabase.com/docs/guides/database/functions
+
+
+## Explicit authorization-scope limitation
+
+The current schema stores permissions at organization/module level only. It does not yet define departments, record ownership, or task assignments. Consequently, it cannot enforce department-limited Manager access or assigned-task-only Staff access. Do not grant Manager/Staff operational permissions in a live deployment until a scoped authorization model is implemented and per-role allow/deny plus cross-scope tests pass. The role matrix in the dashboard documentation is a target requirement, not a claim that this migration already provides those controls.
