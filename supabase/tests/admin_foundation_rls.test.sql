@@ -1,5 +1,5 @@
 begin;
-select plan(39);
+select plan(40);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -44,6 +44,8 @@ select ok(exists(select 1 from information_schema.columns where table_schema='pu
 select ok(exists(select 1 from pg_constraint where conrelid='public.org_permissions'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(membership_id, org_id)%'), 'permission rows are constrained to their membership organization');
 select ok(position('content.publish' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0,
   'content publishing trigger enforces publish permission');
+select ok(position('publisher-only account may change workflow stage' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0,
+  'publisher-only accounts cannot alter content metadata');
 
 select * from finish();
 rollback;
