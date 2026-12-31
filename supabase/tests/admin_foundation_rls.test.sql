@@ -46,6 +46,9 @@ select ok(position('content.publish' in pg_get_functiondef('private.enforce_cont
   'content publishing trigger enforces publish permission');
 select ok(position('publisher-only account may change workflow stage' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0,
   'publisher-only accounts cannot alter content metadata');
+select ok(position('new.revision' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0
+  and position('new.created_by' in pg_get_functiondef('private.enforce_content_publish_permission()'::regprocedure)) > 0,
+  'publisher-only accounts cannot rewrite revision or authorship metadata');
 
 select * from finish();
 rollback;
