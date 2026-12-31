@@ -1,8 +1,8 @@
-# SMARTEJ Manager Dashboard — Acceptance and Release Checklist
+# SMARTEJ Admin Dashboard — Acceptance and Release Checklist
 
 ## Purpose and verified baseline
 
-This checklist records the current Manager Dashboard preview at `v2/manager-preview.html`. It distinguishes implemented browser-demo behavior from production capabilities that do not yet exist.
+This checklist records the current Admin Dashboard preview at `v2/admin-preview.html`. It distinguishes implemented browser-demo behavior from production capabilities that do not yet exist.
 
 ## Current dashboard modules
 
@@ -74,9 +74,14 @@ The preview must not be used for real business operations until all are complete
 
 ## Completion definition
 
-The **preview UI** can be marked ready only after the manual QA checklist passes and defects are fixed. The **production Manager Dashboard** can be marked complete only after every production blocker above is implemented and tested. Until then, describe it accurately as a feature-rich browser-only preview.
+The **preview UI** can be marked ready only after the manual QA checklist passes and defects are fixed. The **production Admin Dashboard** can be marked complete only after every production blocker above is implemented and tested. Until then, describe it accurately as a feature-rich browser-only preview.
 
 
 ## Fixed access roles
 
 The Admin Dashboard has exactly three roles: **Founder**, **Manager**, and **Staff**. Founder has full control and is the only role allowed to manage team membership and permissions. Manager operates assigned departments and may receive scoped operational permissions; Manager cannot grant roles/permissions or change Founder-only settings. Staff can perform assigned tasks with least-privilege access and no finance or team-permission administration. The backend must enforce these limits server-side; hiding UI controls is not authorization.
+
+
+## Permanent access roles
+
+The dashboard has exactly three access roles: **Founder**, **Manager**, and **Staff**. Founder alone controls organization settings and team/permission grants. Manager operates assigned departments and coordinates Staff tasks but cannot grant roles or permissions. Staff performs assigned work only. Role checks must be enforced server-side, with deny-by-default permissions and organization isolation.
