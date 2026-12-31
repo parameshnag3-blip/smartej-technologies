@@ -310,6 +310,17 @@ security definer
 set search_path = ''
 as $$
 begin
+  -- A publisher-only account may change workflow stage, never page content or metadata.
+  if tg_op = 'UPDATE'
+     and not private.has_org_permission(new.org_id, 'content.write')
+     and (new.org_id, new.slug, new.language_code, new.title, new.body,
+          new.revision, new.created_by, new.updated_by, new.created_at)
+         is distinct from
+         (old.org_id, old.slug, old.language_code, old.title, old.body,
+          old.revision, old.created_by, old.updated_by, old.created_at) then
+    raise exception 'content.write permission is required to modify page content or metadata';
+  end if;
+
   if tg_op = 'UPDATE'
      and (new.slug, new.language_code, new.title, new.body)
          is distinct from (old.slug, old.language_code, old.title, old.body)
