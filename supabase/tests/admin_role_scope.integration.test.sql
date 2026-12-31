@@ -88,7 +88,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
-select is((select count(*)::int from public.products),1,'Staff sees only assigned product');
+select is((select count(*)::int from public.products),2,'Staff sees only assigned products and not the unassigned other-department product');
 select is((select count(*)::int from public.enquiries),1,'Staff sees only assigned enquiry');
 select is((select count(*)::int from public.support_tickets),1,'Staff sees only assigned support ticket');
 select is((select count(*)::int from public.content_pages),1,'Staff sees only assigned content page');
