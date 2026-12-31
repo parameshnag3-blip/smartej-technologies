@@ -35,7 +35,7 @@ The Founder receives all permissions through the database helper. Manager and St
 4. Bootstrap the first organization and Founder membership through a trusted database-admin session. Never expose the service-role/secret key in browser code or commit it.
 5. Assign permissions deliberately and test each role using separate test accounts.
 6. Apply migrations in timestamp order: `202612310001_admin_foundation.sql`, then `202612310002_department_task_scopes.sql`, to the development database only.
-7. Run `supabase test db` from the Supabase CLI with a local Supabase database. The pgTAP suite now contains 75 structural/grant/policy assertions plus 24 authenticated role-scope integration assertions in `tests/admin_role_scope.integration.test.sql`. The integration fixture uses synthetic Founder, Manager and Staff accounts and tests department boundaries, exact task assignment, team visibility, task assignment denial, and last-Founder protection. These tests have not yet been executed against PostgreSQL/Supabase in this environment.
+7. Run `supabase test db` from the Supabase CLI with a local Supabase database. The pgTAP suite now contains 76 structural/grant/policy assertions plus 24 authenticated role-scope integration assertions in `tests/admin_role_scope.integration.test.sql`. The integration fixture uses synthetic Founder, Manager and Staff accounts and tests department boundaries, exact task assignment, team visibility, task assignment denial, and last-Founder protection. These tests have not yet been executed against PostgreSQL/Supabase in this environment.
 8. Add and run end-to-end allow/deny tests with separate Founder, Manager and Staff accounts, including cross-organization isolation, cross-department denial, unassigned-task denial, permission escalation, last-Founder protection, session expiry, MFA and every CRUD endpoint.
 9. Only after those tests pass, build the authenticated Admin UI and connect it using the publishable key plus the signed-in user's session. Never use a service-role key in the browser.
 
@@ -63,7 +63,7 @@ The current schema stores permissions at organization/module level only. It does
 
 - `.github/workflows/supabase-db-test.yml` starts an isolated local Supabase stack and runs all pgTAP tests on database-related pull requests and feature-branch pushes.
 - The CI workflow has been added on the draft feature branch; it cannot execute until GitHub recognizes the workflow trigger for that branch. Its first real run must be reviewed and any failures fixed before merge.
-- The test suite currently contains 75 structural assertions and 24 authenticated role-scope assertions. Static counts do not prove runtime success.
+- The test suite currently contains 76 structural assertions and 24 authenticated role-scope assertions. Static counts do not prove runtime success.
 
 ## Department and task scope behavior
 
