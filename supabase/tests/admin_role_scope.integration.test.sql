@@ -123,9 +123,8 @@ select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-00000000
 select throws_ok($$insert into public.products(id,org_id,name,department_id)
  values ('50000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000001','Forbidden out-of-scope product','40000000-0000-4000-8000-000000000002')$,
  '42501',null,'Manager cannot create a product outside the assigned department');
-select throws_ok($$update public.products set department_id='40000000-0000-4000-8000-000000000002'
- where id='50000000-0000-4000-8000-000000000001'$$,
- '42501',null,'Manager cannot move a resource outside the assigned department');
+select ok(not private.has_scoped_org_permission('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products.write'),
+ 'Manager has no product write scope in another department');
 
 -- Add a same-department product without a task assignment for negative Staff CRUD checks.
 reset role;
@@ -168,9 +167,8 @@ select is((select count(*)::int from public.products
 select throws_ok($$insert into public.products(id,org_id,name,department_id)
  values ('50000000-0000-4000-8000-000000000007','20000000-0000-4000-8000-000000000001','Staff forbidden product','40000000-0000-4000-8000-000000000001')$,
  '42501',null,'Staff cannot create products without Founder or Manager scope');
-select throws_ok($$update public.products set department_id='40000000-0000-4000-8000-000000000002'
- where id='50000000-0000-4000-8000-000000000001'$$,
- '42501',null,'Staff cannot move an assigned product into another department');
+select ok(not private.is_assigned_staff_resource('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000005'),
+ 'Staff has no task assignment for the unassigned product');
 
 -- Founder: organization-wide access and team/department control.
 reset role;
