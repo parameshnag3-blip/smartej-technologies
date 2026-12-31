@@ -255,11 +255,6 @@ create policy task_assignments_insert_manager_or_founder on public.resource_task
 for insert to authenticated with check (
   (select private.has_scoped_org_permission(org_id,department_id,'tasks.assign'))
   and exists (
-    select 1 from public.org_memberships assignee
-    where assignee.id=assignee_membership_id and assignee.org_id=resource_task_assignments.org_id
-      and assignee.role='staff' and assignee.status='active'
-  )
-  and exists (
     select 1 from public.membership_department_scopes ds
     where ds.membership_id=assignee_membership_id
       and ds.org_id=resource_task_assignments.org_id
@@ -440,13 +435,13 @@ create policy audit_read_founder_only on public.audit_events
 for select to authenticated
 using ((select private.has_org_permission(org_id,'team.manage')));
 
--- Limit Manager team directory visibility to members sharing an explicitly
--- granted department. Staff retain self-only profile/membership visibility.
-drop policy if exists profiles_read_self_or_team on public.admin_profiles;
-create policy profiles_read_self_or_scoped_team on public.admin_profiles
-for select to authenticated using (
-  user_id = (select auth.uid())
-  or exists (
+
+-- Security-definer helper is required here because target membership scope rows
+-- are intentionally not directly readable by Managers through table RLS.
+create or replace function private.manager_can_read_member(target_org uuid, target_user uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
     select 1
     from public.org_memberships viewer
     join public.org_permissions vp
@@ -455,36 +450,37 @@ for select to authenticated using (
     join public.membership_department_scopes viewer_scope
       on viewer_scope.membership_id=viewer.id and viewer_scope.org_id=viewer.org_id
     join public.org_memberships target
-      on target.user_id=admin_profiles.user_id and target.org_id=viewer.org_id
+      on target.user_id=target_user and target.org_id=viewer.org_id
      and target.status='active'
     join public.membership_department_scopes target_scope
       on target_scope.membership_id=target.id
      and target_scope.org_id=target.org_id
      and target_scope.department_id=viewer_scope.department_id
-    where viewer.user_id=(select auth.uid())
+    where viewer.org_id=target_org
+      and viewer.user_id=(select auth.uid())
       and viewer.role='manager' and viewer.status='active'
+  );
+$$;
+revoke all on function private.manager_can_read_member(uuid,uuid) from public, anon;
+grant execute on function private.manager_can_read_member(uuid,uuid) to authenticated;
+
+drop policy if exists profiles_read_self_or_team on public.admin_profiles;
+drop policy if exists profiles_read_self_or_scoped_team on public.admin_profiles;
+create policy profiles_read_self_or_scoped_team on public.admin_profiles
+for select to authenticated using (
+  user_id = (select auth.uid())
+  or exists (
+    select 1 from public.org_memberships target
+    where target.user_id=admin_profiles.user_id
+      and private.manager_can_read_member(target.org_id, admin_profiles.user_id)
   )
 );
 
 drop policy if exists memberships_read_self_or_team on public.org_memberships;
+drop policy if exists memberships_read_self_or_scoped_team on public.org_memberships;
 create policy memberships_read_self_or_scoped_team on public.org_memberships
 for select to authenticated using (
   user_id = (select auth.uid())
   or (select private.has_org_permission(org_id,'team.manage'))
-  or exists (
-    select 1
-    from public.org_memberships viewer
-    join public.org_permissions vp
-      on vp.membership_id=viewer.id and vp.org_id=viewer.org_id
-     and vp.permission='team.read'
-    join public.membership_department_scopes viewer_scope
-      on viewer_scope.membership_id=viewer.id and viewer_scope.org_id=viewer.org_id
-    join public.membership_department_scopes target_scope
-      on target_scope.membership_id=org_memberships.id
-     and target_scope.org_id=org_memberships.org_id
-     and target_scope.department_id=viewer_scope.department_id
-    where viewer.org_id=org_memberships.org_id
-      and viewer.user_id=(select auth.uid())
-      and viewer.role='manager' and viewer.status='active'
-  )
+  or (select private.manager_can_read_member(org_id,user_id))
 );
