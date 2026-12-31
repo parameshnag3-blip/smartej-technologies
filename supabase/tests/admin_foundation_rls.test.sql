@@ -1,5 +1,5 @@
 begin;
-select plan(72);
+select plan(74);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -96,6 +96,10 @@ select ok(exists(select 1 from pg_constraint where conrelid='public.enquiries'::
 select ok(exists(select 1 from pg_constraint where conrelid='public.support_tickets'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'support department is constrained to the same organization');
 select ok(exists(select 1 from pg_constraint where conrelid='public.content_pages'::regclass and contype='f' and pg_get_constraintdef(oid) like '%(department_id, org_id)%'), 'content department is constrained to the same organization');
 select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_events' and policyname='audit_read_founder_only'), 'audit event reads remain Founder-only until department scope is modeled');
+
+
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='admin_profiles' and policyname='profiles_read_self_or_scoped_team'), 'Manager profile reads are limited to shared departments');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='org_memberships' and policyname='memberships_read_self_or_scoped_team'), 'Manager membership reads are limited to shared departments');
 
 select * from finish();
 rollback;
