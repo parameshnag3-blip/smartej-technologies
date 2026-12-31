@@ -180,14 +180,14 @@ create or replace function private.member_has_department_scope(
   target_membership uuid, target_org uuid, target_department uuid
 )
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.membership_department_scopes ds
     where ds.membership_id=target_membership
       and ds.org_id=target_org
       and ds.department_id=target_department
   );
-$;
+$$;
 revoke all on function private.member_has_department_scope(uuid,uuid,uuid) from public, anon;
 grant execute on function private.member_has_department_scope(uuid,uuid,uuid) to authenticated;
 
