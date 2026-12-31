@@ -1,5 +1,5 @@
 begin;
-select plan(43);
+select plan(44);
 
 select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass), 'organizations has RLS');
 select ok((select relrowsecurity from pg_class where oid='public.admin_profiles'::regclass), 'admin_profiles has RLS');
@@ -53,6 +53,16 @@ select ok(position('new.revision' in pg_get_functiondef('private.enforce_content
 select ok(position('founder' in pg_get_constraintdef((select oid from pg_constraint where conrelid='public.org_memberships'::regclass and conname='org_memberships_role_check'))) > 0
   and position('manager' in pg_get_constraintdef((select oid from pg_constraint where conrelid='public.org_memberships'::regclass and conname='org_memberships_role_check'))) > 0
   and position('staff' in pg_get_constraintdef((select oid from pg_constraint where conrelid='public.org_memberships'::regclass and conname='org_memberships_role_check'))) > 0, 'membership role constraint allows exactly Founder, Manager, Staff');
+select is(
+  (select count(*)::integer
+   from regexp_matches(
+     pg_get_constraintdef((select oid from pg_constraint
+       where conrelid='public.org_memberships'::regclass
+         and conname='org_memberships_role_check')),
+     '''[^'']+''', 'g')),
+  3,
+  'membership role constraint contains exactly three allowed role values'
+);
 select ok(position('founder' in pg_get_functiondef('private.has_org_permission(uuid,text)'::regprocedure)) > 0, 'Founder is the privileged role in permission helper');
 select ok(not exists(select 1 from pg_constraint where conrelid='public.org_memberships'::regclass and pg_get_constraintdef(oid) like '%owner%'), 'legacy Owner role is not present in membership constraints');
 
