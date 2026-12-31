@@ -33,7 +33,7 @@ select ok(exists(select 1 from pg_trigger where tgname='audit_products' and not 
 
 select ok(has_function_privilege('authenticated','private.has_org_permission(uuid,text)','execute'), 'authenticated can call permission helper');
 select ok(not has_function_privilege('anon','private.has_org_permission(uuid,text)','execute'), 'anon cannot call permission helper');
-select ok(position("'team.manage'" in pg_get_functiondef('private.has_org_permission(uuid,text)'::regprocedure)) > 0, 'team.manage is reserved for the Owner role');
+select ok(position('team.manage' in pg_get_functiondef('private.has_org_permission(uuid,text)'::regprocedure)) > 0, 'team.manage is reserved for the Owner role');
 select ok(not has_table_privilege('authenticated','public.audit_events','insert'), 'authenticated cannot directly insert audit events');
 select ok(not has_table_privilege('authenticated','public.audit_events','update'), 'authenticated cannot modify audit events');
 select ok(not has_table_privilege('anon','public.audit_events','insert'), 'anon cannot insert audit events');
