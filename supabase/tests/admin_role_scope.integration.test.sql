@@ -1,18 +1,6 @@
 begin;
 select plan(40);
 
--- Run DML under the active role and return its SQLSTATE for precise denial checks.
-create function pg_temp.sqlstate_for(statement text)
-returns text language plpgsql as $fn$
-declare code text;
-begin
-  execute statement;
-  return '00000';
-exception when others then
-  get stacked diagnostics code = returned_sqlstate;
-  return code;
-end;
-$fn$;
 
 -- Isolated synthetic identities and records. No real customer data.
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -100,8 +88,8 @@ select is((select count(*)::int from public.org_memberships),2,'Manager sees onl
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Manager cannot manage team permissions');
 select lives_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'Manager can assign a scoped task to Staff in the same department');
-select is(pg_temp.sqlstate_for($q$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
- values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$q$), '42501','Manager cannot assign work outside own department even when Staff has that scope');
+select throws_ok($q$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
+ values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$q$, '42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
 
 -- Manager CRUD is limited to the Manager's own department.
 update public.products set name='Manager updated assigned department product'
@@ -133,7 +121,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-select is(pg_temp.sqlstate_for($q$insert into public.products(id,org_id,name,department_id)
+select throws_ok($q$insert into public.products(id,org_id,name,department_id)
  values ('50000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000001','Forbidden out-of-scope product','40000000-0000-4000-8000-000000000002')$,
  '42501',null,'Manager cannot create a product outside the assigned department');
 select ok(not private.has_scoped_org_permission('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products.write'),
@@ -161,7 +149,7 @@ select is((select count(*)::int from public.content_pages),1,'Staff sees only as
 select is((select count(*)::int from public.org_memberships),1,'Staff sees only own membership');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Staff cannot manage team permissions');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','tasks.assign'),'Staff cannot assign tasks');
-select is(pg_temp.sqlstate_for($q$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$q$), '42501','Staff cannot create departments');
+select is(pg_temp.sqlstate_for($q$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$q$, '42501',null,'Staff cannot create departments');
 
 -- Staff can update an exact assignment, but cannot create, delete, or access unassigned rows.
 update public.products set name='Staff completed assigned product task'
@@ -177,8 +165,8 @@ select is((select count(*)::int from public.products
 delete from public.products where id='50000000-0000-4000-8000-000000000001';
 select is((select count(*)::int from public.products
  where id='50000000-0000-4000-8000-000000000001'),1,'Staff cannot delete even an assigned product');
-select is(pg_temp.sqlstate_for($q$insert into public.products(id,org_id,name,department_id)
- values ('50000000-0000-4000-8000-000000000007','20000000-0000-4000-8000-000000000001','Staff forbidden product','40000000-0000-4000-8000-000000000001')$q$), '42501','Staff cannot create products without Founder or Manager scope');
+select throws_ok($q$insert into public.products(id,org_id,name,department_id)
+ values ('50000000-0000-4000-8000-000000000007','20000000-0000-4000-8000-000000000001','Staff forbidden product','40000000-0000-4000-8000-000000000001')$q$, '42501',null,'Staff cannot create products without Founder or Manager scope');
 select ok(not private.is_assigned_staff_resource('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000005'),
  'Staff has no task assignment for the unassigned product');
 
@@ -194,7 +182,7 @@ select is((select count(*)::int from public.support_tickets),2,'Founder sees sup
 select is((select count(*)::int from public.content_pages),2,'Founder sees content across all departments');
 select is((select count(*)::int from public.org_memberships),3,'Founder sees all organization memberships');
 select ok(private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Founder has team management permission');
-select is(pg_temp.sqlstate_for($q$delete from public.org_memberships where id='30000000-0000-4000-8000-000000000001'$q$), 'P0001','Founder cannot remove the last active Founder');
+select throws_ok($q$delete from public.org_memberships where id='30000000-0000-4000-8000-000000000001'$q$, 'P0001',null,'Founder cannot remove the last active Founder');
 select lives_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Founder created')$$,'Founder can create a department');
 
 select * from finish();
