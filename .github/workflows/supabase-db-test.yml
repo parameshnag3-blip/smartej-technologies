@@ -7,7 +7,7 @@ on:
       - "supabase/**"
       - ".github/workflows/supabase-db-test.yml"
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
     paths:
       - "supabase/**"
       - ".github/workflows/supabase-db-test.yml"
