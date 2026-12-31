@@ -35,7 +35,7 @@ The Founder receives all permissions through the database helper. Manager and St
 4. Bootstrap the first organization and Founder membership through a trusted database-admin session. Never expose the service-role/secret key in browser code or commit it.
 5. Assign permissions deliberately and test each role using separate test accounts.
 6. Apply migrations in timestamp order: `202612310001_admin_foundation.sql`, then `202612310002_department_task_scopes.sql`, to the development database only.
-7. Run `supabase test db` from the Supabase CLI with a local Supabase database. The pgTAP suite now contains 74 structural/grant/policy assertions, including department and task-scope policy checks. It has not yet been executed against PostgreSQL/Supabase in this environment; passing CI/static checks is not a substitute.
+7. Run `supabase test db` from the Supabase CLI with a local Supabase database. The pgTAP suite now contains 75 structural/grant/policy assertions, including department and task-scope policy checks. It has not yet been executed against PostgreSQL/Supabase in this environment; passing CI/static checks is not a substitute.
 8. Add and run end-to-end allow/deny tests with separate Founder, Manager and Staff accounts, including cross-organization isolation, cross-department denial, unassigned-task denial, permission escalation, last-Founder protection, session expiry, MFA and every CRUD endpoint.
 9. Only after those tests pass, build the authenticated Admin UI and connect it using the publishable key plus the signed-in user's session. Never use a service-role key in the browser.
 
