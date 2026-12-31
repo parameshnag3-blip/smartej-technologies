@@ -77,11 +77,27 @@ The preview must not be used for real business operations until all are complete
 The **preview UI** can be marked ready only after the manual QA checklist passes and defects are fixed. The **production Admin Dashboard** can be marked complete only after every production blocker above is implemented and tested. Until then, describe it accurately as a feature-rich browser-only preview.
 
 
-## Fixed access roles
 
-The Admin Dashboard has exactly three roles: **Founder**, **Manager**, and **Staff**. Founder has full control and is the only role allowed to manage team membership and permissions. Manager operates assigned departments and may receive scoped operational permissions; Manager cannot grant roles/permissions or change Founder-only settings. Staff can perform assigned tasks with least-privilege access and no finance or team-permission administration. The backend must enforce these limits server-side; hiding UI controls is not authorization.
+## Fixed three-role permission acceptance matrix
 
+The dashboard has exactly these three roles: **Founder**, **Manager**, and **Staff**. No fourth role or legacy Owner/Admin/Viewer role is permitted.
 
-## Permanent access roles
+| Acceptance area | Founder | Manager | Staff |
+|---|---|---|---|
+| Company settings and full dashboard control | Allowed | Denied | Denied |
+| Invite users, assign/revoke roles and permissions | Allowed | Denied | Denied |
+| Department operations | All departments | Founder-assigned departments only | Assigned tasks only |
+| Products, enquiries, support and content | Full control | Explicitly scoped permissions | Assigned work only |
+| Finance, billing and financial reports | Allowed | Only with explicit Founder-granted scope | Denied |
+| Audit log and sensitive exports | Allowed | Only with explicit Founder-granted scope | Denied |
+| Access to another organization | Denied | Denied | Denied |
 
-The dashboard has exactly three access roles: **Founder**, **Manager**, and **Staff**. Founder alone controls organization settings and team/permission grants. Manager operates assigned departments and coordinates Staff tasks but cannot grant roles or permissions. Staff performs assigned work only. Role checks must be enforced server-side, with deny-by-default permissions and organization isolation.
+### Role security tests required
+
+- Founder can perform all permitted organization operations and is the only role that can manage team access.
+- Manager cannot invite users, assign/revoke roles, grant permissions, alter organization-wide settings, or exceed assigned department scope.
+- Staff cannot access finance, team permissions, organization settings, or unassigned records/tasks.
+- Unauthenticated requests are denied; missing permissions are denied by default.
+- Cross-organization reads and writes are denied for all three roles.
+- The last active Founder cannot be removed, suspended, or demoted.
+- Permission enforcement is tested at the API/database layer; UI hiding alone does not pass.
