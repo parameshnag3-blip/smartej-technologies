@@ -318,10 +318,15 @@ begin
     raise exception 'content.write permission is required to edit page content';
   end if;
 
-  if new.stage = 'published'
-     and (tg_op = 'INSERT' or old.stage is distinct from 'published')
-     and not private.has_org_permission(new.org_id, 'content.publish') then
-    raise exception 'content.publish permission is required to publish content';
+  if new.stage = 'published' then
+    if tg_op = 'INSERT' then
+      if not private.has_org_permission(new.org_id, 'content.publish') then
+        raise exception 'content.publish permission is required to publish content';
+      end if;
+    elsif old.stage is distinct from 'published'
+       and not private.has_org_permission(new.org_id, 'content.publish') then
+      raise exception 'content.publish permission is required to publish content';
+    end if;
   end if;
 
   return new;
