@@ -308,7 +308,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if tg_op = 'UPDATE'
      and (new.slug, new.language_code, new.title, new.body)
@@ -330,7 +330,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 revoke all on function private.enforce_content_publish_permission() from public, anon, authenticated;
 create trigger enforce_content_publish_permission
 before insert or update on public.content_pages
