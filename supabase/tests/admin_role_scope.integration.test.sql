@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(40);
 
 -- Isolated synthetic identities and records. No real customer data.
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -87,8 +87,35 @@ select is((select count(*)::int from public.org_memberships),2,'Manager sees onl
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Manager cannot manage team permissions');
 select lives_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'Manager can assign a scoped task to Staff in the same department');
-select throws_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
- values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
+select throws_ok($insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
+ values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$,'42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
+
+-- Manager CRUD is limited to the Manager's own department.
+select is((with changed as (
+  update public.products set name='Manager updated assigned department product'
+  where id='50000000-0000-4000-8000-000000000001' returning 1
+) select count(*)::int from changed),1,'Manager can update a product in the assigned department');
+select is((with changed as (
+  update public.products set name='Forbidden cross-department update'
+  where id='50000000-0000-4000-8000-000000000003' returning 1
+) select count(*)::int from changed),0,'Manager cannot update a product in another department');
+select is((with removed as (
+  delete from public.products where id='50000000-0000-4000-8000-000000000003' returning 1
+) select count(*)::int from removed),0,'Manager cannot delete a product in another department');
+select throws_ok($insert into public.products(id,org_id,name,department_id)
+ values ('50000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000001','Forbidden out-of-scope product','40000000-0000-4000-8000-000000000002')$,
+ '42501',null,'Manager cannot create a product outside the assigned department');
+select throws_ok($update public.products set department_id='40000000-0000-4000-8000-000000000002'
+ where id='50000000-0000-4000-8000-000000000001'$,
+ '42501',null,'Manager cannot move a resource outside the assigned department');
+
+-- Add a same-department product without a task assignment for negative Staff CRUD checks.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+insert into public.products(id,org_id,name,department_id)
+values ('50000000-0000-4000-8000-000000000005','20000000-0000-4000-8000-000000000001','Unassigned Same Department Product','40000000-0000-4000-8000-000000000001');
 
 -- Staff: only explicitly assigned rows, and no team/department administration.
 reset role;
@@ -104,7 +131,26 @@ select is((select count(*)::int from public.content_pages),1,'Staff sees only as
 select is((select count(*)::int from public.org_memberships),1,'Staff sees only own membership');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Staff cannot manage team permissions');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','tasks.assign'),'Staff cannot assign tasks');
-select throws_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$$,'42501',null,'Staff cannot create departments');
+select throws_ok($insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$,'42501',null,'Staff cannot create departments');
+
+-- Staff can update an exact assignment, but cannot create, delete, or access unassigned rows.
+select is((with changed as (
+  update public.products set name='Staff completed assigned product task'
+  where id='50000000-0000-4000-8000-000000000001' returning 1
+) select count(*)::int from changed),1,'Staff can update an explicitly assigned product');
+select is((with changed as (
+  update public.products set name='Forbidden unassigned update'
+  where id='50000000-0000-4000-8000-000000000005' returning 1
+) select count(*)::int from changed),0,'Staff cannot update an unassigned product in their department');
+select is((with removed as (
+  delete from public.products where id='50000000-0000-4000-8000-000000000001' returning 1
+) select count(*)::int from removed),0,'Staff cannot delete even an assigned product');
+select throws_ok($insert into public.products(id,org_id,name,department_id)
+ values ('50000000-0000-4000-8000-000000000007','20000000-0000-4000-8000-000000000001','Staff forbidden product','40000000-0000-4000-8000-000000000001')$,
+ '42501',null,'Staff cannot create products without Founder or Manager scope');
+select throws_ok($update public.products set department_id='40000000-0000-4000-8000-000000000002'
+ where id='50000000-0000-4000-8000-000000000001'$,
+ '42501',null,'Staff cannot move an assigned product into another department');
 
 -- Founder: organization-wide access and team/department control.
 reset role;
