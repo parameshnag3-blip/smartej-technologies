@@ -1,18 +1,18 @@
-# Admin Login, Permissions and Security — Implementation Plan
+# Manager Login, Permissions and Security — Implementation Plan
 
 ## Status
 
-Planning document only. The current Admin Dashboard is a static preview and is **not an authenticated or production administration system**. This document does not add login, store credentials, connect a database, or change deployment.
+Planning document only. The current Manager Dashboard is a static preview and is **not an authenticated or production manageristration system**. This document does not add login, store credentials, connect a database, or change deployment.
 
 ## Non-negotiable security decisions
 
 1. **No frontend-only authentication.** A password check in HTML/JavaScript, hidden routes, localStorage flags, or client-side role checks must never be treated as security.
 2. **Server-side authorization.** Every protected API operation must authenticate the session and enforce permissions on the server. Deny by default.
 3. **Least privilege.** Start with narrowly scoped roles:
-   - Owner: manage organization settings, users, roles, and all business data.
-   - Admin: manage approved operational modules and users only where explicitly permitted.
+   - Founder: manage organization settings, users, roles, and all business data.
+   - Manager: manage approved operational modules and users only where explicitly permitted.
    - Staff: access only assigned modules and permitted actions.
-   - Viewer: read-only access to explicitly assigned data.
+   - : read-only access to explicitly assigned data.
 4. **No shared accounts.** Each person has an individual account. Deactivation must revoke active sessions.
 5. **No secrets in the repository or browser.** Passwords, API keys, session secrets, database credentials, and recovery codes must never be committed or embedded in client code.
 
@@ -22,7 +22,7 @@ Planning document only. The current Admin Dashboard is a static preview and is *
 - Store passwords only as strong salted password hashes using a current password-hashing algorithm; never store plaintext or reversible passwords.
 - Use secure, HttpOnly, SameSite cookies over HTTPS; rotate session identifiers after login and privilege changes.
 - Add login rate limits, progressive delay, generic error messages, secure password reset, and session expiry/revocation.
-- Require multi-factor authentication for Owner and Admin accounts before production launch.
+- Require multi-factor authentication for Founder and Manager accounts before production launch.
 - Protect state-changing requests against CSRF and validate all inputs server-side.
 - Do not expose whether a particular email address has an account during login or password reset.
 
@@ -36,10 +36,10 @@ Planning document only. The current Admin Dashboard is a static preview and is *
 
 ## User management requirements
 
-- Owner/Admin can invite users with a one-time, expiring invitation.
+- Founder/Manager can invite users with a one-time, expiring invitation.
 - Assign a role and module scope before activation.
 - Support suspend, reactivate, and revoke-all-sessions actions.
-- Prevent removal or demotion of the last active Owner.
+- Prevent removal or demotion of the last active Founder.
 - Show account status and last sign-in without revealing secrets.
 - Never allow a user to grant themselves higher permissions.
 
@@ -54,7 +54,7 @@ Planning document only. The current Admin Dashboard is a static preview and is *
 
 ## Delivery stages
 
-1. **Requirements and threat model:** confirm roles, modules, data ownership, account recovery, and audit needs.
+1. **Requirements and threat model:** confirm roles, modules, data foundership, account recovery, and audit needs.
 2. **Backend selection:** compare a free-tier-capable option with clear limits and confirm whether it can meet security and data-residency needs. No paid plan or vendor commitment without approval.
 3. **Authentication foundation:** implement server-side identity, secure sessions, recovery, MFA, and rate limiting.
 4. **Authorization:** implement deny-by-default RBAC and organization-level data isolation; test every API route.
@@ -70,3 +70,8 @@ Planning document only. The current Admin Dashboard is a static preview and is *
 - Browser/Android visual and security testing remain required.
 
 **Conclusion:** Keep the current dashboard clearly labelled as a demo. Do not collect real passwords or customer information until the backend controls above are implemented and independently tested.
+
+
+## Fixed access roles
+
+The Admin Dashboard has exactly three roles: **Founder**, **Manager**, and **Staff**. Founder has full control and is the only role allowed to manage team membership and permissions. Manager operates assigned departments and may receive scoped operational permissions; Manager cannot grant roles/permissions or change Founder-only settings. Staff can perform assigned tasks with least-privilege access and no finance or team-permission administration. The backend must enforce these limits server-side; hiding UI controls is not authorization.
