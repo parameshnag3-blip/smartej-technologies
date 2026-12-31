@@ -439,3 +439,52 @@ drop policy if exists audit_read on public.audit_events;
 create policy audit_read_founder_only on public.audit_events
 for select to authenticated
 using ((select private.has_org_permission(org_id,'team.manage')));
+
+-- Limit Manager team directory visibility to members sharing an explicitly
+-- granted department. Staff retain self-only profile/membership visibility.
+drop policy if exists profiles_read_self_or_team on public.admin_profiles;
+create policy profiles_read_self_or_scoped_team on public.admin_profiles
+for select to authenticated using (
+  user_id = (select auth.uid())
+  or exists (
+    select 1
+    from public.org_memberships viewer
+    join public.org_permissions vp
+      on vp.membership_id=viewer.id and vp.org_id=viewer.org_id
+     and vp.permission='team.read'
+    join public.membership_department_scopes viewer_scope
+      on viewer_scope.membership_id=viewer.id and viewer_scope.org_id=viewer.org_id
+    join public.org_memberships target
+      on target.user_id=admin_profiles.user_id and target.org_id=viewer.org_id
+     and target.status='active'
+    join public.membership_department_scopes target_scope
+      on target_scope.membership_id=target.id
+     and target_scope.org_id=target.org_id
+     and target_scope.department_id=viewer_scope.department_id
+    where viewer.user_id=(select auth.uid())
+      and viewer.role='manager' and viewer.status='active'
+  )
+);
+
+drop policy if exists memberships_read_self_or_team on public.org_memberships;
+create policy memberships_read_self_or_scoped_team on public.org_memberships
+for select to authenticated using (
+  user_id = (select auth.uid())
+  or (select private.has_org_permission(org_id,'team.manage'))
+  or exists (
+    select 1
+    from public.org_memberships viewer
+    join public.org_permissions vp
+      on vp.membership_id=viewer.id and vp.org_id=viewer.org_id
+     and vp.permission='team.read'
+    join public.membership_department_scopes viewer_scope
+      on viewer_scope.membership_id=viewer.id and viewer_scope.org_id=viewer.org_id
+    join public.membership_department_scopes target_scope
+      on target_scope.membership_id=org_memberships.id
+     and target_scope.org_id=org_memberships.org_id
+     and target_scope.department_id=viewer_scope.department_id
+    where viewer.org_id=org_memberships.org_id
+      and viewer.user_id=(select auth.uid())
+      and viewer.role='manager' and viewer.status='active'
+  )
+);
