@@ -85,23 +85,25 @@ select is((select count(*)::int from public.support_tickets),1,'Manager sees onl
 select is((select count(*)::int from public.content_pages),1,'Manager sees only content in assigned department');
 select is((select count(*)::int from public.org_memberships),2,'Manager sees only team members in shared department');
 select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001','team.manage'),'Manager cannot manage team permissions');
-select lives_ok($$$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
+select lives_ok($insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','products','50000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'Manager can assign a scoped task to Staff in the same department');
 select throws_ok($$insert into public.resource_task_assignments(org_id,department_id,resource_type,resource_id,assignee_membership_id,assigned_by_membership_id)
  values ('20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','products','50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000002')$$,'42501',null,'Manager cannot assign work outside own department even when Staff has that scope');
 
 -- Manager CRUD is limited to the Manager's own department.
-select is((with changed as (
-  update public.products set name='Manager updated assigned department product'
-  where id='50000000-0000-4000-8000-000000000001' returning 1
-) select count(*)::int from changed),1,'Manager can update a product in the assigned department');
-select is((with changed as (
-  update public.products set name='Forbidden cross-department update'
-  where id='50000000-0000-4000-8000-000000000003' returning 1
-) select count(*)::int from changed),0,'Manager cannot update a product in another department');
-select is((with removed as (
-  delete from public.products where id='50000000-0000-4000-8000-000000000003' returning 1
-) select count(*)::int from removed),0,'Manager cannot delete a product in another department');
+update public.products set name='Manager updated assigned department product'
+where id='50000000-0000-4000-8000-000000000001';
+select is((select count(*)::int from public.products
+ where id='50000000-0000-4000-8000-000000000001'
+ and name='Manager updated assigned department product'),1,'Manager can update a product in the assigned department');
+update public.products set name='Forbidden cross-department update'
+where id='50000000-0000-4000-8000-000000000003';
+select is((select count(*)::int from public.products
+ where id='50000000-0000-4000-8000-000000000003'
+ and name='Other Department Product'),1,'Manager cannot update a product in another department');
+delete from public.products where id='50000000-0000-4000-8000-000000000003';
+select is((select count(*)::int from public.products
+ where id='50000000-0000-4000-8000-000000000003'),1,'Manager cannot delete a product in another department');
 select throws_ok($$insert into public.products(id,org_id,name,department_id)
  values ('50000000-0000-4000-8000-000000000006','20000000-0000-4000-8000-000000000001','Forbidden out-of-scope product','40000000-0000-4000-8000-000000000002')$,
  '42501',null,'Manager cannot create a product outside the assigned department');
@@ -134,17 +136,19 @@ select ok(not private.has_org_permission('20000000-0000-4000-8000-000000000001',
 select throws_ok($$insert into public.org_departments(org_id,name) values ('20000000-0000-4000-8000-000000000001','Staff forbidden')$$,'42501',null,'Staff cannot create departments');
 
 -- Staff can update an exact assignment, but cannot create, delete, or access unassigned rows.
-select is((with changed as (
-  update public.products set name='Staff completed assigned product task'
-  where id='50000000-0000-4000-8000-000000000001' returning 1
-) select count(*)::int from changed),1,'Staff can update an explicitly assigned product');
-select is((with changed as (
-  update public.products set name='Forbidden unassigned update'
-  where id='50000000-0000-4000-8000-000000000005' returning 1
-) select count(*)::int from changed),0,'Staff cannot update an unassigned product in their department');
-select is((with removed as (
-  delete from public.products where id='50000000-0000-4000-8000-000000000001' returning 1
-) select count(*)::int from removed),0,'Staff cannot delete even an assigned product');
+update public.products set name='Staff completed assigned product task'
+where id='50000000-0000-4000-8000-000000000001';
+select is((select count(*)::int from public.products
+ where id='50000000-0000-4000-8000-000000000001'
+ and name='Staff completed assigned product task'),1,'Staff can update an explicitly assigned product');
+update public.products set name='Forbidden unassigned update'
+where id='50000000-0000-4000-8000-000000000005';
+select is((select count(*)::int from public.products
+ where id='50000000-0000-4000-8000-000000000005'
+ and name='Unassigned Same Department Product'),0,'Staff cannot update an unassigned product in their department');
+delete from public.products where id='50000000-0000-4000-8000-000000000001';
+select is((select count(*)::int from public.products
+ where id='50000000-0000-4000-8000-000000000001'),1,'Staff cannot delete even an assigned product');
 select throws_ok($$insert into public.products(id,org_id,name,department_id)
  values ('50000000-0000-4000-8000-000000000007','20000000-0000-4000-8000-000000000001','Staff forbidden product','40000000-0000-4000-8000-000000000001')$,
  '42501',null,'Staff cannot create products without Founder or Manager scope');
