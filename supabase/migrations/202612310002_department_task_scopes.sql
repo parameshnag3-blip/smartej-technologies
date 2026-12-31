@@ -175,6 +175,22 @@ $$;
 revoke all on function private.has_scoped_org_permission(uuid,uuid,text) from public, anon;
 grant execute on function private.has_scoped_org_permission(uuid,uuid,text) to authenticated;
 
+
+create or replace function private.member_has_department_scope(
+  target_membership uuid, target_org uuid, target_department uuid
+)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists (
+    select 1 from public.membership_department_scopes ds
+    where ds.membership_id=target_membership
+      and ds.org_id=target_org
+      and ds.department_id=target_department
+  );
+$;
+revoke all on function private.member_has_department_scope(uuid,uuid,uuid) from public, anon;
+grant execute on function private.member_has_department_scope(uuid,uuid,uuid) to authenticated;
+
 -- Staff access requires both an explicit module permission and a task assignment
 -- for this exact resource. A task assignment never grants access to other rows.
 create or replace function private.is_assigned_staff_resource(
@@ -254,12 +270,9 @@ for select to authenticated using (
 create policy task_assignments_insert_manager_or_founder on public.resource_task_assignments
 for insert to authenticated with check (
   (select private.has_scoped_org_permission(org_id,department_id,'tasks.assign'))
-  and exists (
-    select 1 from public.membership_department_scopes ds
-    where ds.membership_id=assignee_membership_id
-      and ds.org_id=resource_task_assignments.org_id
-      and ds.department_id=resource_task_assignments.department_id
-  )
+  and (select private.member_has_department_scope(
+    assignee_membership_id, resource_task_assignments.org_id, resource_task_assignments.department_id
+  ))
   and exists (
     select 1 from public.org_memberships assigner
     where assigner.id=assigned_by_membership_id and assigner.org_id=resource_task_assignments.org_id
