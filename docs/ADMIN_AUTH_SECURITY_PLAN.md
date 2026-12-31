@@ -35,8 +35,10 @@ Planning document only. The current Admin Dashboard is a static preview and is *
 
 ## User management requirements
 
-- Founder/Manager can invite users with a one-time, expiring invitation.
-- Assign a role and module scope before activation.
+- Founder alone can invite users with a one-time, expiring invitation and assign one of the three approved roles.
+- Manager may request access for a team member but cannot issue access-granting invitations, assign roles, or change permissions.
+- Founder assigns any Manager operational scope; Manager coordinates Staff tasks only within the Founder-approved scope.
+- Staff access is limited to explicitly assigned tasks and approved modules.
 - Support suspend, reactivate, and revoke-all-sessions actions.
 - Prevent removal or demotion of the last active Founder.
 - Show account status and last sign-in without revealing secrets.
@@ -71,11 +73,22 @@ Planning document only. The current Admin Dashboard is a static preview and is *
 **Conclusion:** Keep the current dashboard clearly labelled as a demo. Do not collect real passwords or customer information until the backend controls above are implemented and independently tested.
 
 
-## Fixed access roles
 
-The Admin Dashboard has exactly three roles: **Founder**, **Manager**, and **Staff**. Founder has full control and is the only role allowed to manage team membership and permissions. Manager operates assigned departments and may receive scoped operational permissions; Manager cannot grant roles/permissions or change Founder-only settings. Staff can perform assigned tasks with least-privilege access and no finance or team-permission administration. The backend must enforce these limits server-side; hiding UI controls is not authorization.
+## Fixed access roles and permission boundaries
 
+There are exactly three access roles. No Owner, Admin, Viewer, or fourth role may be introduced.
 
-## Permanent access roles
+| Capability | Founder | Manager | Staff |
+|---|---|---|---|
+| Organization-wide settings | Full control | No | No |
+| Invite users and assign/revoke roles | Full control | No | No |
+| Grant/revoke module permissions | Full control | No | No |
+| View team directory | Full control | Only with Founder-granted team-read scope | No, unless required for assigned work |
+| Products/catalogue | Full control | Assigned department scope only | Assigned tasks only |
+| Enquiries and support | Full control | Assigned department scope only | Assigned tickets/tasks only |
+| Content and publishing | Full control | Explicitly granted content permissions only | Assigned tasks; publish only if explicitly granted |
+| Finance, billing and financial reports | Full control | Only with explicit Founder-granted scope | No |
+| Audit log and sensitive exports | Full control | Only with explicit Founder-granted scope | No |
+| Cross-organization access | Never | Never | Never |
 
-The dashboard has exactly three access roles: **Founder**, **Manager**, and **Staff**. Founder alone controls organization settings and team/permission grants. Manager operates assigned departments and coordinates Staff tasks but cannot grant roles or permissions. Staff performs assigned work only. Role checks must be enforced server-side, with deny-by-default permissions and organization isolation.
+**Enforcement rules:** Founder alone has team.manage authority. Manager and Staff can never grant themselves or others roles or permissions. Manager permissions are limited to Founder-approved departments and actions. Staff permissions are limited to assigned tasks. Deny by default; enforce every check on the server/database, not only in the UI. A user must never access another organization. Retain at least one active Founder.
