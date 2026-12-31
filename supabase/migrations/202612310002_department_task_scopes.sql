@@ -109,6 +109,14 @@ begin
   if target_role <> 'staff' or target_status <> 'active' then
     raise exception 'Tasks may only be assigned to active Staff members';
   end if;
+  if not exists (
+    select 1 from public.membership_department_scopes ds
+    where ds.membership_id = new.assignee_membership_id
+      and ds.org_id = new.org_id
+      and ds.department_id = new.department_id
+  ) then
+    raise exception 'Staff member must have Founder-granted scope for the assigned department';
+  end if;
 
   if new.resource_type = 'products' then
     select exists(select 1 from public.products r where r.id=new.resource_id and r.org_id=new.org_id and r.department_id=new.department_id) into resource_exists;
@@ -250,6 +258,12 @@ for insert to authenticated with check (
     select 1 from public.org_memberships assignee
     where assignee.id=assignee_membership_id and assignee.org_id=resource_task_assignments.org_id
       and assignee.role='staff' and assignee.status='active'
+  )
+  and exists (
+    select 1 from public.membership_department_scopes ds
+    where ds.membership_id=assignee_membership_id
+      and ds.org_id=resource_task_assignments.org_id
+      and ds.department_id=resource_task_assignments.department_id
   )
   and exists (
     select 1 from public.org_memberships assigner
@@ -419,3 +433,9 @@ create trigger protect_support_scope before update on public.support_tickets
 for each row execute function private.prevent_staff_resource_scope_change();
 create trigger protect_content_scope before update on public.content_pages
 for each row execute function private.prevent_staff_resource_scope_change();
+
+-- Audit access remains Founder-only until audit events carry department scope.
+drop policy if exists audit_read on public.audit_events;
+create policy audit_read_founder_only on public.audit_events
+for select to authenticated
+using ((select private.has_org_permission(org_id,'team.manage')));
