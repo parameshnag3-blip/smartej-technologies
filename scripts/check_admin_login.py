@@ -31,6 +31,10 @@ if not errors:
         errors.append("Admin password must be required and enforce the minimum length")
     if "form.reportValidity()" not in js or "finally{signInButton.disabled=false}" not in js:
         errors.append("Admin sign-in must validate the form and always restore the submit button after network errors")
+    if 'resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname})' not in js or 'finally{button.disabled=false}' not in js:
+        errors.append("Password reset must recover from network errors and always re-enable its button")
+    if 'If the account is registered, a reset email will be sent.' not in js:
+        errors.append("Password reset response must not reveal whether an email account exists")
     if 'name="robots" content="noindex,nofollow"' not in html:
         errors.append("Admin login page must be excluded from search indexing")
     if "Content-Security-Policy" not in html or "frame-ancestors 'none'" not in html:
