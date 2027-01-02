@@ -1,6 +1,6 @@
 # SMARTEJ TECHNOLOGIES Admin Login & Backend — Development Foundation
 
-This is a development-only candidate. No hosted Supabase project is connected, no credentials are committed, and no production data is present.
+This is a development-only candidate connected to the isolated Supabase project `SMARTEJ-DEV` (India region). The browser config contains only the publishable key; no service-role secret or production data is present.
 
 ## Security model
 - Public sign-up is disabled. Accounts must be provisioned by a trusted administrator.
@@ -22,12 +22,12 @@ This is a development-only candidate. No hosted Supabase project is connected, n
 `v2/admin-console.html` provides email/password sign-in, active membership verification, session persistence, password-reset email request and sign-out. Self-registration is disabled. It displays the authenticated role and membership ID only; operational modules are not connected yet.
 
 ## Activation gates
-- Create/approve a dedicated development Supabase project first; do not use production.
-- Apply migrations in timestamp order to a fresh development database only after review.
+- The isolated `SMARTEJ-DEV` development project has been created and the two admin migrations plus additive foreign-key indexes have been applied.
+- Keep the publishable key in browser config only; never expose service-role/secret keys.
 - Keep sign-ups disabled and bootstrap the first Founder through a trusted database-admin session.
 - Test separate Founder, Manager and Staff identities, including negative access paths.
 - Complete broader CRUD, session expiry, password reset, MFA, Android/mobile and desktop end-to-end tests.
 - No hosted project, costs, production deployment or real customer/financial data without separate explicit approval.
 
 ## Known limitations
-No hosted backend is active. The public login page reports “Backend is not configured yet” until a development project is deliberately connected. MFA, finance/billing tables and operational dashboard data integration are not included. The existing Admin preview remains a separate browser-localStorage demo. This is not a production release.
+Hosted development database is active, and the feature branch login page is configured to use it. Authentication still requires a securely bootstrapped Founder account; no user has been provisioned yet. MFA, finance/billing tables and operational dashboard data integration are not included. The existing Admin preview remains a separate browser-localStorage demo. This is not a production release.
