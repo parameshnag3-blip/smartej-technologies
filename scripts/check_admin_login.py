@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Source-level safeguards for the Admin Login and Supabase integration."""
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+page = ROOT / "v2" / "admin-console.html"
+script = ROOT / "v2" / "admin-login.js"
+config = ROOT / "v2" / "admin-config.js"
+example = ROOT / "v2" / "admin-config.example.js"
+migration_dir = ROOT / "supabase" / "migrations"
+errors = []
+
+for path in (page, script, config, example):
+    if not path.is_file():
+        errors.append(f"Missing required Admin Login file: {path.relative_to(ROOT)}")
+
+if not errors:
+    html = page.read_text(encoding="utf-8")
+    js = script.read_text(encoding="utf-8")
+    cfg = config.read_text(encoding="utf-8")
+    example_cfg = example.read_text(encoding="utf-8")
+    if 'name="robots" content="noindex,nofollow"' not in html:
+        errors.append("Admin login page must be excluded from search indexing")
+    if "Content-Security-Policy" not in html or "frame-ancestors 'none'" not in html:
+        errors.append("Admin login page must declare a restrictive content security policy")
+    for required in ("signInWithPassword", "resetPasswordForEmail", "auth.signOut", "org_memberships", "status"):
+        if required not in js:
+            errors.append(f"Admin login integration missing {required}")
+    if "onAuthStateChange(async" in js:
+        errors.append("Auth state callback must not await nested Supabase operations")
+    if re.search(r"signUp\s*\(", js):
+        errors.append("Public self-registration must not be implemented")
+    if "service_role" in js or "service_role" in cfg or "service_role" in example_cfg:
+        errors.append("Service-role secrets must never appear in browser configuration or code")
+    if "supabaseUrl:\"\"" not in cfg or "supabaseAnonKey:\"\"" not in cfg:
+        errors.append("Committed default config must remain unconfigured and contain no project credentials")
+    if "Founder" not in html or "Manager" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8") or "Staff" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8"):
+        errors.append("Founder/Manager/Staff role model must be documented")
+
+migrations = sorted(migration_dir.glob("*.sql")) if migration_dir.exists() else []
+if len(migrations) < 2:
+    errors.append("Both ordered Admin backend migrations are required")
+else:
+    sql = "\n".join(p.read_text(encoding="utf-8") for p in migrations)
+    for role in ("founder", "manager", "staff"):
+        if role not in sql:
+            errors.append(f"Database migrations are missing role {role}")
+    if not re.search(r"enable row level security", sql, re.I):
+        errors.append("Database migrations must enable Row Level Security")
+    if not re.search(r"enable_signup\s*=\s*false", (ROOT / "supabase" / "config.toml").read_text(encoding="utf-8")):
+        errors.append("Supabase public sign-up must remain disabled")
+
+if errors:
+    print("\n".join("FAIL: " + error for error in errors))
+    sys.exit(1)
+print("PASS: Admin login source safeguards, no public signup/service-role key, RLS migration and three-role model")
