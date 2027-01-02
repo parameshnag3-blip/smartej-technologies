@@ -49,8 +49,9 @@ if not errors:
     browser_sources = js + cfg + example_cfg
     if "service_role:" in browser_sources or "service_role=" in browser_sources or "serviceRole:" in browser_sources or "serviceRole=" in browser_sources:
         errors.append("A service-role secret value must never appear in browser configuration or code")
-    if "supabaseUrl:\"\"" not in cfg or "supabaseAnonKey:\"\"" not in cfg:
-        errors.append("Committed default config must remain unconfigured and contain no project credentials")
+    public_config = re.search(r'supabaseUrl:"https://[a-z0-9]+\.supabase\.co",supabaseAnonKey:"sb_publishable_[A-Za-z0-9_-]+"', cfg)
+    if not public_config:
+        errors.append("Browser config must contain only a valid Supabase project URL and publishable key; never a secret key")
     if "Founder" not in html or "Manager" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8") or "Staff" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8"):
         errors.append("Founder/Manager/Staff role model must be documented")
 
@@ -70,4 +71,4 @@ else:
 if errors:
     print("\n".join("FAIL: " + error for error in errors))
     sys.exit(1)
-print("PASS: Admin login source safeguards, no public signup/service-role key, RLS migration and three-role model")
+print("PASS: Admin login source safeguards, publishable-only browser config, no public signup/service-role key, RLS migration and three-role model")
