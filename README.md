@@ -20,8 +20,11 @@ https://parameshnag3-blip.github.io/smartej-technologies/
 
 ## Admin Console
 
-- `v2/admin-preview.html` is a public, static visual preview only; it has no login, backend, database or live data. Do not enter credentials or customer information.
-- `ADMIN_SYSTEM_ARCHITECTURE.md` defines the planned roles, modules, data model, security requirements and staged implementation gates for a future secure admin system.
+- `v2/admin-preview.html` remains a public, static visual preview using illustrative browser-only data. Do not enter credentials or customer information there.
+- `v2/admin-console.html` is the separate restricted sign-in page. It uses Supabase Auth with a public publishable key and checks for exactly one active Founder, Manager or Staff membership. Public self-registration is disabled in the project configuration.
+- The connected Supabase project is a **development project**. Its 12 public tables have RLS enabled, 39 policies are present, and anonymous table grants are absent. It is not a production admin system.
+- The sign-in page currently verifies identity and membership only. The full admin modules, CRUD workflows, team administration UI, real authenticated end-to-end role tests and Android/browser QA are not complete. Do not use it with customer data.
+- `ADMIN_SYSTEM_ARCHITECTURE.md` documents the implemented foundation and remaining release gates.
 
 ## Business Suite
 
@@ -65,9 +68,9 @@ The repository includes a sitemap and robots file. These help search engines dis
 - `V3_INTEGRATION_PLAN.md` records the V1 + V2 integration scope, safeguards, phases and release checks.
 - V3 work will preserve existing URLs and localized pages; no V1/V2 content is removed as part of planning.
 
-## Secure backend planning
+## Secure backend status
 
-The following documents define the proposed future admin backend. They are planning specifications only; no live backend, login or production database is currently deployed.
+The following documents describe the Admin backend architecture and development-only proof of concept. The Admin Login page and a development Supabase backend now exist, but this is not a production admin system. No production database or customer data is connected.
 
 - `docs/SECURE_BACKEND_PROVIDER_EVALUATION.md` — Supabase/Firebase comparison, provisional provider recommendation and India data-location considerations.
 - `docs/ADMIN_DATA_SCHEMA_AND_AUTHORIZATION.md` — proposed admin data entities, role permissions, RLS policy intent and security test cases.
