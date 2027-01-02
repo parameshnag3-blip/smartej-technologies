@@ -1,6 +1,6 @@
 # SMARTEJ TECHNOLOGIES — Admin System Architecture
 
-**Status:** Planning document, not an implemented backend  
+**Status:** Development foundation implemented; full Admin application not yet production-ready  
 **Version:** 0.1  
 **Principle:** Secure the data and permissions before connecting live customer or company records.
 
@@ -8,7 +8,7 @@
 
 The Admin Console will become the internal control room for SMARTEJ TECHNOLOGIES. It should manage enquiries, products, website content, support requests, team access and operational reporting. It must not be treated as a public customer feature.
 
-The current `v2/admin-preview.html` is a static visual preview. It contains illustrative figures only. It has no login, server, database, live analytics or protected admin functions.
+The current `v2/admin-preview.html` is a static visual preview with illustrative figures only. It has no protected admin functions. A separate `v2/admin-console.html` sign-in page now uses Supabase Auth and checks the active Founder / Manager / Staff membership against a development Supabase project. The development schema has 12 public tables, RLS on all 12, 39 policies, and no anonymous table grants. The sign-in page does not yet expose operational CRUD modules.
 
 ## 2. Proposed roles and permissions
 
@@ -98,4 +98,4 @@ Avoid collecting data that is not needed. Define retention and deletion rules be
 
 ## 8. Current limitations
 
-The static GitHub Pages website cannot securely host an admin backend or protect secrets. The preview page is public and must never be used to enter real credentials or customer data. A backend, authentication provider, protected database, server-side authorization and deployment environment are still required. No live admin functionality is claimed until those components are implemented and tested.
+The static GitHub Pages website cannot itself host a trusted admin backend or protect server secrets. The preview page is public and must never be used to enter real credentials or customer data. A development backend and authentication provider are connected, but production isolation, full CRUD modules, broader negative authorization tests, real authenticated end-to-end tests, password recovery completion, session-expiry testing, MFA, backup/restore drills, privacy review and browser/Android QA remain release gates. Do not connect production customer data until those gates are satisfied. No live admin functionality is claimed until those components are implemented and tested.
