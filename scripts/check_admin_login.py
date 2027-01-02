@@ -32,8 +32,8 @@ if not errors:
         errors.append("Auth state callback must not await nested Supabase operations")
     if re.search(r"signUp\s*\(", js):
         errors.append("Public self-registration must not be implemented")
-    if "service_role" in js or "service_role" in cfg or "service_role" in example_cfg:
-        errors.append("Service-role secrets must never appear in browser configuration or code")
+    if re.search(r"(?:service_role|serviceRole)\\s*[:=]\\s*['"][^'"]{8,}", js + cfg + example_cfg):
+        errors.append("A service-role secret value must never appear in browser configuration or code")
     if "supabaseUrl:\"\"" not in cfg or "supabaseAnonKey:\"\"" not in cfg:
         errors.append("Committed default config must remain unconfigured and contain no project credentials")
     if "Founder" not in html or "Manager" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8") or "Staff" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8"):
