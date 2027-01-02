@@ -21,7 +21,7 @@ The current `v2/admin-preview.html` is a static visual preview. It contains illu
 | Support Agent | Assigned support requests and customer replies only |
 | Read-only Analyst | Approved aggregate reports; no personal data export |
 
-Use least privilege. A role must not grant more access than its job requires. Role changes and privileged actions must be logged. Do not create shared admin accounts.
+Use least privilege. A role must not grant more access than its job requires. The three initial roles are Founder, Manager and Staff; permissions must be enforced server-side for every action. Role changes and privileged actions must be logged. Do not create shared admin accounts.
 
 ## 3. Main modules
 
