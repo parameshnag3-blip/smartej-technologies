@@ -49,7 +49,7 @@ if not errors:
     browser_sources = js + cfg + example_cfg
     if "service_role:" in browser_sources or "service_role=" in browser_sources or "serviceRole:" in browser_sources or "serviceRole=" in browser_sources:
         errors.append("A service-role secret value must never appear in browser configuration or code")
-    public_config = re.search(r'supabaseUrl:"https://[a-z0-9]+\\.supabase\\.co",supabaseAnonKey:"sb_publishable_[A-Za-z0-9_-]+"', cfg)
+    public_config = re.search(r'supabaseUrl:"https://[a-z0-9]+\.supabase\.co",supabaseAnonKey:"sb_publishable_[A-Za-z0-9_-]+"', cfg)
     if not public_config:
         errors.append("Browser config must contain only a valid Supabase project URL and publishable key; never a secret key")
     if "Founder" not in html or "Manager" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8") or "Staff" not in (ROOT / "supabase" / "README.md").read_text(encoding="utf-8"):
@@ -59,16 +59,16 @@ migrations = sorted(migration_dir.glob("*.sql")) if migration_dir.exists() else 
 if len(migrations) < 2:
     errors.append("Both ordered Admin backend migrations are required")
 else:
-    sql = "\\n".join(p.read_text(encoding="utf-8") for p in migrations)
+    sql = "\n".join(p.read_text(encoding="utf-8") for p in migrations)
     for role in ("founder", "manager", "staff"):
         if role not in sql:
             errors.append(f"Database migrations are missing role {role}")
     if not re.search(r"enable row level security", sql, re.I):
         errors.append("Database migrations must enable Row Level Security")
-    if not re.search(r"enable_signup\\s*=\\s*false", (ROOT / "supabase" / "config.toml").read_text(encoding="utf-8")):
+    if not re.search(r"enable_signup\s*=\s*false", (ROOT / "supabase" / "config.toml").read_text(encoding="utf-8")):
         errors.append("Supabase public sign-up must remain disabled")
 
 if errors:
-    print("\\n".join("FAIL: " + error for error in errors))
+    print("\n".join("FAIL: " + error for error in errors))
     sys.exit(1)
 print("PASS: Admin login source safeguards, publishable-only browser config, no public signup/service-role key, RLS migration and three-role model")
