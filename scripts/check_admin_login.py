@@ -21,6 +21,10 @@ if not errors:
     js = script.read_text(encoding="utf-8")
     cfg = config.read_text(encoding="utf-8")
     example_cfg = example.read_text(encoding="utf-8")
+    if '<form id="login-form" novalidate>' in html:
+        errors.append("Admin login must not bypass native required/email/password validation")
+    if 'id="email" name="email" type="email"' not in html or 'id="password" name="password" type="password"' not in html:
+        errors.append("Admin login must use typed email and password inputs")
     if 'name="robots" content="noindex,nofollow"' not in html:
         errors.append("Admin login page must be excluded from search indexing")
     if "Content-Security-Policy" not in html or "frame-ancestors 'none'" not in html:
