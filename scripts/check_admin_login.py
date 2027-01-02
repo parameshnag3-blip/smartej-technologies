@@ -30,9 +30,9 @@ if not errors:
             errors.append(f"Admin login integration missing {required}")
     if "onAuthStateChange(async" in js:
         errors.append("Auth state callback must not await nested Supabase operations")
-    if re.search(r"""(?:service_role|serviceRole)\s*[:=]\s*[\'"][^\'"]{8,}""", js + cfg + example_cfg):
+    if re.search(r"\\bsignUp\\s*\\(", js):
         errors.append("Public self-registration must not be implemented")
-    if re.search(r"(?:service_role|serviceRole)\\s*[:=]\\s*['"][^'"]{8,}", js + cfg + example_cfg):
+    if re.search(r"""(?:service_role|serviceRole)\\s*[:=]\\s*[\'"][^\'"]{8,}""", js + cfg + example_cfg):
         errors.append("A service-role secret value must never appear in browser configuration or code")
     if "supabaseUrl:\"\"" not in cfg or "supabaseAnonKey:\"\"" not in cfg:
         errors.append("Committed default config must remain unconfigured and contain no project credentials")
