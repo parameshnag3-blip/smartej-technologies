@@ -30,9 +30,9 @@ if not errors:
     if 'type="password" autocomplete="current-password" required minlength="8"' not in html:
         errors.append("Admin password must be required and enforce the minimum length")
     compact_js = re.sub(r"\s+", "", js)
-    if "form.reportValidity()" not in js or not re.search(r"finally\\{signInButton\\.disabled=false;?\\}", compact_js):
+    if "form.reportValidity()" not in js or not re.search(r"finally\{signInButton\.disabled=false;?\}", compact_js):
         errors.append("Admin sign-in must validate the form and always restore the submit button after network errors")
-    if "resetPasswordForEmail(email," not in js or "redirectTo:location.origin+location.pathname" not in compact_js or not re.search(r"finally\\{resetButton\\.disabled=false;?\\}", compact_js):
+    if "resetPasswordForEmail(email," not in js or "redirectTo:location.origin+location.pathname" not in compact_js or not re.search(r"finally\{resetButton\.disabled=false;?\}", compact_js):
         errors.append("Password reset must recover from network errors and always re-enable its button")
     if 'If the account is registered, a reset email will be sent.' not in js:
         errors.append("Password reset response must not reveal whether an email account exists")
