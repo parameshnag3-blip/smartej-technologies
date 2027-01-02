@@ -26,6 +26,8 @@ jobs:
         run: python scripts/check_v1_homepage.py
       - name: Validate V2 pages and language support
         run: python scripts/check_v2.py
+      - name: Validate Admin preview safeguards and role architecture
+        run: python scripts/check_admin_preview.py
       - name: Check V2 JavaScript syntax
         run: |
           node --check v2/assets/i18n.js
