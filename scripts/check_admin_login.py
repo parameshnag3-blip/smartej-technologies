@@ -25,6 +25,12 @@ if not errors:
         errors.append("Admin login must not bypass native required/email/password validation")
     if 'id="email" name="email" type="email"' not in html or 'id="password" name="password" type="password"' not in html:
         errors.append("Admin login must use typed email and password inputs")
+    if 'id="email"' not in html or 'type="email" autocomplete="username" required' not in html:
+        errors.append("Admin email must be required and use native email validation")
+    if 'type="password" autocomplete="current-password" required minlength="8"' not in html:
+        errors.append("Admin password must be required and enforce the minimum length")
+    if "form.reportValidity()" not in js or "finally{signInButton.disabled=false}" not in js:
+        errors.append("Admin sign-in must validate the form and always restore the submit button after network errors")
     if 'name="robots" content="noindex,nofollow"' not in html:
         errors.append("Admin login page must be excluded from search indexing")
     if "Content-Security-Policy" not in html or "frame-ancestors 'none'" not in html:
